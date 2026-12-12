@@ -649,6 +649,14 @@ html.intro-go .start-lights-pod span {
   [data-reveal].is-visible .wipe-text::after {
     animation: bar-wipe 0.8s cubic-bezier(0.7, 0, 0.2, 1) var(--delay, 0ms) both;
   }
+  /* On screen at first load (see REVEAL_SCRIPT): heading shown at once, no wipe. */
+  [data-reveal].reveal-early .wipe-text-inner {
+    opacity: 1;
+    animation: none;
+  }
+  [data-reveal].reveal-early .wipe-text::after {
+    animation: none;
+  }
 
   /* Tachometer needle climbs to the red line while the stats scroll in */
   .tacho-needle,
@@ -716,6 +724,11 @@ html.intro-go .start-lights-pod span {
       opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
       transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
     transition-delay: var(--delay, 0ms);
+  }
+  /* Already on screen when the page first loads: show at once, so the largest text or image
+     paints with the page (Largest Contentful Paint) instead of after a fade. Set by REVEAL_SCRIPT. */
+  [data-reveal].reveal-now {
+    transition: none;
   }
   [data-reveal="left"] {
     transform: translateX(-48px);

@@ -180,6 +180,7 @@ npm run dev                   # http://localhost:3000
 | `sponsors` | Sponsorlar (seviye, logo, bağlantı, sıra) |
 | `athletes` | Takip edilen sporcular, takım dışı (seri, takım, not, kaynak, kontrol tarihi) |
 | `media` | Yüklenen görseller (veritabanında saklanır; yedeklemeye dahildir, yeniden yüklemede kaybolmaz) |
+| `media_variants` | Görsellerin küçültülmüş AVIF/WebP kopyaları (ilk istekte üretilir; yedeğe alınmaz, gerekince yeniden üretilir) |
 | `site_settings` | Panelden düzenlenen site ayarları |
 | `contact_requests` | İletişim formu talepleri (durum: `new`, `read`, `archived`) |
 | `newsletter_subscribers` | Bülten aboneleri (dil, onay anahtarı ve tarihi, kişisel çıkış anahtarı) |
@@ -196,7 +197,8 @@ npm run dev                   # http://localhost:3000
 | `GET /tr/register` | Kaydı açık en yakın etkinliğin formuna yönlendirir |
 | `GET /api/health` | Uygulama ve veritabanı durumu (veritabanına ulaşılamazsa `503`); erişim takibi için |
 | `GET /api/services?lang=tr\|en` | Yayındaki programlar (JSON) |
-| `GET /media/<id>` | Yüklenen görsel (kalıcı önbellekli) |
+| `GET /media/<id>` | Yüklenen görsel, olduğu gibi (kalıcı önbellekli) |
+| `GET /media/<id>?w=640` | Aynı görsel en fazla 640 px genişlikte; tarayıcı destekliyorsa AVIF ya da WebP. İzin verilen genişlikler: 256, 384, 640, 828, 1080, 1280, 1920 |
 | `GET /sitemap.xml`, `/robots.txt` | Arama motorları için |
 | `POST /api/contact` | İletişim formu: `{ name, email, phone?, company?, service, details?, message, consent, locale? }` |
 
@@ -312,6 +314,24 @@ Editör, kişisel veri içeren sayfaları (talepler, kayıtlar, bülten) ve ayar
 - `npm test`: TOTP (RFC 6238 test vektörleri), kurtarma kodları ve şifreleme, IBAN, ayar ve iletişim formu doğrulaması, video bağlantıları, istatistik sayacının bot/yol/kaynak kuralları, RSS ayrıştırma, puan tablosunda isim eşleştirme, kayıt penceresi, hız sınırlayıcı ve hata uyarılarının sınırlanması.
 - `npm run test:e2e`: derlenmiş siteyi 3100 portunda başlatır ve masaüstü + mobil tarayıcıda tüm genel sayfaları (hata olmadan açılıyor mu), 404, robots.txt, site haritası, takvim akışı, sayaç uç noktası, iletişim formu ve dil değişimini dener. `E2E_ADMIN_USER` ve `E2E_ADMIN_PASSWORD` verilirse panel testleri de çalışır: hatalı şifre, tüm panel sayfaları, editör kısıtları (geçici bir editör açıp siler). Test iletişim formuna bir talep gönderir; canlı veritabanında çalıştırmayın.
 - `.github/workflows/ci.yml`: GitHub'a her gönderimde lint, tür kontrolü ve birim testleri; ardından boş bir PostgreSQL ile derleme ve tarayıcı testleri çalışır. İş akışındaki şifreler yalnızca o geçici test veritabanı içindir.
+
+## Hız
+
+- **Görseller:** Sayfalar her görseli ekran boyutuna uygun genişlikte ister (`srcset`); sunucu kopyayı tarayıcının desteklediği en hafif biçimde (AVIF, WebP, yoksa JPG/PNG) verir. Kopya ilk istekte [sharp](https://sharp.pixelplumbing.com) ile üretilir ve veritabanında saklanır, sonraki istekler doğrudan okunur. Telefonlar artık masaüstü boyutunu indirmez. `sharp` sunucuda kurulamazsa site çalışmaya devam eder ve orijinal görseller gider. Plesk'te **NPM install** bunu kendiliğinden kurar.
+- **Ana sayfa:** Statik bölümler ayrı `<Suspense>` sınırları içindedir. Böylece React sayfayı tek uzun görev yerine parça parça etkileşimli hale getirir ve sayfa yüklenirken takılmaz.
+- **İlk ekran:** Sayfa ilk açıldığında ekranda olan bölümler kayarak gelme animasyonu olmadan hemen görünür. Aşağıdakiler kaydırınca yine animasyonla gelir. Böylece sayfanın en büyük öğesi animasyonu beklemez.
+- **Yazı tipleri:** Yalnızca kullanılan kalınlıklar yüklenir.
+
+Lighthouse (mobil, yerel ölçüm) sonuçları:
+
+| Sayfa | Önce | Sonra |
+| --- | --- | --- |
+| Ana sayfa | 66 (LCP 5,0 sn, TBT 600 ms) | 84–92 (LCP 1,4 sn, TBT 340–510 ms) |
+| Haberler | 80 | 82–84 |
+| Takım | 76 | 100 |
+| Takvim | 98 | 97 |
+
+Haberler ve Dünya sayfalarında en büyük öğe, sayfanın dinamik kısmıyla (kategori filtresi, canlı veriler) geldiği için LCP ölçümü hâlâ yüksek çıkıyor. Lighthouse bunu yavaş 4G bağlantı varsayımıyla hesaplıyor. Gerçek ziyaretçide bu öğe 0,5 saniye civarında görünüyor.
 
 ## Güvenlik notları
 

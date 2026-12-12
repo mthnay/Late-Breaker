@@ -33,6 +33,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const p = { lang, dict };
 
   // The static hero renders instantly; database-backed sections stream in.
+  // Static sections sit in their own <Suspense> too: React then hydrates them one by one,
+  // in short tasks, instead of in one long task that blocks the page (Total Blocking Time).
   return (
     <>
       <Hero {...p}>
@@ -43,12 +45,18 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Suspense fallback={null}>
         <ResultsTicker {...p} />
       </Suspense>
-      <Pillars {...p} />
-      <PitLane {...p} />
+      <Suspense fallback={null}>
+        <Pillars {...p} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PitLane {...p} />
+      </Suspense>
       <Suspense fallback={null}>
         <Stats dict={dict} />
       </Suspense>
-      <SkidDivider />
+      <Suspense fallback={null}>
+        <SkidDivider />
+      </Suspense>
       <Suspense fallback={null}>
         <UpcomingEvents {...p} />
       </Suspense>
@@ -61,14 +69,18 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Suspense fallback={null}>
         <AcademySection {...p} />
       </Suspense>
-      <SkidDivider reverse />
+      <Suspense fallback={null}>
+        <SkidDivider reverse />
+      </Suspense>
       <Suspense fallback={null}>
         <LatestNews {...p} />
       </Suspense>
       <Suspense fallback={null}>
         <SponsorsSection {...p} />
       </Suspense>
-      <CtaBanner {...p} />
+      <Suspense fallback={null}>
+        <CtaBanner {...p} />
+      </Suspense>
       <Suspense fallback={null}>
         <OrganizationJsonLd description={dict.meta.description} />
       </Suspense>
