@@ -213,6 +213,19 @@ body {
 @utility btn-race {
   @apply relative inline-flex items-center justify-center gap-2 bg-brand-600 px-7 py-3.5 font-display text-base font-bold tracking-wider text-snow uppercase italic transition duration-300 hover:bg-brand-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:opacity-60;
   clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  /* Light streak sweeping across on hover */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+    translate: -110% 0;
+    transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  &:hover::after {
+    translate: 110% 0;
+  }
 }
 @utility btn-line {
   @apply relative inline-flex items-center justify-center gap-2 bg-white/[0.08] px-7 py-3.5 font-display text-base font-bold tracking-wider text-white uppercase italic transition duration-300 hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white;
@@ -232,6 +245,15 @@ body {
 
 @utility card-race {
   @apply relative overflow-hidden bg-carbon-800 ring-1 ring-white/[0.07] transition duration-500;
+  /* Spotlight that follows the pointer (--mx / --my from PointerEffects) */
+  background-image: radial-gradient(
+    380px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in oklab, var(--color-brand-600) 16%, transparent),
+    transparent 70%
+  );
+  &:hover {
+    translate: 0 -4px;
+  }
 }
 
 /* Fine diagonal carbon-fibre texture */
@@ -405,6 +427,215 @@ body {
   }
   .scene-pit-step-auto {
     opacity: calc(0.35 + 0.65 * clamp(0, (var(--p, 0) - 0.44) / 0.04, 1));
+  }
+}
+
+
+/* ---------- Film grain over the public site (texture, very light) ---------- */
+:root.site body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Start lights (first home visit of the session; StartLights in motion.tsx) ---------- */
+.start-lights {
+  display: none;
+}
+html.intro .start-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+  animation: lights-exit 0.7s cubic-bezier(0.7, 0, 0.2, 1) both paused;
+}
+html.intro-go .start-lights {
+  animation-play-state: running;
+}
+html.intro:not(.intro-go) {
+  overflow: hidden;
+}
+/* The page waits behind the lights, then its entrance animations start as they go out */
+html.intro:not(.intro-go) :is(header, main) * {
+  animation-play-state: paused !important;
+}
+.start-lights-pod {
+  display: grid;
+  gap: clamp(6px, 1.4vw, 12px);
+  padding: clamp(8px, 1.6vw, 14px);
+  border-radius: 999px;
+  background: #101014;
+  box-shadow: inset 0 0 0 2px #23232b;
+}
+.start-lights-pod span {
+  width: clamp(26px, 7vw, 58px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #2b0707;
+  animation: light-on 0.1s calc(var(--i) * 260ms + 150ms) both;
+}
+html.intro-go .start-lights-pod span {
+  animation: none;
+}
+@keyframes light-on {
+  to {
+    background: #ff1d0b;
+    box-shadow:
+      0 0 18px 4px rgb(255 29 11 / 0.75),
+      0 0 60px 10px rgb(255 29 11 / 0.3);
+  }
+}
+@keyframes lights-exit {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 -14%);
+  }
+}
+
+/* ---------- Page transitions (template.tsx): old page slides out, new one wipes in diagonally ---------- */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page-exit) {
+  animation: page-out 200ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+::view-transition-new(.page-enter) {
+  animation: page-in 560ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    translate: -48px 0;
+    filter: blur(6px);
+  }
+}
+@keyframes page-in {
+  from {
+    clip-path: polygon(110% 0, 125% 0, 110% 100%, 95% 100%);
+    translate: 40px 0;
+  }
+  to {
+    clip-path: polygon(-25% 0, 125% 0, 110% 100%, -40% 100%);
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ---------- Tachometer (Stats) ---------- */
+.tacho-needle {
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  transform: rotate(calc(var(--rev, 0.78) * 270deg));
+}
+.tacho-fill {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--rev, 0.78));
+}
+.footer-fill {
+  display: none;
+}
+.wipe-text {
+  position: relative;
+  display: inline-block;
+}
+.letter-in {
+  display: inline-block;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Hero title: letters drop in one by one */
+  .letter-in {
+    animation: letter-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--base, 0ms) + var(--i) * 38ms);
+  }
+
+  /* Section titles: a red bar sweeps across, the text is there when it leaves */
+  [data-reveal] .wipe-text-inner {
+    opacity: 0;
+  }
+  [data-reveal].is-visible .wipe-text-inner {
+    animation: appear 1ms linear calc(var(--delay, 0ms) + 380ms) forwards;
+  }
+  [data-reveal] .wipe-text::after {
+    content: "";
+    position: absolute;
+    inset: -0.06em -0.12em;
+    background: var(--color-brand-600);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  [data-reveal].is-visible .wipe-text::after {
+    animation: bar-wipe 0.8s cubic-bezier(0.7, 0, 0.2, 1) var(--delay, 0ms) both;
+  }
+
+  /* Tachometer needle climbs to the red line while the stats scroll in */
+  .tacho-needle,
+  .tacho-fill {
+    --rev: clamp(0, (var(--p, 0.5) - 0.12) / 0.38, 1);
+  }
+
+  /* Footer: the giant name fills with red from left to right */
+  .footer-fill {
+    display: block;
+    clip-path: inset(0 calc(100% - clamp(0, (var(--p, 0) - 0.3) / 0.65, 1) * 100%) 0 0);
+  }
+
+  /* Depth: big outline words and numbers drift at their own speed */
+  .scene-parallax {
+    translate: calc((0.5 - var(--p, 0.5)) * 30vw) 0;
+  }
+  .scene-float {
+    translate: 0 calc((0.5 - var(--p, 0.5)) * 90px);
+  }
+}
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotate(8deg) skewX(-10deg);
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes bar-wipe {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  48% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  52% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
   }
 }
 

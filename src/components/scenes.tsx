@@ -181,3 +181,52 @@ export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     </section>
   );
 }
+
+/* ---------- Tachometer: the needle climbs to the red line as the stats scroll in ---------- */
+
+const TACHO = { cx: 200, cy: 200, r: 170, start: 135, sweep: 270, max: 14, red: 11 };
+const polar = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return [+(TACHO.cx + Math.cos(a) * r).toFixed(2), +(TACHO.cy + Math.sin(a) * r).toFixed(2)];
+};
+const arc = (fromDeg: number, toDeg: number, r: number) => {
+  const [x1, y1] = polar(fromDeg, r);
+  const [x2, y2] = polar(toDeg, r);
+  return `M${x1} ${y1} A${r} ${r} 0 ${toDeg - fromDeg > 180 ? 1 : 0} 1 ${x2} ${y2}`;
+};
+
+export function Tachometer({ className = "" }: { className?: string }) {
+  const { start, sweep, max, red, r } = TACHO;
+  const at = (v: number) => start + (v / max) * sweep;
+  return (
+    <svg viewBox="0 0 400 400" className={className} aria-hidden>
+      <path d={arc(start, start + sweep, r)} fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="2" />
+      <path className="tacho-fill" d={arc(start, start + sweep, r - 14)} pathLength={1} fill="none" stroke="var(--color-brand-600)" strokeWidth="10" />
+      <path d={arc(at(red), start + sweep, r - 14)} fill="none" stroke="var(--color-brand-600)" strokeOpacity=".25" strokeWidth="10" />
+      {Array.from({ length: max * 2 + 1 }, (_, k) => {
+        const v = k / 2;
+        const major = k % 2 === 0;
+        const [x1, y1] = polar(at(v), r - 26);
+        const [x2, y2] = polar(at(v), r - (major ? 50 : 38));
+        return <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke={v >= red ? "var(--color-brand-500)" : "currentColor"} strokeOpacity={major ? 0.8 : 0.4} strokeWidth={major ? 3 : 2} />;
+      })}
+      {Array.from({ length: max / 2 + 1 }, (_, k) => {
+        const v = k * 2;
+        const [x, y] = polar(at(v), r - 76);
+        return (
+          <text key={v} x={x} y={y + 7} textAnchor="middle" fontSize="22" fontWeight="700" fontStyle="italic" fill={v >= red ? "var(--color-brand-500)" : "currentColor"} fontFamily="var(--font-display)">
+            {v}
+          </text>
+        );
+      })}
+      <text x="200" y="290" textAnchor="middle" fontSize="14" letterSpacing="4" fill="currentColor" opacity=".5" fontFamily="var(--font-display)">
+        RPM ×1000
+      </text>
+      <g className="tacho-needle">
+        <path d={`M${polar(start, -18).join(" ")} L${polar(start + 90, 5).join(" ")} L${polar(start, r - 30).join(" ")} L${polar(start - 90, 5).join(" ")} Z`} fill="var(--color-brand-600)" />
+      </g>
+      <circle cx="200" cy="200" r="16" fill="currentColor" />
+      <circle cx="200" cy="200" r="6" fill="var(--color-brand-600)" />
+    </svg>
+  );
+}

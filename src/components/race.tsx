@@ -36,11 +36,11 @@ export function Paragraphs({ text, className = "" }: { text: string; className?:
 /** Dark page header with oversized italic title and moving speed lines. */
 export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow?: string; title: string; subtitle?: string; children?: ReactNode }) {
   return (
-    <section className="relative isolate overflow-hidden border-b border-white/[0.06] bg-carbon-950 pt-36 pb-16 sm:pt-44 sm:pb-20">
+    <section data-scroll="leave" className="relative isolate overflow-hidden border-b border-white/[0.06] bg-carbon-950 pt-36 pb-16 sm:pt-44 sm:pb-20">
       <div className="carbon absolute inset-0 -z-10 opacity-70" aria-hidden />
       <div className="absolute -top-40 -right-40 -z-10 size-[36rem] rounded-full bg-brand-600/20 blur-[120px] light:bg-brand-600/[0.07]" aria-hidden />
       <SpeedLines />
-      <div className="container-page">
+      <div className="scene-hero-content container-page">
         {eyebrow && <p className="eyebrow animate-rise">{eyebrow}</p>}
         <h1 className="display mt-4 animate-rise text-6xl [animation-delay:80ms] sm:text-8xl lg:text-9xl">{title}</h1>
         {subtitle && <p className="mt-6 max-w-2xl animate-rise text-lg text-white/60 [animation-delay:160ms]">{subtitle}</p>}
@@ -75,10 +75,21 @@ export function SectionHeading({ eyebrow, title, action }: { eyebrow?: string; t
     <div className="flex flex-wrap items-end justify-between gap-6" data-reveal>
       <div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2 className="display mt-3 text-5xl sm:text-6xl">{title}</h2>
+        <h2 className="display mt-3 text-5xl sm:text-6xl">
+          <WipeText>{title}</WipeText>
+        </h2>
       </div>
       {action && <ArrowLink href={action.href}>{action.label}</ArrowLink>}
     </div>
+  );
+}
+
+/** Broadcast-style reveal: a red bar sweeps across, then the text is there. Runs with data-reveal. */
+export function WipeText({ children }: { children: ReactNode }) {
+  return (
+    <span className="wipe-text">
+      <span className="wipe-text-inner">{children}</span>
+    </span>
   );
 }
 
@@ -323,9 +334,9 @@ export function ResultsTable({ results, lang, dict }: { results: PublicResult[];
 export function DriverCard({ driver, lang, dict, index = 0 }: { driver: PublicDriver; lang: Locale; dict: Dictionary; index?: number }) {
   const img = mediaUrl(driver.image_id);
   return (
-    <article data-reveal style={delay(index * 80)} className="group card-race aspect-[4/5] hover:ring-brand-600/60">
+    <article data-reveal data-scroll style={delay(index * 80)} className="group card-race aspect-[4/5] hover:ring-brand-600/60">
       {driver.number !== null && (
-        <span className="display text-outline absolute -top-4 -right-2 text-[10rem] leading-none transition duration-500 group-hover:text-brand-600/30" aria-hidden>
+        <span className="scene-float display text-outline absolute -top-4 -right-2 text-[10rem] leading-none transition-colors duration-500 group-hover:text-brand-600/30" aria-hidden>
           {driver.number}
         </span>
       )}

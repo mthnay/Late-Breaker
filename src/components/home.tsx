@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense, type CSSProperties } from "react";
+import { Fragment, Suspense, type CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getDrivers } from "@/lib/drivers";
@@ -13,6 +13,7 @@ import { getSettings } from "@/lib/settings";
 import { getSponsors } from "@/lib/sponsors";
 import { formatDay, formatTime } from "@/lib/time";
 import { CountUp, Countdown } from "./motion";
+import { Tachometer } from "./scenes";
 import {
   ArrowLink,
   DriverCard,
@@ -25,6 +26,7 @@ import {
   SpeedLines,
   SponsorMarquee,
   TrackArt,
+  WipeText,
   flag,
 } from "./race";
 
@@ -33,6 +35,28 @@ import {
 type P = { lang: Locale; dict: Dictionary };
 
 /* ---------- Hero ---------- */
+
+/** Text whose letters drop in one after another (decorative copy; pair with sr-only text). */
+function Letters({ text, className = "", delay = 0 }: { text: string; className?: string; delay?: number }) {
+  const words = text.split(" ");
+  let i = 0;
+  return (
+    <span className={className} aria-hidden>
+      {words.map((word, w) => (
+        <Fragment key={w}>
+          {w > 0 && " "}
+          <span className="inline-block whitespace-nowrap">
+            {[...word].map((ch) => (
+              <span key={i} className="letter-in" style={{ "--i": i++, "--base": `${delay}ms` } as CSSProperties}>
+                {ch}
+              </span>
+            ))}
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
 
 export function Hero({ lang, dict, children }: P & { children?: React.ReactNode }) {
   const h = dict.hero;
@@ -58,8 +82,11 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
         <div>
           <p className="eyebrow animate-rise">{h.eyebrow}</p>
           <h1 className="display mt-6 text-[clamp(4.2rem,13vw,10.5rem)]">
-            <span className="block animate-rise [animation-delay:120ms]">{h.titleTop}</span>
-            <span className="block animate-rise text-brand-500 [animation-delay:240ms] lg:text-white">{h.titleBottom}</span>
+            <span className="sr-only">
+              {h.titleTop} {h.titleBottom}
+            </span>
+            <Letters text={h.titleTop} className="block" delay={120} />
+            <Letters text={h.titleBottom} className="block text-brand-500 lg:text-white" delay={120 + h.titleTop.length * 38} />
           </h1>
           <p className="mt-8 max-w-xl animate-rise text-lg leading-8 text-white/70 [animation-delay:360ms]">{h.subtitle}</p>
           <div className="mt-10 flex animate-rise flex-wrap gap-4 [animation-delay:480ms]">
@@ -181,7 +208,7 @@ export function Pillars({ lang, dict }: P) {
             style={{ "--delay": `${i * 90}ms` } as CSSProperties}
             className="group relative overflow-hidden bg-ink p-8 transition-colors duration-500 hover:bg-carbon-800"
           >
-            <span className="display text-outline absolute -right-2 -bottom-6 text-9xl transition duration-500 group-hover:text-brand-600/20" aria-hidden>
+            <span className="scene-float display text-outline absolute -right-2 -bottom-6 text-9xl transition-colors duration-500 group-hover:text-brand-600/20" aria-hidden>
               0{i + 1}
             </span>
             <svg viewBox="0 0 24 24" className="scene-draw size-9 text-brand-500" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -212,22 +239,25 @@ export async function Stats({ dict }: { dict: Dictionary }) {
   const shown = items.filter(([n]) => n > 0);
   if (shown.length < 2) return null;
   return (
-    <section className="relative overflow-hidden border-y border-white/[0.06] bg-carbon-900 py-20">
+    <section data-scroll className="relative isolate overflow-hidden border-y border-white/[0.06] bg-carbon-900 py-20">
       <SpeedLines count={4} />
-      <div className="container-page">
-        <p className="eyebrow" data-reveal>
-          {dict.stats.title}
-        </p>
-        <dl className={`mt-10 grid gap-10 sm:grid-cols-2 ${shown.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-          {shown.map(([n, label], i) => (
-            <div key={label} data-reveal style={{ "--delay": `${i * 100}ms` } as CSSProperties} className="border-l-2 border-brand-600 pl-6">
-              <dd className="display text-8xl">
-                <CountUp value={n} />
-              </dd>
-              <dt className="mt-2 text-sm font-semibold tracking-[0.2em] text-white/50 uppercase">{label}</dt>
-            </div>
-          ))}
-        </dl>
+      <div className="container-page lg:grid lg:grid-cols-[1fr_20rem] lg:items-center lg:gap-16">
+        <div>
+          <p className="eyebrow" data-reveal>
+            {dict.stats.title}
+          </p>
+          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-10">
+            {shown.map(([n, label], i) => (
+              <div key={label} data-reveal style={{ "--delay": `${i * 100}ms` } as CSSProperties} className="border-l-2 border-brand-600 pl-4 sm:pl-6">
+                <dd className="display text-6xl sm:text-7xl xl:text-8xl">
+                  <CountUp value={n} />
+                </dd>
+                <dt className="mt-2 text-sm font-semibold tracking-[0.2em] text-white/50 uppercase">{label}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <Tachometer className="mx-auto mt-14 hidden w-full max-w-xs text-white/50 sm:block lg:mt-0 lg:max-w-none" />
       </div>
     </section>
   );
@@ -261,7 +291,7 @@ export async function TeamSection({ lang, dict }: P) {
   if (drivers.length === 0) return null;
   return (
     <section className="relative overflow-hidden bg-carbon-950 py-24">
-      <p className="display text-outline pointer-events-none absolute top-10 left-0 text-[18vw] whitespace-nowrap opacity-60 select-none" aria-hidden>
+      <p data-scroll className="scene-parallax display text-outline pointer-events-none absolute top-10 left-0 text-[18vw] whitespace-nowrap opacity-60 select-none" aria-hidden>
         {dict.nav.team}
       </p>
       <div className="container-page relative">
@@ -287,7 +317,9 @@ export async function AcademySection({ lang, dict }: P) {
       <div className="container-page grid gap-12 lg:grid-cols-[1fr_2fr]">
         <div data-reveal="left" className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow">{h.academyEyebrow}</p>
-          <h2 className="display mt-3 text-5xl sm:text-6xl">{h.academyTitle}</h2>
+          <h2 className="display mt-3 text-5xl sm:text-6xl">
+            <WipeText>{h.academyTitle}</WipeText>
+          </h2>
           <p className="mt-6 text-lg leading-8 text-white/60">{h.academyText}</p>
           <div className="mt-8">
             <ArrowLink href={`/${lang}/academy`}>{h.academyCta}</ArrowLink>

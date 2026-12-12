@@ -38,6 +38,7 @@ export function RevealObserver() {
  *   data-scroll="view"  (default) 0 when the top enters at the bottom, 1 when the bottom leaves at the top
  *   data-scroll="pin"   for tall sections with a sticky stage: 0 at the top, 1 when the end reaches the bottom
  *   data-scroll="leave" 0 while the top is at the top of the viewport, 1 once it has scrolled out
+ *   data-scroll="enter" 0 when the top enters at the bottom, 1 once the whole element is in view
  * Does nothing when the visitor prefers reduced motion: the CSS then shows still layouts.
  */
 export function ScrollScenes() {
@@ -56,7 +57,9 @@ export function ScrollScenes() {
           ? -r.top / Math.max(1, r.height - vh)
           : mode === "leave"
             ? -r.top / Math.max(1, r.height)
-            : (vh - r.top) / (vh + r.height);
+            : mode === "enter"
+              ? (vh - r.top) / Math.max(1, Math.min(r.height, vh))
+              : (vh - r.top) / (vh + r.height);
       return Math.min(1, Math.max(0, p));
     };
 
@@ -111,6 +114,85 @@ export function ScrollScenes() {
     };
   }, []);
   return null;
+}
+
+/**
+ * Pointer effects for mouse / trackpad users: cards light up where the pointer is
+ * (--mx / --my on .card-race, used by the spotlight gradient in globals.css).
+ */
+export function PointerEffects() {
+  useEffect(() => {
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let frame = 0;
+    let last: PointerEvent | null = null;
+    const apply = () => {
+      frame = 0;
+      const e = last;
+      if (!e) return;
+      const card = (e.target as Element | null)?.closest?.<HTMLElement>(".card-race");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${Math.round(e.clientX - r.left)}px`);
+      card.style.setProperty("--my", `${Math.round(e.clientY - r.top)}px`);
+    };
+    const onMove = (e: PointerEvent) => {
+      last = e;
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return null;
+}
+
+/**
+ * Start lights on the first visit of the session (home page only; see INTRO in the layout
+ * script). The sequence itself is CSS; this lets the hero animations start as the lights go
+ * out, removes the overlay afterwards, and skips it on click or key press.
+ */
+export function StartLights() {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!root.classList.contains("intro")) return;
+    try {
+      sessionStorage.setItem("lb-intro", "1");
+    } catch {
+      /* ignore */
+    }
+    const go = () => root.classList.add("intro-go");
+    const end = () => root.classList.remove("intro", "intro-go");
+    const t1 = setTimeout(go, 1500);
+    const t2 = setTimeout(end, 2300);
+    const skip = () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      go();
+      setTimeout(end, 450);
+    };
+    addEventListener("keydown", skip, { once: true });
+    addEventListener("pointerdown", skip, { once: true });
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      removeEventListener("keydown", skip);
+      removeEventListener("pointerdown", skip);
+    };
+  }, []);
+  return (
+    <div className="start-lights" aria-hidden>
+      <div className="flex gap-3 sm:gap-5">
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="start-lights-pod" style={{ "--i": i } as React.CSSProperties}>
+            <span />
+            <span />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /* ---------- Clock shared by all countdowns (one timer per page) ---------- */

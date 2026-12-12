@@ -55,9 +55,12 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
   ];
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/[0.06] bg-carbon-950 text-sm text-white/55">
-      {/* Giant outlined name */}
+    <footer data-scroll="enter" className="relative overflow-hidden border-t border-white/[0.06] bg-carbon-950 text-sm text-white/55">
+      {/* Giant outlined name; fills with red as the footer comes into view */}
       <p aria-hidden className="display text-outline pointer-events-none absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 text-[22vw] whitespace-nowrap select-none">
+        Late Breaker
+      </p>
+      <p aria-hidden className="footer-fill display pointer-events-none absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 text-[22vw] whitespace-nowrap text-brand-600/20 select-none">
         Late Breaker
       </p>
       <div className="h-1.5 w-full checker text-white/10" aria-hidden />
