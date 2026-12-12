@@ -24,13 +24,16 @@ import {
   isEventDiscipline,
   isEventKind,
   isResultStatus,
+  isSessionKind,
   saveEventWithResults,
   type EventInput,
   type ResultInput,
+  type SessionInput,
 } from "@/lib/events";
 import { POSTS_TAG, isPostCategory, posts, type PostInput } from "@/lib/posts";
 import { SPONSORS_TAG, isSponsorTier, sponsors, type SponsorInput } from "@/lib/sponsors";
 import { fromLocalInput } from "@/lib/time";
+import { parseVideo } from "@/lib/video";
 
 export type ContentFormState = {
   errors?: Record<string, string | undefined>;
@@ -70,6 +73,7 @@ export async function savePostAction(_prev: ContentFormState, fd: FormData): Pro
     image_id: existing?.image_id ?? null,
     is_active: checked(fd, "is_active"),
     is_featured: checked(fd, "is_featured"),
+    video_url: text(fd, "video_url"),
     title_tr: text(fd, "title_tr"),
     title_en: text(fd, "title_en"),
     excerpt_tr: text(fd, "excerpt_tr"),
@@ -84,6 +88,7 @@ export async function savePostAction(_prev: ContentFormState, fd: FormData): Pro
   if (!published) errors.published_at = "Tarih ve saat seçin.";
   checkLength(errors, input, ["title_tr", "title_en"], 2, 140);
   checkLength(errors, input, ["excerpt_tr", "excerpt_en"], 10, 400);
+  if (input.video_url && !parseVideo(input.video_url)) errors.video_url = "YouTube veya Vimeo video bağlantısı girin.";
   checkLength(errors, input, ["body_tr", "body_en"], 0, 20000);
   if (hasErrors(errors)) return { errors, values };
 
@@ -207,6 +212,51 @@ function parseResults(raw: string, errors: Errors): ResultInput[] {
   return out;
 }
 
+type SessionDraft = { kind: string; label_tr: string; label_en: string; starts_at: string; ends_at: string };
+
+function parseSessions(raw: string, errors: Errors): { sessions: SessionInput[]; drafts: SessionDraft[] } {
+  let rows: unknown;
+  try {
+    rows = JSON.parse(raw || "[]");
+  } catch {
+    errors.sessions = "Seanslar okunamadı.";
+    return { sessions: [], drafts: [] };
+  }
+  if (!Array.isArray(rows) || rows.length > 40) {
+    errors.sessions = "En fazla 40 seans girilebilir.";
+    return { sessions: [], drafts: [] };
+  }
+  const sessions: SessionInput[] = [];
+  const drafts: SessionDraft[] = [];
+  for (const [i, r] of rows.entries()) {
+    const o = (r && typeof r === "object" ? r : {}) as Record<string, unknown>;
+    const s = (k: string, max = 60) => String(o[k] ?? "").trim().slice(0, max);
+    const draft = { kind: isSessionKind(o.kind) ? o.kind : "other", label_tr: s("label_tr"), label_en: s("label_en"), starts_at: s("starts_at", 16), ends_at: s("ends_at", 16) };
+    if (!draft.starts_at && !draft.ends_at && !draft.label_tr && !draft.label_en) continue;
+    drafts.push(draft);
+    const starts = fromLocalInput(draft.starts_at);
+    const ends = draft.ends_at ? fromLocalInput(draft.ends_at) : null;
+    const line = `Seans ${i + 1}: `;
+    if (!starts) errors.sessions = `${line}başlangıç saatini girin.`;
+    else if (draft.ends_at && !ends) errors.sessions = `${line}bitiş saati geçersiz.`;
+    else if (ends && ends < starts) errors.sessions = `${line}bitiş, başlangıçtan önce olamaz.`;
+    else sessions.push({ kind: draft.kind as SessionInput["kind"], label_tr: draft.label_tr, label_en: draft.label_en, starts_at: starts, ends_at: ends });
+  }
+  return { sessions, drafts };
+}
+
+/** Optional whole number within [min, max]; empty → null, out of range → error. */
+function optionalInt(fd: FormData, key: string, min: number, max: number, errors: Errors) {
+  const raw = text(fd, key);
+  if (!raw) return null;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < min || n > max) {
+    errors[key] = `${min}–${max} arası bir tam sayı girin.`;
+    return null;
+  }
+  return n;
+}
+
 export async function saveEventAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
   await requireAdmin();
   const id = fd.get("id") ? Number(fd.get("id")) : null;
@@ -219,6 +269,7 @@ export async function saveEventAction(_prev: ContentFormState, fd: FormData): Pr
   const endsAt = endsRaw ? fromLocalInput(endsRaw) : null;
   const kind = text(fd, "kind");
   const discipline = text(fd, "discipline");
+  const errors: Errors = {};
   const input: EventInput = {
     slug: text(fd, "slug").toLowerCase(),
     kind: isEventKind(kind) ? kind : "race",
@@ -236,11 +287,27 @@ export async function saveEventAction(_prev: ContentFormState, fd: FormData): Pr
     body_en: text(fd, "body_en"),
     registration_url: text(fd, "registration_url"),
     image_id: existing?.image_id ?? null,
+    track_length_m: optionalInt(fd, "track_length_m", 100, 100000, errors),
+    track_turns: optionalInt(fd, "track_turns", 1, 200, errors),
+    laps: optionalInt(fd, "laps", 1, 2000, errors),
+    broadcast_tr: text(fd, "broadcast_tr"),
+    broadcast_en: text(fd, "broadcast_en"),
+    stream_url: text(fd, "stream_url"),
     is_active: checked(fd, "is_active"),
   };
-  const errors: Errors = {};
   const results = parseResults(text(fd, "results"), errors);
-  const values = { ...input, id, starts_at: startsRaw, ends_at: endsRaw, results };
+  const { sessions, drafts } = parseSessions(text(fd, "sessions"), errors);
+  const values = {
+    ...input,
+    id,
+    starts_at: startsRaw,
+    ends_at: endsRaw,
+    track_length_m: text(fd, "track_length_m"),
+    track_turns: text(fd, "track_turns"),
+    laps: text(fd, "laps"),
+    results,
+    sessions: drafts,
+  };
 
   checkSlug(errors, input.slug);
   if (!startsAt) errors.starts_at = "Başlangıç tarih ve saatini seçin.";
@@ -252,6 +319,8 @@ export async function saveEventAction(_prev: ContentFormState, fd: FormData): Pr
   checkLength(errors, input, ["venue", "city"], 0, 120);
   if (!/^[A-Z]{2}$/.test(input.country)) errors.country = "İki harfli ülke kodu girin (ör. TR).";
   if (input.registration_url && !URL_RE.test(input.registration_url)) errors.registration_url = "http(s):// ile başlayan bir adres girin.";
+  if (input.stream_url && !URL_RE.test(input.stream_url)) errors.stream_url = "http(s):// ile başlayan bir adres girin.";
+  checkLength(errors, input, ["broadcast_tr", "broadcast_en"], 0, 160);
   if (hasErrors(errors)) return { errors, values };
 
   const image = await takeImage(fd, "image", input.image_id);
@@ -260,7 +329,7 @@ export async function saveEventAction(_prev: ContentFormState, fd: FormData): Pr
   input.image_id = image.id;
 
   try {
-    await saveEventWithResults(id, input, results);
+    await saveEventWithResults(id, input, results, sessions);
   } catch (err) {
     await discardImage(previous, input.image_id);
     if ((err as { code?: string }).code === "23503") return { errors: { results: "Seçilen sporculardan biri artık yok." }, values };

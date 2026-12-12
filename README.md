@@ -5,6 +5,12 @@ Motosiklet ve otomobil yarış takımı, akademi / pist günleri ve organizasyon
 
 - Koyu yarış teması: büyük italik başlıklar, hız çizgileri, kendini çizen pist animasyonu, canlı geri sayım, kayan sonuç ve sponsor şeritleri, kaydırınca beliren bölümler. `prefers-reduced-motion` açık olan ziyaretçilerde animasyonlar kapanır.
 - **Takvim** (yarış, pist günü, eğitim) ve **sonuçlar** panelden girilir; **puan durumu**, sporcu istatistikleri ve ana sayfadaki rakamlar girilen sonuçlardan otomatik hesaplanır.
+- **Yarış hafta sonu**: her etkinliğe seans programı (antrenman, sıralama, sprint, ısınma, yarış), pist bilgisi (uzunluk, viraj, tur) ve yayın bilgisi eklenir. Takvim sezon sezon gösterilir: tur numaraları, sezon ilerlemesi, canlı / sıradaki / tamamlandı durumları, kazanan ve sıradaki yarış için geri sayım. Saatler Türkiye saati ya da ziyaretçinin kendi saatiyle gösterilebilir.
+- **Takvime ekle / abone ol**: her etkinlik `.ics` dosyası ve Google Takvim bağlantısıyla eklenebilir; `/tr/calendar/feed.ics` (ve `/en/...`) tüm sezonu seans saatleriyle veren, telefon takvimlerinin abone olabileceği akıştır.
+- **Puan durumu**: lidere puan farkı ve yarış yarış puan tablosu.
+- **Arama** (`/tr/search`): haberler, etkinlikler, sporcular, takip edilen sporcular ve programlar arasında.
+- **Bülten**: alt kısımdaki formla açık rızayla abone olunur; adresler panelde (Bülten) listelenir ve her abonenin kişisel çıkış bağlantısıyla CSV olarak indirilir. Gönderimi kendi e-posta aracınızla yaparsınız.
+- Haberlere YouTube/Vimeo videosu eklenebilir (oynat düğmesine basılana kadar yüklenmez); haber ve etkinlik sayfalarında paylaşım düğmeleri ve gezinti yolu (breadcrumb) vardır.
 - **Takım** (sporcu profilleri), **haberler** (zamanlanmış yayın destekli), **akademi programları** (fiyat etiketiyle) ve **sponsorlar** veritabanında tutulur; değişiklik kaydedildiği anda sitede görünür. Boş bölümler sitede gizlenir.
 - **İletişim talepleri** veritabanına kaydedilir, panelden takip edilir ve isteğe bağlı olarak e-postayla bildirilir.
 - **Site ayarları** (e-posta, telefon, WhatsApp, adres, sosyal medya, yasal unvan) panelden düzenlenir.

@@ -46,9 +46,146 @@ export type EventFormValues = {
   body_en: string;
   registration_url: string;
   image_id: string | null;
+  track_length_m: number | string;
+  track_turns: number | string;
+  laps: number | string;
+  broadcast_tr: string;
+  broadcast_en: string;
+  stream_url: string;
   is_active: boolean;
+  sessions: SessionDraft[];
   results: ResultDraft[];
 };
+
+export type SessionDraft = { kind: string; label_tr: string; label_en: string; starts_at: string; ends_at: string };
+
+const SESSION_KIND_OPTIONS = [
+  ["practice", "Antrenman"],
+  ["qualifying", "Sıralama"],
+  ["sprint", "Sprint"],
+  ["warmup", "Isınma"],
+  ["race", "Yarış"],
+  ["other", "Diğer"],
+] as const;
+
+/** "2026-05-03T10:00" + days → "2026-05-05T10:00" (pure string/UTC math, no time-zone drift). */
+function shiftLocal(base: string, days: number, hhmm: string) {
+  const d = new Date(`${base.slice(0, 10)}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return `${d.toISOString().slice(0, 10)}T${hhmm}`;
+}
+
+/** A typical three-day race weekend, starting on the event's start day. */
+const WEEKEND: [SessionDraft["kind"], string, string, number, string, string][] = [
+  ["practice", "1. Antrenman", "Free Practice 1", 0, "10:00", "10:45"],
+  ["practice", "2. Antrenman", "Free Practice 2", 0, "14:00", "14:45"],
+  ["qualifying", "", "", 1, "11:00", "11:40"],
+  ["sprint", "", "", 1, "15:00", "15:30"],
+  ["warmup", "", "", 2, "09:30", "09:45"],
+  ["race", "", "", 2, "14:00", "15:00"],
+];
+
+function SessionsEditor({ initial, error }: { initial: SessionDraft[]; error?: string }) {
+  const [rows, setRows] = useState<SessionDraft[]>(initial);
+  const update = (i: number, patch: Partial<SessionDraft>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const cell = "w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-500";
+  // The start field is uncontrolled: read what is typed there right now.
+  const eventStart = (el: HTMLElement) => {
+    const input = (el as HTMLButtonElement).form?.elements.namedItem("starts_at");
+    return (input instanceof HTMLInputElement && input.value) || new Date().toISOString().slice(0, 16);
+  };
+  return (
+    <Section title="Seans programı">
+      <input type="hidden" name="sessions" value={JSON.stringify(rows)} />
+      <p className="-mt-2 mb-4 text-sm text-slate-500">
+        Antrenman, sıralama, sprint ve yarış saatleri (Türkiye saati). Etkinlik sayfasında zaman çizelgesi olarak gösterilir,
+        takvime ekleme dosyasına da yazılır. Ad alanını boş bırakırsanız türün adı kullanılır.
+      </p>
+      {rows.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[860px] text-left text-sm">
+            <thead className="text-xs text-slate-500">
+              <tr>
+                <th className="w-36 pb-2 font-medium">Tür</th>
+                <th className="pb-2 font-medium">Ad (TR)</th>
+                <th className="pb-2 font-medium">Ad (EN)</th>
+                <th className="w-48 pb-2 font-medium">Başlangıç</th>
+                <th className="w-48 pb-2 font-medium">Bitiş</th>
+                <th className="w-10 pb-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i}>
+                  <td className="py-1 pr-2">
+                    <select aria-label="Tür" value={r.kind} onChange={(e) => update(i, { kind: e.target.value })} className={cell}>
+                      {SESSION_KIND_OPTIONS.map(([v, t]) => (
+                        <option key={v} value={v}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="py-1 pr-2">
+                    <input aria-label="Ad (TR)" value={r.label_tr} onChange={(e) => update(i, { label_tr: e.target.value })} className={cell} />
+                  </td>
+                  <td className="py-1 pr-2">
+                    <input aria-label="Ad (EN)" value={r.label_en} onChange={(e) => update(i, { label_en: e.target.value })} className={cell} />
+                  </td>
+                  <td className="py-1 pr-2">
+                    <input aria-label="Başlangıç" type="datetime-local" value={r.starts_at} onChange={(e) => update(i, { starts_at: e.target.value })} className={cell} />
+                  </td>
+                  <td className="py-1 pr-2">
+                    <input aria-label="Bitiş" type="datetime-local" value={r.ends_at} onChange={(e) => update(i, { ends_at: e.target.value })} className={cell} />
+                  </td>
+                  <td className="py-1">
+                    <button type="button" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} className="px-1.5 text-red-600 hover:text-red-800" aria-label="Seansı sil">
+                      ✕
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={(ev) => {
+            const start = eventStart(ev.currentTarget);
+            setRows((rs) => [...rs, { kind: "practice", label_tr: "", label_en: "", starts_at: rs.at(-1)?.ends_at || start, ends_at: "" }]);
+          }}
+          className="btn-ghost px-3 py-1.5"
+        >
+          + Seans ekle
+        </button>
+        {rows.length === 0 && (
+          <button
+            type="button"
+            onClick={(ev) => {
+              const day = eventStart(ev.currentTarget);
+              setRows(
+                WEEKEND.map(([kind, label_tr, label_en, d, from, to]) => ({
+                  kind,
+                  label_tr,
+                  label_en,
+                  starts_at: shiftLocal(day, d, from),
+                  ends_at: shiftLocal(day, d, to),
+                })),
+              );
+            }}
+            className="btn-ghost px-3 py-1.5"
+            title="Başlangıç gününden itibaren 3 günlük örnek program"
+          >
+            Yarış hafta sonu şablonu
+          </button>
+        )}
+      </div>
+      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+    </Section>
+  );
+}
 
 const emptyRow = (cls = ""): ResultDraft => ({
   driver_id: null,
@@ -216,6 +353,14 @@ export default function EventForm({ initial, drivers }: { initial: EventFormValu
           className="sm:col-span-2 lg:col-span-4"
         />
       </Section>
+      <Section title="Pist bilgisi ve yayın" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <Text name="track_length_m" label="Pist uzunluğu" hint="metre" type="number" min={100} max={100000} values={v} errors={e} />
+        <Text name="track_turns" label="Viraj sayısı" type="number" min={1} max={200} values={v} errors={e} />
+        <Text name="laps" label="Yarış tur sayısı" type="number" min={1} max={2000} values={v} errors={e} />
+        <Text name="stream_url" label="Canlı yayın bağlantısı" placeholder="https://" values={v} errors={e} />
+        <Text name="broadcast_tr" label="Nereden izlenir (TR)" placeholder="ör. TV kanalı, YouTube kanalı" values={v} errors={e} className="sm:col-span-2" />
+        <Text name="broadcast_en" label="Where to watch (EN)" values={v} errors={e} className="sm:col-span-2" />
+      </Section>
       <ImageField imageId={v.image_id} error={e.image} resetKey={state} onBusyChange={setBusy} hint="Pist veya etkinlik fotoğrafı. Önerilen oran 16:9." />
       <Bilingual>
         {(l) => (
@@ -226,6 +371,11 @@ export default function EventForm({ initial, drivers }: { initial: EventFormValu
           </>
         )}
       </Bilingual>
+      <SessionsEditor
+        key={state.values ? `s${JSON.stringify(state.values.sessions)}` : "sessions"}
+        initial={v.sessions}
+        error={e.sessions}
+      />
       <ResultsEditor key={state.values ? JSON.stringify(state.values.results) : "initial"} initial={v.results} drivers={drivers} error={e.results} />
       <SubmitBar pending={pending} busy={busy} error={e.form} />
     </form>

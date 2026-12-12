@@ -14,6 +14,7 @@ export type PostFormValues = {
   image_id: string | null;
   is_active: boolean;
   is_featured: boolean;
+  video_url: string;
   title_tr: string;
   title_en: string;
   excerpt_tr: string;
@@ -35,6 +36,15 @@ export default function PostForm({ initial }: { initial: PostFormValues }) {
         <Text name="slug" label="Kısa ad (URL)" values={v} errors={e} required />
         <Select name="category" label="Kategori" options={POST_CATEGORY_OPTIONS} values={v} errors={e} />
         <Text name="published_at" label="Yayın tarihi" hint="ileri tarih = zamanlanmış" type="datetime-local" values={v} errors={e} required />
+        <Text
+          name="video_url"
+          label="Video"
+          hint="isteğe bağlı · YouTube veya Vimeo bağlantısı, haberin üstünde oynatılır"
+          placeholder="https://www.youtube.com/watch?v=…"
+          values={v}
+          errors={e}
+          className="sm:col-span-3"
+        />
         <div className="flex flex-wrap gap-6 sm:col-span-3">
           <Check name="is_active" label="Sitede göster" defaultChecked={v.is_active} />
           <Check name="is_featured" label="Manşet (ana sayfada büyük göster)" defaultChecked={v.is_featured} />

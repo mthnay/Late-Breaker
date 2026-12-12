@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { crud } from "./crud";
 import { query, withTransaction } from "./db";
 import { DRIVERS_TAG } from "./drivers";
+import { seasonOf } from "./time";
 
 export const EVENTS_TAG = "events";
 
@@ -17,6 +18,11 @@ export const EVENT_DISCIPLINES = ["moto", "auto", "both"] as const;
 export type EventDiscipline = (typeof EVENT_DISCIPLINES)[number];
 export const isEventDiscipline = (v: unknown): v is EventDiscipline =>
   typeof v === "string" && (EVENT_DISCIPLINES as readonly string[]).includes(v);
+
+export const SESSION_KINDS = ["practice", "qualifying", "sprint", "warmup", "race", "other"] as const;
+export type SessionKind = (typeof SESSION_KINDS)[number];
+export const isSessionKind = (v: unknown): v is SessionKind =>
+  typeof v === "string" && (SESSION_KINDS as readonly string[]).includes(v);
 
 export const RESULT_STATUSES = ["finished", "dnf", "dns", "dsq"] as const;
 export type ResultStatus = (typeof RESULT_STATUSES)[number];
@@ -39,6 +45,27 @@ export type PublicEvent = {
   registration_url: string;
   image_id: string | null;
   result_count: number;
+  track_length_m: number | null;
+  track_turns: number | null;
+  laps: number | null;
+  broadcast: string;
+  stream_url: string;
+  sessions: PublicSession[];
+  /** Winner of the race (first class), once results are in. */
+  winner: { name: string; driver_slug: string | null } | null;
+  season: number;
+  /** Round number among the season's races of the same discipline; null for non-race events. */
+  round: number | null;
+  rounds: number;
+};
+
+export type PublicSession = {
+  id: number;
+  kind: SessionKind;
+  /** Custom label; empty means "use the kind's name". */
+  label: string;
+  starts_at: Date;
+  ends_at: Date | null;
 };
 
 export type PublicResult = {
@@ -72,11 +99,25 @@ export type EventRow = {
   body_en: string;
   registration_url: string;
   image_id: string | null;
+  track_length_m: number | null;
+  track_turns: number | null;
+  laps: number | null;
+  broadcast_tr: string;
+  broadcast_en: string;
+  stream_url: string;
   is_active: boolean;
   updated_at: Date;
 };
 
 export type EventInput = Omit<EventRow, "id" | "updated_at">;
+
+export type SessionInput = {
+  kind: SessionKind;
+  label_tr: string;
+  label_en: string;
+  starts_at: Date;
+  ends_at: Date | null;
+};
 
 export type ResultInput = {
   driver_id: number | null;
@@ -89,8 +130,24 @@ export type ResultInput = {
   points: number;
 };
 
-/** Event start/end compared with now: an event is upcoming until it has ended. */
-export const eventEnd = (e: { starts_at: Date; ends_at: Date | null }) => new Date(e.ends_at ?? e.starts_at).getTime();
+const time = (d: Date | string) => new Date(d).getTime();
+
+/** Event start/end compared with now: an event is upcoming until it (and its last session) has ended. */
+export const eventEnd = (e: { starts_at: Date; ends_at: Date | null; sessions?: PublicSession[] }) =>
+  Math.max(time(e.ends_at ?? e.starts_at), ...(e.sessions ?? []).map((s) => time(s.ends_at ?? s.starts_at)));
+
+/** Start of the event: its own start or its first session, whichever is earlier. */
+export const eventStart = (e: { starts_at: Date; sessions?: PublicSession[] }) =>
+  Math.min(time(e.starts_at), ...(e.sessions ?? []).map((s) => time(s.starts_at)));
+
+export type LiveStatus = "live" | "upcoming" | "done";
+
+/** Where an event or session stands at `now`. Without an end time nothing is "live". */
+export function liveStatus(start: number, end: number, now: number): LiveStatus {
+  if (end < now) return "done";
+  if (start <= now && now <= end && end > start) return "live";
+  return start > now ? "upcoming" : "done";
+}
 
 const RESULT_COLUMNS = `
   r.position, r.status, r.team_name, r.class, r.time_text, r.points::float AS points,
@@ -101,18 +158,52 @@ const RESULT_ORDER = `r.class, (r.status = 'finished') DESC, r.position NULLS LA
 
 /* ---------- Public site ---------- */
 
+type EventBase = Omit<PublicEvent, "sessions" | "winner" | "season" | "round" | "rounds">;
+
 async function cachedEvents(locale: Locale): Promise<PublicEvent[]> {
   "use cache";
-  cacheTag(EVENTS_TAG);
+  cacheTag(EVENTS_TAG, DRIVERS_TAG);
   cacheLife("days");
-  const { rows } = await query<PublicEvent>(
-    `SELECT e.id, e.slug, e.kind, e.discipline, e.starts_at, e.ends_at, e.venue, e.city, e.country,
-            e.registration_url, e.image_id,
-            e.title_${locale} AS title, e.summary_${locale} AS summary, e.body_${locale} AS body,
-            (SELECT count(*)::int FROM results r WHERE r.event_id = e.id) AS result_count
-       FROM events e WHERE e.is_active ORDER BY e.starts_at`,
-  );
-  return rows;
+  const [{ rows }, sessions, winners] = await Promise.all([
+    query<EventBase>(
+      `SELECT e.id, e.slug, e.kind, e.discipline, e.starts_at, e.ends_at, e.venue, e.city, e.country,
+              e.registration_url, e.image_id, e.track_length_m, e.track_turns, e.laps, e.stream_url,
+              e.title_${locale} AS title, e.summary_${locale} AS summary, e.body_${locale} AS body,
+              e.broadcast_${locale} AS broadcast,
+              (SELECT count(*)::int FROM results r WHERE r.event_id = e.id) AS result_count
+         FROM events e WHERE e.is_active ORDER BY e.starts_at`,
+    ),
+    query<PublicSession & { event_id: number }>(
+      `SELECT s.id, s.event_id, s.kind, s.label_${locale} AS label, s.starts_at, s.ends_at
+         FROM event_sessions s JOIN events e ON e.id = s.event_id AND e.is_active
+        ORDER BY s.starts_at, s.sort_order, s.id`,
+    ),
+    query<{ event_id: number; name: string; driver_slug: string | null }>(
+      `SELECT DISTINCT ON (r.event_id) r.event_id,
+              COALESCE(d.first_name || ' ' || d.last_name, r.driver_name) AS name,
+              CASE WHEN d.is_active THEN d.slug END AS driver_slug
+         FROM results r LEFT JOIN drivers d ON d.id = r.driver_id
+        WHERE r.status = 'finished' AND r.position = 1
+        ORDER BY r.event_id, r.class, r.sort_order`,
+    ),
+  ]);
+  const winnerOf = new Map(winners.rows.map(({ event_id, ...w }) => [event_id, w]));
+  // Rounds are counted per season and discipline, in date order.
+  const counter = new Map<string, number>();
+  const withRounds = rows.map((e) => {
+    const season = seasonOf(e.starts_at);
+    const key = `${season}|${e.discipline}`;
+    const round = e.kind === "race" ? (counter.get(key) ?? 0) + 1 : null;
+    if (round) counter.set(key, round);
+    return {
+      ...e,
+      season,
+      round,
+      sessions: sessions.rows.filter((s) => s.event_id === e.id).map(({ event_id: _eventId, ...s }) => s), // eslint-disable-line @typescript-eslint/no-unused-vars
+      winner: winnerOf.get(e.id) ?? null,
+    };
+  });
+  return withRounds.map((e) => ({ ...e, rounds: e.round ? counter.get(`${e.season}|${e.discipline}`)! : 0 }));
 }
 
 /** All published events (oldest first), split into upcoming and past at request time. */
@@ -122,6 +213,8 @@ export async function getEvents(locale: Locale) {
   const now = Date.now();
   return {
     all,
+    /** Request time, for live/next/done states. */
+    now,
     upcoming: all.filter((e) => eventEnd(e) >= now),
     past: all.filter((e) => eventEnd(e) < now).reverse(),
   };
@@ -181,6 +274,8 @@ export async function getRecentPodiums(locale: Locale, events = 3) {
 }
 
 export type StandingRow = {
+  /** Identifies the rider across races: driver id, or the lower-cased name for non-team entries. */
+  key: string;
   discipline: EventDiscipline;
   class: string;
   name: string;
@@ -199,7 +294,7 @@ async function cachedStandings(season: number): Promise<StandingRow[]> {
   cacheTag(EVENTS_TAG, DRIVERS_TAG);
   cacheLife("days");
   const { rows } = await query<StandingRow>(
-    `SELECT e.discipline, r.class,
+    `SELECT COALESCE(r.driver_id::text, lower(r.driver_name)) AS key, e.discipline, r.class,
             COALESCE(d.first_name || ' ' || d.last_name, r.driver_name) AS name,
             CASE WHEN d.is_active THEN d.slug END AS driver_slug, d.number,
             max(r.team_name) AS team_name,
@@ -211,7 +306,7 @@ async function cachedStandings(season: number): Promise<StandingRow[]> {
       WHERE e.is_active AND e.kind = 'race'
         AND EXTRACT(YEAR FROM e.starts_at AT TIME ZONE 'Europe/Istanbul') = $1
       GROUP BY e.discipline, r.class, COALESCE(r.driver_id::text, lower(r.driver_name)),
-               2, 3, 4, 5, (r.driver_id IS NOT NULL)
+               3, 4, 5, 6, (r.driver_id IS NOT NULL)
       ORDER BY e.discipline, r.class, points DESC, wins DESC, podiums DESC, name`,
     [season],
   );
@@ -222,6 +317,40 @@ async function cachedStandings(season: number): Promise<StandingRow[]> {
 export async function getStandings(season: number) {
   await connection();
   return cachedStandings(season);
+}
+
+export type RoundPoints = {
+  key: string;
+  discipline: EventDiscipline;
+  class: string;
+  slug: string;
+  title: string;
+  starts_at: Date;
+  position: number | null;
+  status: ResultStatus;
+  points: number;
+};
+
+async function cachedRoundPoints(locale: Locale, season: number): Promise<RoundPoints[]> {
+  "use cache";
+  cacheTag(EVENTS_TAG);
+  cacheLife("days");
+  const { rows } = await query<RoundPoints>(
+    `SELECT COALESCE(r.driver_id::text, lower(r.driver_name)) AS key, e.discipline, r.class,
+            e.slug, e.title_${locale} AS title, e.starts_at, r.position, r.status, r.points::float AS points
+       FROM results r JOIN events e ON e.id = r.event_id
+      WHERE e.is_active AND e.kind = 'race'
+        AND EXTRACT(YEAR FROM e.starts_at AT TIME ZONE 'Europe/Istanbul') = $1
+      ORDER BY e.starts_at, e.id`,
+    [season],
+  );
+  return rows;
+}
+
+/** Every result of the season, for the race-by-race points grid. */
+export async function getRoundPoints(locale: Locale, season: number) {
+  await connection();
+  return cachedRoundPoints(locale, season);
 }
 
 async function cachedSeasons(): Promise<number[]> {
@@ -310,7 +439,8 @@ export async function getEventSlugs() {
 const EVENT_COLUMNS = [
   "slug", "kind", "discipline", "starts_at", "ends_at", "venue", "city", "country",
   "title_tr", "title_en", "summary_tr", "summary_en", "body_tr", "body_en",
-  "registration_url", "image_id", "is_active",
+  "registration_url", "image_id", "track_length_m", "track_turns", "laps",
+  "broadcast_tr", "broadcast_en", "stream_url", "is_active",
 ] as const satisfies readonly (keyof EventInput)[];
 
 export const events = crud<EventRow, EventInput>({
@@ -337,11 +467,28 @@ export async function listResultsForEdit(eventId: number) {
   return rows;
 }
 
-/** Saves an event and replaces its results, in one transaction. Returns the event id. */
-export async function saveEventWithResults(id: number | null, input: EventInput, results: ResultInput[]) {
+export async function listSessionsForEdit(eventId: number) {
+  const { rows } = await query<SessionInput & { id: number }>(
+    `SELECT id, kind, label_tr, label_en, starts_at, ends_at FROM event_sessions
+      WHERE event_id = $1 ORDER BY starts_at, sort_order, id`,
+    [eventId],
+  );
+  return rows;
+}
+
+/** Saves an event and replaces its sessions and results, in one transaction. Returns the event id. */
+export async function saveEventWithResults(id: number | null, input: EventInput, results: ResultInput[], sessions: SessionInput[] = []) {
   return withTransaction(async (q) => {
     const eventId = id ?? (await events.create(input, q));
     if (id) await events.update(id, input, q);
+    await q("DELETE FROM event_sessions WHERE event_id = $1", [eventId]);
+    for (const [i, s] of sessions.entries()) {
+      await q(
+        `INSERT INTO event_sessions (event_id, kind, label_tr, label_en, starts_at, ends_at, sort_order)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+        [eventId, s.kind, s.label_tr, s.label_en, s.starts_at, s.ends_at, i],
+      );
+    }
     await q("DELETE FROM results WHERE event_id = $1", [eventId]);
     for (const [i, r] of results.entries()) {
       await q(

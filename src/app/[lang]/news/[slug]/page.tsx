@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NewsCard, Paragraphs, SpeedLines } from "@/components/race";
+import { Breadcrumbs } from "@/components/weekend";
+import { ShareBar, VideoFacade } from "@/components/weekend-client";
 import { alternatesFor, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { mediaUrl } from "@/lib/media";
 import { getPosts } from "@/lib/posts";
+import { site } from "@/lib/site";
+import { parseVideo } from "@/lib/video";
 import { formatDay } from "@/lib/time";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/news/[slug]">): Promise<Metadata> {
@@ -37,6 +40,18 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
   if (!post) notFound();
   const img = mediaUrl(post.image_id);
   const more = posts.filter((p) => p.slug !== slug).slice(0, 3);
+  const video = post.video_url ? parseVideo(post.video_url) : null;
+  const url = `${site.url}/${lang}/news/${post.slug}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: new Date(post.published_at).toISOString(),
+    mainEntityOfPage: url,
+    ...(img ? { image: [`${site.url}${img}`] } : {}),
+    publisher: { "@type": "Organization", name: site.name, url: site.url },
+  };
 
   return (
     <>
@@ -45,9 +60,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
           <div className="carbon absolute inset-0 -z-10" aria-hidden />
           <SpeedLines />
           <div className="container-page max-w-5xl">
-            <Link href={`/${lang}/news`} className="text-sm text-white/50 hover:text-white">
-              ← {dict.news.back}
-            </Link>
+            <Breadcrumbs lang={lang} dict={dict} items={[{ label: dict.nav.news, href: `/${lang}/news` }, { label: post.title }]} />
             <p className="mt-8 flex flex-wrap items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase">
               <span className="bg-brand-600 px-2.5 py-1 text-snow">{dict.categories[post.category]}</span>
               <time dateTime={new Date(post.published_at).toISOString()} className="text-white/50">
@@ -58,7 +71,11 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
             <p className="mt-6 max-w-3xl text-xl leading-8 text-white/70">{post.excerpt}</p>
           </div>
         </header>
-        {img && (
+        {video ? (
+          <div className="container-page max-w-6xl" data-reveal="zoom">
+            <VideoFacade embed={video.embed} thumb={video.thumb} fallback={img} title={post.title} playLabel={dict.news.play} />
+          </div>
+        ) : img && (
           <div className="container-page max-w-6xl">
             <div className="relative -mt-2 aspect-[16/9] overflow-hidden" data-reveal="zoom">
               <Image src={img} alt={post.title} fill unoptimized priority sizes="(min-width: 1280px) 1152px, 100vw" className="object-cover" />
@@ -67,7 +84,11 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
         )}
         <div className="container-page max-w-3xl py-16">
           <Paragraphs text={post.body} />
+          <div className="mt-14 border-t border-white/10 pt-8">
+            <ShareBar url={url} title={post.title} labels={dict.share} />
+          </div>
         </div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </article>
 
       {more.length > 0 && (

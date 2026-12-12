@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLink, EmptyState, PageHero, flag } from "@/components/race";
+import { SeriesNav } from "@/components/weekend";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getAthletes, type PublicAthlete } from "@/lib/athletes";
@@ -25,6 +26,7 @@ export default async function AthletesPage({ params }: PageProps<"/[lang]/athlet
   return (
     <>
       <PageHero eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle} />
+      <SeriesNav lang={lang} dict={dict} active="athletes" />
       <section className="container-page pt-14">
         <div role="note" className="flex gap-4 border-l-4 border-brand-600 bg-white/[0.04] p-5 sm:p-6" data-reveal>
           <svg viewBox="0 0 24 24" className="mt-0.5 size-6 shrink-0 text-brand-500" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -92,7 +94,7 @@ function AthleteCard({ athlete: a, lang, dict, index }: { athlete: PublicAthlete
     host = a.source_url ? new URL(a.source_url).hostname.replace(/^www\./, "") : "";
   } catch {}
   return (
-    <li data-reveal style={{ "--delay": `${index * 70}ms` } as React.CSSProperties} className="group card-race flex flex-col p-6 hover:ring-brand-600/50">
+    <li id={a.slug} data-reveal style={{ "--delay": `${index * 70}ms` } as React.CSSProperties} className="group card-race flex scroll-mt-32 flex-col p-6 hover:ring-brand-600/50">
       {a.number !== null && (
         <span className="display text-outline absolute -top-3 -right-1 text-8xl leading-none transition duration-500 group-hover:text-brand-600/30" aria-hidden>
           {a.number}

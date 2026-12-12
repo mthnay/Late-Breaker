@@ -101,6 +101,18 @@ function HeaderView({
         </nav>
 
         <div className="flex items-center gap-1 lg:gap-3">
+          <Link
+            href={`/${lang}/search`}
+            aria-label={nav.search}
+            title={nav.search}
+            aria-current={isActive(`/${lang}/search`) ? "page" : undefined}
+            className="grid size-11 place-items-center text-white/70 transition hover:text-white aria-[current=page]:text-brand-500"
+          >
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+            </svg>
+          </Link>
           <ThemeToggle
             labels={{ light: nav.themeLight, dark: nav.themeDark }}
           />

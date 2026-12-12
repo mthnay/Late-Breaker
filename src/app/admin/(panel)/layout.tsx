@@ -33,6 +33,9 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           <Link href="/admin/sponsors" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Sponsorlar
           </Link>
+          <Link href="/admin/newsletter" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Bülten
+          </Link>
           <Link href="/admin/settings" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Ayarlar
           </Link>

@@ -18,6 +18,7 @@ export type PublicPost = {
   published_at: Date;
   image_id: string | null;
   is_featured: boolean;
+  video_url: string;
   title: string;
   excerpt: string;
   body: string;
@@ -31,6 +32,7 @@ export type PostRow = {
   image_id: string | null;
   is_active: boolean;
   is_featured: boolean;
+  video_url: string;
   title_tr: string;
   title_en: string;
   excerpt_tr: string;
@@ -49,7 +51,7 @@ async function cachedPosts(locale: Locale): Promise<PublicPost[]> {
   cacheTag(POSTS_TAG);
   cacheLife("days");
   const { rows } = await query<PublicPost>(
-    `SELECT slug, category, published_at, image_id, is_featured,
+    `SELECT slug, category, published_at, image_id, is_featured, video_url,
             title_${locale} AS title, excerpt_${locale} AS excerpt, body_${locale} AS body
        FROM posts WHERE is_active ORDER BY published_at DESC, id DESC`,
   );
@@ -83,7 +85,7 @@ export async function getPostSlugs() {
 export const posts = crud<PostRow, PostInput>({
   table: "posts",
   columns: [
-    "slug", "category", "published_at", "image_id", "is_active", "is_featured",
+    "slug", "category", "published_at", "image_id", "is_active", "is_featured", "video_url",
     "title_tr", "title_en", "excerpt_tr", "excerpt_en", "body_tr", "body_en",
   ],
   orderBy: "published_at DESC, id DESC",

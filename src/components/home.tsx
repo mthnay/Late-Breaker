@@ -128,7 +128,7 @@ async function HeroImage() {
 
 /** Next event with live countdown, shown in the hero. */
 export async function NextEventPanel({ lang, dict }: P) {
-  const { upcoming } = await load("next-event", () => getEvents(lang), { all: [], upcoming: [], past: [] });
+  const { upcoming } = await load("next-event", () => getEvents(lang), { all: [], now: 0, upcoming: [], past: [] });
   const next = upcoming[0];
   if (!next) return null;
   return (
@@ -266,7 +266,7 @@ export async function Stats({ dict }: { dict: Dictionary }) {
 /* ---------- Upcoming events ---------- */
 
 export async function UpcomingEvents({ lang, dict }: P) {
-  const { upcoming } = await load("upcoming", () => getEvents(lang), { all: [], upcoming: [], past: [] });
+  const { upcoming } = await load("upcoming", () => getEvents(lang), { all: [], now: 0, upcoming: [], past: [] });
   // The first one is already featured in the hero.
   const list = upcoming.slice(1, 4);
   if (list.length === 0) return null;

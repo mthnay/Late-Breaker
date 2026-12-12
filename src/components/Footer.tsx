@@ -6,6 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
 import { SocialLinks } from "./ContactInfo";
 import Logo from "./Logo";
+import NewsletterForm from "./NewsletterForm";
 
 async function currentYear() {
   "use cache";
@@ -64,6 +65,13 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
         Late Breaker
       </p>
       <div className="h-1.5 w-full checker text-white/10" aria-hidden />
+      <div className="container-page relative grid items-center gap-8 border-b border-white/[0.06] py-12 lg:grid-cols-[1fr_minmax(0,32rem)]">
+        <div>
+          <h2 className="display text-4xl text-white sm:text-5xl">{dict.newsletter.title}</h2>
+          <p className="mt-3 max-w-xl leading-6">{dict.newsletter.text}</p>
+        </div>
+        <NewsletterForm lang={lang} t={dict.newsletter} />
+      </div>
       <div className="container-page relative grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <Logo />

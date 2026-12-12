@@ -20,6 +20,7 @@ export default async function NewPostPage() {
           image_id: null,
           is_active: true,
           is_featured: false,
+          video_url: "",
           title_tr: "",
           title_en: "",
           excerpt_tr: "",

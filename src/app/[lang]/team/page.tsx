@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLink, CtaBanner, DriverCard, EmptyState, PageHero } from "@/components/race";
+import { SeriesNav } from "@/components/weekend";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { DISCIPLINES, getDrivers } from "@/lib/drivers";
@@ -21,6 +22,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team">) {
   return (
     <>
       <PageHero eyebrow={dict.nav.team} title={t.title} subtitle={t.subtitle} />
+      <SeriesNav lang={lang} dict={dict} active="team" />
       <section className="container-page grid gap-10 py-20 lg:grid-cols-[1fr_1.4fr]">
         <p className="display text-4xl text-balance sm:text-5xl" data-reveal="left">
           {t.lead}

@@ -4,7 +4,7 @@ import { BackLink } from "@/components/admin/ContentList";
 import EventForm from "@/components/admin/EventForm";
 import { requireAdmin } from "@/lib/auth";
 import { listDriverOptions } from "@/lib/drivers";
-import { events, listResultsForEdit } from "@/lib/events";
+import { events, listResultsForEdit, listSessionsForEdit } from "@/lib/events";
 import { toLocalInput } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Etkinliği düzenle" };
@@ -13,7 +13,7 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
   await requireAdmin();
   const event = await events.get(Number((await params).id));
   if (!event) notFound();
-  const [results, drivers] = await Promise.all([listResultsForEdit(event.id), listDriverOptions()]);
+  const [results, sessions, drivers] = await Promise.all([listResultsForEdit(event.id), listSessionsForEdit(event.id), listDriverOptions()]);
   return (
     <>
       <BackLink href="/admin/events">Takvim & sonuçlar</BackLink>
@@ -31,6 +31,16 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
           ...event,
           starts_at: toLocalInput(event.starts_at),
           ends_at: toLocalInput(event.ends_at),
+          track_length_m: event.track_length_m ?? "",
+          track_turns: event.track_turns ?? "",
+          laps: event.laps ?? "",
+          sessions: sessions.map((s) => ({
+            kind: s.kind,
+            label_tr: s.label_tr,
+            label_en: s.label_en,
+            starts_at: toLocalInput(s.starts_at),
+            ends_at: toLocalInput(s.ends_at),
+          })),
           results: results.map(({ id: _id, ...r }) => r), // eslint-disable-line @typescript-eslint/no-unused-vars
         }}
       />

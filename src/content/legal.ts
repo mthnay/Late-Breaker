@@ -36,6 +36,7 @@ function privacyTr({ company, address, email }: Ctx): LegalDoc {
           "Kimlik ve iletişim bilgileri: ad soyad, e-posta adresi, telefon numarası (isteğe bağlı), kulüp veya şirket adı",
           "Talep bilgileri: talep konusu (program, sponsorluk, basın vb.), araç ve sürüş deneyimi bilgisi (isteğe bağlı), mesajınız",
           "İşlem güvenliği bilgileri: IP adresi, talebin gönderildiği tarih ve saat",
+          "Bülten aboneliği: e-posta adresiniz, dil tercihiniz ve abonelik tarihi (yalnızca bültene kendiniz kaydolursanız)",
         ],
       },
       {
@@ -43,6 +44,7 @@ function privacyTr({ company, address, email }: Ctx): LegalDoc {
         items: [
           "Talebinizi değerlendirmek, size dönüş yapmak ve teklif hazırlamak",
           "Sizinle iletişim kurmak ve görüşme sürecini yürütmek",
+          "Açık rızanızla abone olduysanız; yarış takvimi, sonuçlar ve etkinlik duyurularını içeren bülteni göndermek",
           "Web sitesinin ve form altyapısının güvenliğini sağlamak, kötüye kullanımı önlemek",
           "Mevzuattan kaynaklanan yükümlülükleri yerine getirmek",
         ],
@@ -52,12 +54,13 @@ function privacyTr({ company, address, email }: Ctx): LegalDoc {
         paragraphs: [
           "Kişisel verileriniz, web sitemizdeki iletişim formu aracılığıyla elektronik ortamda, doğrudan sizden toplanmaktadır.",
           "Verileriniz KVKK'nın 5. maddesinin 2. fıkrasında yer alan; bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (c bendi), veri sorumlusunun hukuki yükümlülüğünü yerine getirebilmesi (ç bendi) ve temel hak ve özgürlüklerinize zarar vermemek kaydıyla veri sorumlusunun meşru menfaatleri (f bendi) hukuki sebeplerine dayanılarak işlenmektedir.",
+          "Bülten aboneliği için e-posta adresiniz yalnızca açık rızanıza (KVKK m. 5/1) dayanılarak işlenir. Rızanızı her bültendeki kişisel bağlantıyla dilediğiniz an geri alabilirsiniz; bu durumda adresiniz listeden silinir.",
         ],
       },
       {
         heading: "5. Aktarım",
         paragraphs: [
-          "Kişisel verileriniz, yukarıdaki amaçlarla sınırlı olarak; web sitesinin barındırıldığı sunucu hizmeti sağlayıcısına ve bildirim e-postalarının iletildiği e-posta hizmet sağlayıcısına, ayrıca yasal bir talep olması halinde yetkili kamu kurum ve kuruluşlarına aktarılabilir. Verileriniz bunların dışında üçüncü kişilerle paylaşılmaz ve pazarlama amacıyla kullanılmaz.",
+          "Kişisel verileriniz, yukarıdaki amaçlarla sınırlı olarak; web sitesinin barındırıldığı sunucu hizmeti sağlayıcısına ve bildirim e-postalarının iletildiği e-posta hizmet sağlayıcısına, ayrıca yasal bir talep olması halinde yetkili kamu kurum ve kuruluşlarına aktarılabilir. Verileriniz bunların dışında üçüncü kişilerle paylaşılmaz; abone olduğunuz bülten dışında pazarlama amacıyla kullanılmaz.",
         ],
       },
       {
@@ -107,6 +110,7 @@ function privacyEn({ company, address, email }: Ctx): LegalDoc {
           "Identity and contact details: full name, email address, phone number (optional), club or company name",
           "Request details: topic of your request (programme, sponsorship, press, etc.), vehicle and riding/driving experience (optional), your message",
           "Security data: IP address, date and time of the request",
+          "Newsletter: your email address, language and sign-up date (only if you subscribe yourself)",
         ],
       },
       {
@@ -114,6 +118,7 @@ function privacyEn({ company, address, email }: Ctx): LegalDoc {
         items: [
           "Reviewing your request, getting back to you and preparing a quote",
           "Communicating with you during the process",
+          "If you subscribed with your consent, sending the newsletter with the race calendar, results and event announcements",
           "Keeping the website and its forms secure and preventing abuse",
           "Complying with legal obligations",
         ],
@@ -123,12 +128,13 @@ function privacyEn({ company, address, email }: Ctx): LegalDoc {
         paragraphs: [
           "Your data is collected electronically, directly from you, through the contact form on our website.",
           "It is processed under Article 5(2) of the KVKK: where it is directly necessary for entering into or performing a contract (c), to comply with a legal obligation (ç), and for our legitimate interests provided this does not harm your fundamental rights and freedoms (f).",
+          "Your email address is processed for the newsletter only on the basis of your explicit consent (KVKK Art. 5(1)). You can withdraw it at any time with the personal link in every newsletter; your address is then deleted from the list.",
         ],
       },
       {
         heading: "5. Transfers",
         paragraphs: [
-          "Limited to the purposes above, your data may be shared with our hosting provider and email service provider, and with competent public authorities where legally required. It is not shared with other third parties or used for marketing.",
+          "Limited to the purposes above, your data may be shared with our hosting provider and email service provider, and with competent public authorities where legally required. It is not shared with other third parties or used for marketing, apart from the newsletter you subscribed to.",
         ],
       },
       {
@@ -176,6 +182,13 @@ function cookiesTr({ company }: Ctx): LegalDoc {
         ],
       },
       {
+        heading: "Tarayıcıda saklanan tercihler",
+        items: [
+          "Tema (açık/koyu) ve saat dilimi (Türkiye saati / kendi saatiniz) tercihiniz, yalnızca siz değiştirdiğinizde tarayıcınızın yerel depolamasında tutulur ve sunucuya gönderilmez.",
+          "Haberlerdeki videolar, siz oynat düğmesine basana kadar yüklenmez; YouTube videoları gizlilik odaklı youtube-nocookie.com adresinden açılır.",
+        ],
+      },
+      {
         heading: "Çerezleri yönetme",
         paragraphs: [
           "Bu çerezler zorunlu nitelikte olduğundan ayrıca onayınız alınmaz. Dilerseniz tarayıcı ayarlarınızdan çerezleri silebilir veya engelleyebilirsiniz; bu durumda dil tercihiniz hatırlanmaz.",
@@ -195,6 +208,13 @@ function cookiesEn({ company }: Ctx): LegalDoc {
         items: [
           "NEXT_LOCALE: Remembers your language (Turkish/English). Duration: 1 year. Only set when you switch language.",
           "lb_admin: Keeps the site administrator signed in to the admin panel. Never set for visitors. Duration: 12 hours.",
+        ],
+      },
+      {
+        heading: "Preferences stored in your browser",
+        items: [
+          "Your theme (light/dark) and time zone (Turkey time / your own) choices are kept in your browser's local storage only when you change them, and are never sent to the server.",
+          "Videos in news posts are not loaded until you press play; YouTube videos open from the privacy-enhanced youtube-nocookie.com.",
         ],
       },
       {

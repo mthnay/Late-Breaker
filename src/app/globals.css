@@ -675,3 +675,18 @@ html.intro-go .start-lights-pod span {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Season progress bar (calendar) ---------- */
+.season-progress {
+  scale: var(--progress, 0) 1;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .season-progress {
+    animation: season-grow 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+  }
+}
+@keyframes season-grow {
+  from {
+    scale: 0 1;
+  }
+}

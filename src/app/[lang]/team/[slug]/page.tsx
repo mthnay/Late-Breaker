@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Paragraphs, Position, SpeedLines, flag } from "@/components/race";
+import { Breadcrumbs } from "@/components/weekend";
 import { alternatesFor, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getDriver } from "@/lib/drivers";
@@ -56,9 +57,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/team/[sl
         )}
         <div className="container-page grid items-end gap-10 lg:grid-cols-[1fr_1fr]">
           <div className="pb-14">
-            <Link href={`/${lang}/team`} className="text-sm text-white/50 hover:text-white">
-              ← {t.back}
-            </Link>
+            <Breadcrumbs lang={lang} dict={dict} items={[{ label: dict.nav.team, href: `/${lang}/team` }, { label: `${driver.first_name} ${driver.last_name}` }]} />
             <p className="eyebrow mt-10">
               {dict.disciplines[driver.discipline]} {driver.number !== null && `· #${driver.number}`}
             </p>

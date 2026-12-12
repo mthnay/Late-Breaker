@@ -32,7 +32,14 @@ export default async function NewEventPage() {
           body_en: "",
           registration_url: "",
           image_id: null,
+          track_length_m: "",
+          track_turns: "",
+          laps: "",
+          broadcast_tr: "",
+          broadcast_en: "",
+          stream_url: "",
           is_active: true,
+          sessions: [],
           results: [],
         }}
       />
