@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 
 /** CSV of newsletter subscribers with a personal unsubscribe link for each. */
 export async function GET() {
-  await requireAdmin();
+  await requireAdmin("admin");
   const rows = await listSubscribers();
   const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
   const lines = [

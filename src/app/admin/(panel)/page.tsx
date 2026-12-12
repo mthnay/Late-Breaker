@@ -14,7 +14,7 @@ const TABS = [
 ] as const;
 
 export default async function RequestsPage({ searchParams }: PageProps<"/admin">) {
-  await requireAdmin();
+  await requireAdmin("admin");
   const sp = await searchParams;
   const status = isRequestStatus(sp.status) || sp.status === "all" ? sp.status : "new";
   const page = Math.max(1, Number(sp.page) || 1);

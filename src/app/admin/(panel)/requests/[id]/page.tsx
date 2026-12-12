@@ -10,7 +10,7 @@ import { deleteRequestAction, setRequestStatusAction } from "../../../actions";
 export const metadata: Metadata = { title: "Talep" };
 
 export default async function RequestPage({ params }: PageProps<"/admin/requests/[id]">) {
-  await requireAdmin();
+  await requireAdmin("admin");
   const { id } = await params;
   const request = await getRequest(id);
   if (!request) notFound();

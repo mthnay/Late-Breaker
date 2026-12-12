@@ -486,6 +486,7 @@ const en: Dictionary = {
     championship: "Championship",
     athleteLive: "Current standing",
     seasonOver: "Season complete",
+    leader: "Leader",
     champion: "World champion",
     nextSeasonTba: "Next season's calendar will appear here once it is published.",
     homeTitle: "Next up worldwide",

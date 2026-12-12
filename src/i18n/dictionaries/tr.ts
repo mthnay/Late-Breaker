@@ -484,6 +484,7 @@ const tr = {
     championship: "Şampiyona",
     athleteLive: "Güncel sıralama",
     seasonOver: "Sezon tamamlandı",
+    leader: "Lider",
     champion: "Dünya şampiyonu",
     nextSeasonTba: "Yeni sezonun takvimi açıklandığında burada görünecek.",
     homeTitle: "Dünyada sıradaki",

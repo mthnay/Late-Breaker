@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Bülten aboneleri" };
 
 async function deleteSubscriberAction(fd: FormData) {
   "use server";
-  await requireAdmin();
+  await requireAdmin("admin");
   await deleteSubscriber(Number(fd.get("id")));
   revalidatePath("/admin/newsletter");
 }
@@ -16,7 +16,7 @@ async function deleteSubscriberAction(fd: FormData) {
 const fmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" });
 
 export default async function AdminNewsletterPage() {
-  await requireAdmin();
+  await requireAdmin("admin");
   const rows = await listSubscribers();
   return (
     <>

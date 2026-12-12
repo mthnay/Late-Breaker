@@ -10,7 +10,7 @@ import { getSettingsFresh } from "@/lib/settings";
 export const metadata: Metadata = { title: "Ayarlar" };
 
 export default async function SettingsPage() {
-  await requireAdmin();
+  await requireAdmin("admin");
   const settings = await getSettingsFresh();
   const smtp = smtpConfigured();
 

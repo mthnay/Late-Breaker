@@ -1,0 +1,104 @@
+import { expect, test } from "@playwright/test";
+
+const PAGES = [
+  "/tr",
+  "/en",
+  "/tr/calendar",
+  "/tr/results",
+  "/tr/team",
+  "/tr/athletes",
+  "/tr/news",
+  "/tr/academy",
+  "/tr/gallery",
+  "/tr/partners",
+  "/tr/contact",
+  "/tr/world",
+  "/tr/search?q=pist",
+  "/tr/privacy",
+  "/tr/cookies",
+  "/en/partners",
+];
+
+test.describe("public pages", () => {
+  for (const path of PAGES) {
+    test(`${path} renders without errors`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      const res = await page.goto(path);
+      expect(res?.status()).toBe(200);
+      await expect(page.locator("h1").first()).toBeVisible();
+      // Every page has the shared header and footer.
+      await expect(page.locator("header").first()).toBeVisible();
+      await expect(page.locator("footer").first()).toBeAttached();
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("unknown pages return 404", async ({ page }) => {
+    const res = await page.goto("/tr/bu-sayfa-yok");
+    expect(res?.status()).toBe(404);
+  });
+
+  test("/ redirects to a language", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/(tr|en)$/);
+  });
+});
+
+test.describe("machine-readable files", () => {
+  test("robots.txt keeps the panel and private links out", async ({ request }) => {
+    const body = await (await request.get("/robots.txt")).text();
+    expect(body).toContain("Disallow: /admin");
+    expect(body).toContain("/tr/registration/");
+  });
+
+  test("sitemap lists both languages", async ({ request }) => {
+    const res = await request.get("/sitemap.xml");
+    expect(res.status()).toBe(200);
+    const body = await res.text();
+    expect(body).toContain("/tr/calendar");
+    expect(body).toContain("/en/partners");
+  });
+
+  test("calendar feed is valid iCalendar", async ({ request }) => {
+    const res = await request.get("/tr/calendar/feed.ics");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("text/calendar");
+    const body = await res.text();
+    expect(body.startsWith("BEGIN:VCALENDAR")).toBe(true);
+    expect(body.trimEnd().endsWith("END:VCALENDAR")).toBe(true);
+  });
+
+  test("page view endpoint ignores bots and junk", async ({ request }) => {
+    const bot = await request.post("/api/view", { data: { path: "/tr" }, headers: { "user-agent": "Googlebot/2.1" } });
+    expect(bot.status()).toBe(204);
+    const junk = await request.post("/api/view", { data: "x".repeat(3000), headers: { "content-type": "text/plain" } });
+    expect([400, 413]).toContain(junk.status());
+  });
+});
+
+test.describe("contact form", () => {
+  test("shows errors for an empty form, then accepts a valid one", async ({ page }) => {
+    await page.goto("/tr/contact");
+    const form = page.locator("main form").filter({ has: page.locator('textarea[name="message"]') });
+    await form.locator('button[type="submit"]').click();
+    await expect(form.locator('[aria-invalid="true"]').first()).toBeVisible();
+
+    await form.locator('input[name="name"]').fill("Test Kişi");
+    await form.locator('input[name="email"]').fill("test@example.com");
+    await form.locator('select[name="service"]').selectOption({ index: 1 });
+    await form.locator('textarea[name="message"]').fill("Otomatik test mesajı, lütfen dikkate almayın.");
+    await form.locator('input[name="consent"]').check();
+    await form.locator('button[type="submit"]').click();
+    await expect(page.getByRole("status").filter({ hasText: "Teşekkürler" })).toBeVisible();
+  });
+});
+
+test.describe("navigation", () => {
+  test("language switch keeps the page", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the switch is inside the mobile menu");
+    await page.goto("/tr/calendar");
+    await page.locator('header a[hreflang="en"]').first().click();
+    await expect(page).toHaveURL(/\/en\/calendar$/);
+  });
+});

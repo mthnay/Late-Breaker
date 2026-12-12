@@ -3,6 +3,7 @@ import { Fragment, Suspense, type CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getDrivers } from "@/lib/drivers";
+import { getLiveSeries, type LiveSeries } from "@/lib/live";
 import { getEvents, getRecentPodiums, getTeamStats } from "@/lib/events";
 import { iconPath } from "@/lib/icons";
 import { load } from "@/lib/load";
@@ -12,6 +13,8 @@ import { getActiveServices } from "@/lib/services";
 import { getSettings } from "@/lib/settings";
 import { getSponsors } from "@/lib/sponsors";
 import { formatDay, formatTime } from "@/lib/time";
+import { nextRace } from "./live";
+import { LocalTime } from "./weekend-client";
 import { CountUp, Countdown } from "./motion";
 import { Tachometer } from "./scenes";
 import {
@@ -281,6 +284,86 @@ export async function UpcomingEvents({ lang, dict }: P) {
         </div>
       </div>
     </section>
+  );
+}
+
+/* ---------- World championships: next F1 and MotoGP race ---------- */
+
+export async function WorldNext({ lang, dict }: P) {
+  const [f1, motogp] = await Promise.all([getLiveSeries("f1"), getLiveSeries("motogp")]);
+  const list = [f1, motogp].filter((s): s is { data: LiveSeries; now: number } => s.data !== null);
+  if (list.length === 0) return null;
+  return (
+    <section className="relative border-y border-white/[0.06] bg-carbon-950 py-24">
+      <div className="container-page">
+        <SectionHeading eyebrow={dict.live.eyebrow} title={dict.live.homeTitle} action={{ href: `/${lang}/world`, label: dict.live.allData }} />
+        <div className={`mt-12 grid gap-6 ${list.length > 1 ? "lg:grid-cols-2" : ""}`}>
+          {list.map(({ data, now }, i) => (
+            <WorldNextCard key={data.id} series={data} now={now} lang={lang} dict={dict} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WorldNextCard({ series, now, lang, dict, index }: { series: LiveSeries; now: number; lang: Locale; dict: Dictionary; index: number }) {
+  const t = dict.live;
+  const race = nextRace(series, now);
+  const href = series.id === "f1" ? `/${lang}/world` : `/${lang}/world?s=${series.id}`;
+  const main = race?.sessions.find((s) => s.key === "race") ?? race?.sessions[0];
+  const live = race ? new Date(race.start).getTime() <= now : false;
+  const [leader] = series.drivers;
+  // After the last race, or once next year's calendar is out, the table is last season's final order.
+  const leaderLabel = !race || series.standingsSeason < series.calendarSeason ? t.champion : t.leader;
+  return (
+    <Link
+      href={href}
+      data-reveal
+      style={{ "--delay": `${index * 80}ms` } as CSSProperties}
+      className="group force-dark relative isolate flex flex-col overflow-hidden bg-carbon-900 p-7 text-white ring-1 ring-white/10 transition duration-300 hover:-translate-y-1 hover:ring-white/25 sm:p-9"
+    >
+      <TrackArt className="absolute inset-0 -z-10 size-full text-white/[0.04] opacity-35" />
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="bg-brand-600 px-2.5 py-1 font-display text-sm font-bold tracking-[0.14em] text-snow uppercase italic">{t.series[series.id]}</span>
+        {race && (
+          <span className="font-display text-sm font-bold tracking-[0.14em] text-white/60 uppercase italic">
+            {live ? t.liveNow : t.nextRace} · {t.round} {race.round}
+          </span>
+        )}
+      </div>
+      {race ? (
+        <>
+          <h3 lang="en" className="display mt-5 text-4xl sm:text-5xl">{race.name}</h3>
+          <p className="mt-2 text-white/65">
+            <LocalTime iso={race.start} lang={lang} format="date" /> – <LocalTime iso={race.end} lang={lang} format="date" />
+            {" · "}
+            {[race.circuit, race.place].filter(Boolean).join(", ")} {flag(race.country)}
+          </p>
+          <div className="mt-7">
+            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-white/50 uppercase">
+              {main ? `${t.sessions[main.key]} · ` : ""}{dict.countdown.startsIn}
+            </p>
+            <Countdown to={main?.start ?? race.start} labels={dict.countdown} compact />
+          </div>
+        </>
+      ) : (
+        <p className="mt-5 text-white/65">{t.nextSeasonTba}</p>
+      )}
+      <div className="mt-auto flex items-end justify-between gap-4 pt-8">
+        {leader ? (
+          <p className="text-sm text-white/60">
+            <span className="font-semibold tracking-[0.16em] text-white/45 uppercase">{leaderLabel} {series.standingsSeason}</span>
+            <br />
+            <span lang="en" className="font-display text-xl font-bold text-white uppercase italic">{leader.name}</span>
+            <span className="ml-2 tabular-nums">{leader.points} {t.points.toLocaleLowerCase(lang)}</span>
+          </p>
+        ) : (
+          <span />
+        )}
+        <span aria-hidden className="text-2xl text-brand-500 transition group-hover:translate-x-1">→</span>
+      </div>
+    </Link>
   );
 }
 

@@ -135,9 +135,9 @@ html {
   /* Slightly deeper reds as text on light backgrounds (contrast) */
   --color-brand-400: light-dark(#e10600, #ff5b4d);
   --color-brand-500: light-dark(#cf0700, #ff2d1a);
-  --color-gold: light-dark(#a37800, #f5c518);
-  --color-silver: light-dark(#687080, #c7ccd6);
-  --color-bronze: light-dark(#a0561c, #d08a4c);
+  --color-gold: light-dark(#7a5a00, #f5c518);
+  --color-silver: light-dark(#565d6b, #c7ccd6);
+  --color-bronze: light-dark(#8a4712, #d08a4c);
   --texture-light: light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.025));
   --texture-dark: light-dark(rgb(0 0 0 / 0.015), rgb(0 0 0 / 0.35));
   --outline-stroke: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.22));
@@ -153,12 +153,79 @@ html {
   --color-carbon-800: #15151c;
   --color-brand-400: #ff5b4d;
   --color-brand-500: #ff2d1a;
+  --mt-35: 48%;
+  --mt-40: 50%;
+  --mt-45: 52%;
+  --mt-50: 54%;
+  --mt-55: 57%;
+  --mt-60: 60%;
+  --mt-65: 65%;
 }
 :root.site[data-theme="light"] {
   color-scheme: light;
 }
 :root.site[data-theme="dark"] {
   color-scheme: dark;
+}
+
+/*
+ * Muted text (text-white/35 … /65) is written with the dark theme in mind. Mixed into a light
+ * surface the same opacity is too faint to read, and at /35–/45 it is too faint on black too.
+ * These steps keep the hierarchy while every level reaches WCAG AA contrast (4.5:1) in both themes.
+ * Same layer and specificity as Tailwind's own rule but later, so state variants
+ * (hover:, aria-[current]:, group-hover: …) still win.
+ */
+:root.site {
+  --mt-35: 60%;
+  --mt-40: 62%;
+  --mt-45: 64%;
+  --mt-50: 66%;
+  --mt-55: 68%;
+  --mt-60: 70%;
+  --mt-65: 72%;
+}
+:root.site[data-theme="dark"] {
+  --mt-35: 48%;
+  --mt-40: 50%;
+  --mt-45: 52%;
+  --mt-50: 54%;
+  --mt-55: 57%;
+  --mt-60: 60%;
+  --mt-65: 65%;
+}
+@media (prefers-color-scheme: dark) {
+  :root.site:not([data-theme]) {
+    --mt-35: 48%;
+    --mt-40: 50%;
+    --mt-45: 52%;
+    --mt-50: 54%;
+    --mt-55: 57%;
+    --mt-60: 60%;
+    --mt-65: 65%;
+  }
+}
+@layer utilities {
+  :where(.site) .text-white\/35 {
+    color: color-mix(in oklab, var(--color-white) var(--mt-35), transparent);
+  }
+  :where(.site) .text-white\/40 {
+    color: color-mix(in oklab, var(--color-white) var(--mt-40), transparent);
+  }
+  :where(.site) .text-white\/45 {
+    color: color-mix(in oklab, var(--color-white) var(--mt-45), transparent);
+  }
+  :where(.site) .text-white\/50 {
+    color: color-mix(in oklab, var(--color-white) var(--mt-50), transparent);
+  }
+  :where(.site) .text-white\/55 {
+    color: color-mix(in oklab, var(--color-white) var(--mt-55), transparent);
+  }
+  :where(.site) .text-white\/60 {
+    color: color-mix(in oklab, var(--color-white) var(--mt-60), transparent);
+  }
+  :where(.site) .text-white\/65 {
+    color: color-mix(in oklab, var(--color-white) var(--mt-65), transparent);
+  }
 }
 
 /* Theme switch: the new theme grows as a circle from the toggle (see ThemeToggle). */

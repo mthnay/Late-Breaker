@@ -9,6 +9,7 @@ Motosiklet ve otomobil yarış takımı, akademi / pist günleri ve organizasyon
 - **Takvime ekle / abone ol**: her etkinlik `.ics` dosyası ve Google Takvim bağlantısıyla eklenebilir; `/tr/calendar/feed.ics` (ve `/en/...`) tüm sezonu seans saatleriyle veren, telefon takvimlerinin abone olabileceği akıştır.
 - **Puan durumu**: lidere puan farkı ve yarış yarış puan tablosu.
 - **F1 · MotoGP** (`/tr/world`): dünya şampiyonalarının canlı takvimi, seans saatleri, geri sayım, pilot/takım puan durumu (MotoGP için Moto2 ve Moto3 dahil), son yarışın ilk 10'u ve dünyadan haber başlıkları. Veriler internetten otomatik alınır, 15 dakikada bir arka planda yenilenir; kaynak çökerse son alınan kopya 3 güne kadar gösterilmeye devam eder. "Takip Ettiklerimiz" kartlarında sporcunun güncel şampiyona sırası ve puanı görünür. Ayrıntılar için aşağıdaki "Canlı veriler" bölümüne bakın.
+- Ana sayfadaki **"Dünyada sıradaki"** bölümü F1 ve MotoGP'nin sıradaki yarışını geri sayımla, şampiyona liderini (sezon bittiyse şampiyonu) gösterir; veri alınamazsa bölüm gizlenir.
 - **Arama** (`/tr/search`): haberler, etkinlikler, sporcular, takip edilen sporcular ve programlar arasında.
 - **Bülten**: alt kısımdaki formla açık rızayla abone olunur; adresler panelde (Bülten) listelenir ve her abonenin kişisel çıkış bağlantısıyla CSV olarak indirilir. Gönderimi kendi e-posta aracınızla yaparsınız.
 - Haberlere YouTube/Vimeo videosu eklenebilir (oynat düğmesine basılana kadar yüklenmez); haber ve etkinlik sayfalarında paylaşım düğmeleri ve gezinti yolu (breadcrumb) vardır.
@@ -83,7 +84,9 @@ npm run admin:create -- admin
 ```
 
 SSH yoksa Plesk'te geçici olarak `ADMIN_PASSWORD` ortam değişkenini ekleyin, **Run script** ile `admin:create -- admin` çalıştırın, ardından değişkeni silin.
-Aynı komut mevcut bir kullanıcının şifresini sıfırlamak için de kullanılır.
+Aynı komut mevcut bir kullanıcının şifresini sıfırlamak için de kullanılır (açık oturumları kapanır). Telefonunu ve kurtarma kodlarını kaybeden tek yönetici için `npm run admin:create -- admin --reset-2fa` iki adımlı doğrulamayı da kaldırır.
+
+Diğer kişileri komut satırına gerek kalmadan panelden ekleyin: **Kullanıcılar** sayfası (aşağıdaki "Kullanıcılar ve roller" bölümü).
 
 Panel adresi: `https://alanadiniz.com/admin`
 
@@ -100,6 +103,7 @@ Panel adresi: `https://alanadiniz.com/admin`
 6. **Online kayıt:** Ayarlar → "Kayıt ve ödeme" bölümüne hesap sahibi, banka, IBAN ve ödeme süresini (gün) girin. Sonra etkinliği açıp "Online kayıt" bölümünden kaydı açın; ücret (boş = ücretsiz), kontenjan ve son kayıt tarihini yazın. Ücretli kayıt IBAN girilmeden açılamaz.
 6. **Sponsorluk sayfası:** Sponsorlar sayfasının altından paketleri ekleyin (bir tanesini "öne çıkan" yapabilirsiniz). Ayarlar → "Sponsorluk sayfası" bölümüne medya kiti bağlantısını ve erişim rakamlarını `45K | Instagram takipçisi | Instagram followers` biçiminde satır satır yazın.
 6. **Galeri:** Galeri → Yeni albüm; kaydettikten sonra fotoğrafları seçip yükleyin, açıklama, sıra ve kapak fotoğrafını belirleyin. Yalnızca hakkı size ait fotoğrafları yükleyin.
+6. **Güvenlik:** Hesabım sayfasından iki adımlı doğrulamayı açın ve kurtarma kodlarını saklayın. Panelde başka kişiler çalışacaksa onlara Kullanıcılar sayfasından kendi hesaplarını açın; şifre paylaşmayın.
 6. **KVKK metni:** `/tr/privacy` sayfasındaki metin genel bir şablondur ve ayarlardaki unvan/adresle doldurulur. Yayına almadan önce bir hukukçuya kontrol ettirmenizi öneririz (metin `src/content/legal.ts` içinde).
 
 ### Güncelleme
@@ -153,7 +157,10 @@ npm run dev                   # http://localhost:3000
 | `npm run db:migrate` | `db/migrations/*.sql` içindeki uygulanmamış değişiklikleri uygular |
 | `npm run db:seed` | 6 örnek akademi / pist günü programını ve takip edilen sporcuları ekler (var olanlara dokunmaz) |
 | `npm run setup` | migrate + seed |
-| `npm run admin:create -- <ad>` | Yönetici ekler / şifresini sıfırlar |
+| `npm run admin:create -- <ad> [--reset-2fa]` | Yönetici ekler / şifresini sıfırlar; `--reset-2fa` iki adımlı doğrulamayı kaldırır |
+| `npm run lint` · `npm run typecheck` | ESLint ve TypeScript kontrolü |
+| `npm test` | Birim testleri (Vitest; veritabanı gerektirmez) |
+| `npm run test:e2e` | Tarayıcı testleri (Playwright); önce `npm run build`, ayrıntı aşağıda |
 
 ## Veritabanı
 
@@ -208,10 +215,32 @@ npm run dev                   # http://localhost:3000
 
 Ödeme otomatik doğrulanmaz; banka hareketlerini kayıt koduyla sizin eşleştirmeniz gerekir. E-postalar için SMTP ayarlı olmalıdır; değilse kayıt yine alınır, yalnızca e-posta gitmez.
 
+## Kullanıcılar ve roller
+
+| Rol | Erişim |
+| --- | --- |
+| **Yönetici** | Her şey: talepler, kayıtlar, bülten aboneleri, ayarlar, kullanıcılar ve tüm içerik |
+| **Editör** | Takvim ve sonuçlar, takım, takip edilen sporcular, haberler, programlar, sponsorlar, galeri, istatistikler |
+
+Editör, kişisel veri içeren sayfaları (talepler, kayıtlar, bülten) ve ayarları göremez; menüde de çıkmaz, adresi elle yazsa bile sunucu geri çevirir.
+
+- **Kullanıcı eklemek:** Kullanıcılar → kullanıcı adı ve rol. Sistem tek seferlik gösterilen geçici bir şifre üretir; kişiye güvenli bir yoldan iletin, ilk girişte Hesabım'dan değiştirsin.
+- **Şifre sıfırlama / 2FA sıfırlama / silme** aynı sayfadadır; sıfırlanan ya da silinen kullanıcının açık oturumları hemen kapanır. Son yönetici silinemez ve rolü düşürülemez.
+- **İki adımlı doğrulama (2FA):** Hesabım → "İki adımlı doğrulamayı aç". QR kod Google Authenticator, Microsoft Authenticator, 1Password, Authy gibi uygulamalarla okutulur. Açılınca 8 tek kullanımlık kurtarma kodu bir kez gösterilir. Girişte şifreden sonra uygulamadaki 6 haneli kod istenir; her kod bir kez kullanılabilir.
+- 2FA anahtarı veritabanında `SESSION_SECRET`'tan türetilen anahtarla şifreli tutulur. **`SESSION_SECRET`'ı değiştirirseniz** tüm oturumlar kapanır ve 2FA açık hesaplar kod giremez: bu kişiler kurtarma koduyla girip 2FA'yı kapatıp yeniden açmalı (ya da bir yönetici "2FA'yı sıfırla" demeli).
+- Şifre değişince, 2FA açılıp kapanınca diğer cihazlardaki oturumlar kapanır.
+
+## Testler ve sürekli entegrasyon
+
+- `npm test`: TOTP (RFC 6238 test vektörleri), kurtarma kodları ve şifreleme, IBAN, ayar ve iletişim formu doğrulaması, video bağlantıları, istatistik sayacının bot/yol/kaynak kuralları, RSS ayrıştırma, puan tablosunda isim eşleştirme, kayıt penceresi ve hız sınırlayıcı.
+- `npm run test:e2e`: derlenmiş siteyi 3100 portunda başlatır ve masaüstü + mobil tarayıcıda tüm genel sayfaları (hata olmadan açılıyor mu), 404, robots.txt, site haritası, takvim akışı, sayaç uç noktası, iletişim formu ve dil değişimini dener. `E2E_ADMIN_USER` ve `E2E_ADMIN_PASSWORD` verilirse panel testleri de çalışır: hatalı şifre, tüm panel sayfaları, editör kısıtları (geçici bir editör açıp siler). Test iletişim formuna bir talep gönderir; canlı veritabanında çalıştırmayın.
+- `.github/workflows/ci.yml`: GitHub'a her gönderimde lint, tür kontrolü ve birim testleri; ardından boş bir PostgreSQL ile derleme ve tarayıcı testleri çalışır. İş akışındaki şifreler yalnızca o geçici test veritabanı içindir.
+
 ## Güvenlik notları
 
 - Panel oturumu, `SESSION_SECRET` ile imzalanmış, `httpOnly` bir çerezde 12 saat tutulur. Her panel sayfası ve işlem oturumu sunucuda yeniden doğrular.
-- Giriş denemeleri IP başına 15 dakikada 10 ile sınırlıdır.
+- Giriş denemeleri IP başına 15 dakikada 10, 2FA kodu denemeleri ayrıca hesap başına 15 dakikada 6 ile sınırlıdır.
+- Kullanıcı ekleme, rol değişikliği, şifre/2FA sıfırlama ve silme sunucu günlüğüne `[admin-users]` satırı olarak yazılır.
 - Hız sınırları sunucu belleğinde tutulur; tek sunucu için yeterlidir.
 - Panel arama motorlarına kapalıdır (`noindex`, robots.txt).
 - Yüklenen dosyaların türü içeriğinden kontrol edilir (yalnızca JPG/PNG/WebP, en fazla 4 MB); büyük görseller tarayıcıda 1600 piksele küçültülür.

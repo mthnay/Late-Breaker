@@ -12,6 +12,7 @@ import {
   Stats,
   TeamSection,
   UpcomingEvents,
+  WorldNext,
 } from "@/components/home";
 import OrganizationJsonLd from "@/components/OrganizationJsonLd";
 import { CtaBanner } from "@/components/race";
@@ -50,6 +51,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <SkidDivider />
       <Suspense fallback={null}>
         <UpcomingEvents {...p} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <WorldNext {...p} />
       </Suspense>
       <Suspense fallback={null}>
         <TeamSection {...p} />

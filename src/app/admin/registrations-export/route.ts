@@ -3,7 +3,7 @@ import { listRegistrations } from "@/lib/registrations";
 
 /** CSV of one event's registrations (Excel-friendly: UTF-8 with BOM). */
 export async function GET(request: Request) {
-  await requireAdmin();
+  await requireAdmin("admin");
   const eventId = Number(new URL(request.url).searchParams.get("event"));
   if (!Number.isInteger(eventId) || eventId <= 0) return new Response("event?", { status: 400 });
   const rows = await listRegistrations(eventId);

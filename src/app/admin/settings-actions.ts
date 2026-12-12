@@ -15,7 +15,7 @@ export type SettingsFormState = {
 };
 
 export async function saveSettingsAction(_prev: SettingsFormState, formData: FormData): Promise<SettingsFormState> {
-  await requireAdmin();
+  await requireAdmin("admin");
   const values = Object.fromEntries(
     SETTING_KEYS.map((k) => [k, String(formData.get(k) ?? "").trim()]),
   ) as Settings;
@@ -37,7 +37,7 @@ export async function saveSettingsAction(_prev: SettingsFormState, formData: For
 export type TestEmailState = { message?: string; ok?: boolean };
 
 export async function sendTestEmailAction(): Promise<TestEmailState> {
-  await requireAdmin();
+  await requireAdmin("admin");
   const { notify_email } = await getSettingsFresh();
   if (!notify_email) return { message: "Önce bildirim e-postasını kaydedin." };
   const error = await sendTestEmail(notify_email);
@@ -47,7 +47,7 @@ export async function sendTestEmailAction(): Promise<TestEmailState> {
 export type HeroImageState = { error?: string; saved?: boolean; imageId?: string | null };
 
 export async function saveHeroImageAction(_prev: HeroImageState, formData: FormData): Promise<HeroImageState> {
-  await requireAdmin();
+  await requireAdmin("admin");
   const previous = (await getSettingsFresh()).hero_image || null;
   const image = await takeImage(formData, "hero", previous);
   if ("error" in image) return { error: image.error, imageId: previous };
@@ -67,7 +67,7 @@ export type RefreshLiveState = { message?: string };
 
 /** Drops the cached F1 / MotoGP data and headlines; the next visit fetches them again. */
 export async function refreshLiveAction(): Promise<RefreshLiveState> {
-  await requireAdmin();
+  await requireAdmin("admin");
   updateTag(LIVE_TAG);
   return { message: "Önbellek temizlendi. Veriler bir sonraki ziyarette yeniden alınacak." };
 }

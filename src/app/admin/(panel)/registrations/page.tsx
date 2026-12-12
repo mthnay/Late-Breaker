@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Kayıtlar" };
 
 async function setStatusAction(fd: FormData) {
   "use server";
-  await requireAdmin();
+  await requireAdmin("admin");
   const id = Number(fd.get("id"));
   const status = fd.get("status");
   if (!isRegStatus(status)) return;
@@ -33,7 +33,7 @@ async function setStatusAction(fd: FormData) {
 
 async function deleteAction(fd: FormData) {
   "use server";
-  await requireAdmin();
+  await requireAdmin("admin");
   await deleteRegistration(Number(fd.get("id")));
   revalidatePath("/admin/registrations");
 }
@@ -59,7 +59,7 @@ const NEXT: Record<RegStatus, [RegStatus, string][]> = {
 };
 
 export default async function AdminRegistrationsPage({ searchParams }: PageProps<"/admin/registrations">) {
-  await requireAdmin();
+  await requireAdmin("admin");
   const sp = await searchParams;
   const events = await listRegistrationEvents();
   const selected = Number(sp.event) || events[0]?.id;
