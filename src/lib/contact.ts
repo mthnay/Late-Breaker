@@ -1,14 +1,6 @@
 /** Shared contact-form validation, used by both the form and the API. */
 
-export const SERVICE_SLUGS = [
-  "web-development",
-  "e-commerce",
-  "api-development",
-  "cloud-hosting",
-  "seo-performance",
-  "maintenance",
-  "other",
-] as const;
+export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type ContactInput = {
   name: string;
@@ -50,7 +42,8 @@ export function parseContact(raw: unknown): {
   const errors: ContactErrors = {};
   if (data.name.length < 2 || data.name.length > 100) errors.name = true;
   if (!EMAIL_RE.test(data.email) || data.email.length > 254) errors.email = true;
-  if (!(SERVICE_SLUGS as readonly string[]).includes(data.service)) errors.service = true;
+  // Whether the service exists is checked against the database in the API.
+  if (!SLUG_RE.test(data.service) || data.service.length > 60) errors.service = true;
   if (data.message.length < 10 || data.message.length > 5000) errors.message = true;
   if (!data.consent) errors.consent = true;
 

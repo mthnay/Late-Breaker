@@ -25,44 +25,7 @@ const tr = {
     title: "Hizmetlerimiz",
     subtitle: "İhtiyacınıza göre tek bir hizmet ya da uçtan uca paket.",
     more: "Tüm hizmetler",
-    items: [
-      {
-        slug: "web-development",
-        title: "Web Tasarım & Geliştirme",
-        summary: "Hızlı, erişilebilir ve SEO uyumlu kurumsal siteler ve web uygulamaları.",
-        features: ["Özel arayüz tasarımı", "Next.js / React", "Mobil uyumlu", "İçerik yönetimi (CMS)"],
-      },
-      {
-        slug: "e-commerce",
-        title: "E-Ticaret Çözümleri",
-        summary: "Ödeme, kargo ve stok entegrasyonlarıyla satışa hazır online mağazalar.",
-        features: ["Sanal POS entegrasyonu", "Ürün & stok yönetimi", "Kampanya altyapısı", "Pazaryeri entegrasyonu"],
-      },
-      {
-        slug: "api-development",
-        title: "API & Backend Geliştirme",
-        summary: "Mobil ve web uygulamalarınız için güvenli, belgelenmiş REST ve GraphQL servisleri.",
-        features: ["REST / GraphQL", "Kimlik doğrulama", "OpenAPI dokümantasyonu", "Üçüncü parti entegrasyonlar"],
-      },
-      {
-        slug: "cloud-hosting",
-        title: "Bulut & Hosting",
-        summary: "Otomatik ölçeklenen, izlenen ve yedeklenen bulut altyapısı kurulumu.",
-        features: ["AWS / Vercel / Docker", "CI/CD hatları", "SSL & CDN", "Yedekleme ve izleme"],
-      },
-      {
-        slug: "seo-performance",
-        title: "SEO & Performans",
-        summary: "Core Web Vitals iyileştirmeleri ve teknik SEO ile daha fazla görünürlük.",
-        features: ["Teknik SEO denetimi", "Hız optimizasyonu", "Yapısal veri", "Analitik kurulumu"],
-      },
-      {
-        slug: "maintenance",
-        title: "Bakım & Destek",
-        summary: "Güncellemeler, güvenlik yamaları ve sürekli iyileştirme ile sorunsuz çalışma.",
-        features: ["Güvenlik güncellemeleri", "Uptime takibi", "Aylık raporlama", "Öncelikli destek"],
-      },
-    ],
+    empty: "Şu anda listelenecek hizmet yok.",
   },
   process: {
     title: "Nasıl çalışıyoruz?",
@@ -104,6 +67,7 @@ const tr = {
       email: "E-posta",
       company: "Şirket (opsiyonel)",
       service: "İlgilendiğiniz hizmet",
+      other: "Diğer",
       servicePlaceholder: "Seçiniz",
       budget: "Tahmini bütçe",
       budgets: ["Belirsiz", "< 50.000 ₺", "50.000 – 150.000 ₺", "150.000 ₺ +"],

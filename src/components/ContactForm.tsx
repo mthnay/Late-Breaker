@@ -9,12 +9,11 @@ type Props = {
   lang: Locale;
   t: Dictionary["contact"];
   services: { slug: string; title: string }[];
-  otherLabel: string;
 };
 
 type Status = "idle" | "sending" | "success" | "error" | "rateLimited";
 
-export default function ContactForm({ lang, t, services, otherLabel }: Props) {
+export default function ContactForm({ lang, t, services }: Props) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<ContactErrors>({});
 
@@ -101,7 +100,7 @@ export default function ContactForm({ lang, t, services, otherLabel }: Props) {
               {s.title}
             </option>
           ))}
-          <option value="other">{otherLabel}</option>
+          <option value="other">{t.form.other}</option>
         </select>
         {err("service")}
       </label>

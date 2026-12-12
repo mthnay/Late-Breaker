@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import ServiceCard from "@/components/ServiceCard";
+import { Suspense } from "react";
+import ServicesGrid, { ServicesSkeleton } from "@/components/ServicesGrid";
 import CtaBanner from "@/components/CtaBanner";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
@@ -45,10 +46,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {dict.services.more} →
           </Link>
         </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {dict.services.items.map((s) => (
-            <ServiceCard key={s.slug} service={s} />
-          ))}
+        <div className="mt-10">
+          <Suspense fallback={<ServicesSkeleton />}>
+            <ServicesGrid lang={lang} emptyText={dict.services.empty} />
+          </Suspense>
         </div>
       </section>
 

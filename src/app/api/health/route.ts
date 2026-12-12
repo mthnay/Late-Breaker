@@ -1,4 +1,15 @@
-/** GET /api/health — liveness check for uptime monitors and load balancers. */
-export function GET() {
-  return Response.json({ status: "ok", time: new Date().toISOString() });
+import { query } from "@/lib/db";
+
+/** GET /api/health — liveness + database check for uptime monitors. */
+export async function GET() {
+  let db = "ok";
+  try {
+    await query("SELECT 1");
+  } catch {
+    db = "error";
+  }
+  return Response.json(
+    { status: db === "ok" ? "ok" : "degraded", db, time: new Date().toISOString() },
+    { status: db === "ok" ? 200 : 503 },
+  );
 }

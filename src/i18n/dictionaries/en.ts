@@ -27,44 +27,7 @@ const en: Dictionary = {
     title: "Our Services",
     subtitle: "A single service or an end-to-end package, depending on what you need.",
     more: "All services",
-    items: [
-      {
-        slug: "web-development",
-        title: "Web Design & Development",
-        summary: "Fast, accessible and SEO-friendly corporate sites and web applications.",
-        features: ["Custom UI design", "Next.js / React", "Fully responsive", "Content management (CMS)"],
-      },
-      {
-        slug: "e-commerce",
-        title: "E-Commerce Solutions",
-        summary: "Sales-ready online stores with payment, shipping and inventory integrations.",
-        features: ["Payment gateway integration", "Product & stock management", "Promotions engine", "Marketplace integrations"],
-      },
-      {
-        slug: "api-development",
-        title: "API & Backend Development",
-        summary: "Secure, documented REST and GraphQL services for your web and mobile apps.",
-        features: ["REST / GraphQL", "Authentication", "OpenAPI documentation", "Third-party integrations"],
-      },
-      {
-        slug: "cloud-hosting",
-        title: "Cloud & Hosting",
-        summary: "Auto-scaling, monitored and backed-up cloud infrastructure setup.",
-        features: ["AWS / Vercel / Docker", "CI/CD pipelines", "SSL & CDN", "Backups & monitoring"],
-      },
-      {
-        slug: "seo-performance",
-        title: "SEO & Performance",
-        summary: "More visibility through Core Web Vitals improvements and technical SEO.",
-        features: ["Technical SEO audit", "Speed optimization", "Structured data", "Analytics setup"],
-      },
-      {
-        slug: "maintenance",
-        title: "Maintenance & Support",
-        summary: "Updates, security patches and continuous improvement for smooth operation.",
-        features: ["Security updates", "Uptime monitoring", "Monthly reports", "Priority support"],
-      },
-    ],
+    empty: "No services to show right now.",
   },
   process: {
     title: "How we work",
@@ -106,6 +69,7 @@ const en: Dictionary = {
       email: "Email",
       company: "Company (optional)",
       service: "Service you're interested in",
+      other: "Other",
       servicePlaceholder: "Select",
       budget: "Estimated budget",
       budgets: ["Not sure", "< $2,000", "$2,000 – $5,000", "$5,000 +"],

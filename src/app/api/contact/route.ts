@@ -1,13 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { parseContact } from "@/lib/contact";
 import { rateLimit } from "@/lib/rate-limit";
+import { insertRequest } from "@/lib/requests";
+import { isActiveServiceSlug } from "@/lib/services";
 
 /**
  * POST /api/contact
  * Body (JSON): { name, email, company?, service, budget?, message, consent, locale? }
  *
- * Valid requests are forwarded to CONTACT_WEBHOOK_URL (Slack, Zapier, Make, your CRM...)
- * when it is set; otherwise they are logged on the server.
+ * Valid requests are stored in the contact_requests table (see /admin).
+ * If CONTACT_WEBHOOK_URL is set, a copy is also POSTed there as a notification.
  */
 export async function POST(request: NextRequest) {
   const ip =
@@ -35,41 +37,38 @@ export async function POST(request: NextRequest) {
   // Honeypot filled in: pretend success so bots learn nothing.
   if (data.website) return NextResponse.json({ ok: true }, { status: 201 });
 
-  if (Object.keys(errors).length > 0) {
-    return NextResponse.json(
-      { ok: false, error: "validation_failed", fields: Object.keys(errors) },
-      { status: 422 },
-    );
-  }
-
-  const lead = {
-    id: crypto.randomUUID(),
-    receivedAt: new Date().toISOString(),
-    name: data.name,
-    email: data.email,
-    company: data.company,
-    service: data.service,
-    budget: data.budget,
-    message: data.message,
-    locale: data.locale,
-  };
-
-  const webhook = process.env.CONTACT_WEBHOOK_URL;
-  if (webhook) {
-    try {
-      const res = await fetch(webhook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(lead),
-      });
-      if (!res.ok) throw new Error(`Webhook responded ${res.status}`);
-    } catch (err) {
-      console.error("[contact] webhook delivery failed", err);
-      return NextResponse.json({ ok: false, error: "delivery_failed" }, { status: 502 });
+  try {
+    if (!errors.service && data.service !== "other" && !(await isActiveServiceSlug(data.service))) {
+      errors.service = true;
     }
-  } else {
-    console.info("[contact] new lead", lead);
-  }
+    if (Object.keys(errors).length > 0) {
+      return NextResponse.json(
+        { ok: false, error: "validation_failed", fields: Object.keys(errors) },
+        { status: 422 },
+      );
+    }
 
-  return NextResponse.json({ ok: true, id: lead.id }, { status: 201 });
+    const id = await insertRequest({ ...data, ip });
+    const { website: _hp, consent: _c, ...lead } = data; // eslint-disable-line @typescript-eslint/no-unused-vars
+    void notifyWebhook({ id, ...lead });
+    return NextResponse.json({ ok: true, id }, { status: 201 });
+  } catch (err) {
+    console.error("[contact] could not save request", err);
+    return NextResponse.json({ ok: false, error: "server_error" }, { status: 500 });
+  }
+}
+
+async function notifyWebhook(lead: Record<string, unknown>) {
+  const url = process.env.CONTACT_WEBHOOK_URL;
+  if (!url) return;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lead),
+    });
+    if (!res.ok) console.error(`[contact] webhook responded ${res.status}`);
+  } catch (err) {
+    console.error("[contact] webhook delivery failed", err);
+  }
 }

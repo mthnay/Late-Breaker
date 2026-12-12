@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import PageHeader from "@/components/PageHeader";
-import ServiceCard from "@/components/ServiceCard";
+import { Suspense } from "react";
+import ServicesGrid, { ServicesSkeleton } from "@/components/ServicesGrid";
 import CtaBanner from "@/components/CtaBanner";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/services">): Promise<Metadata> {
@@ -22,11 +23,9 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
     <>
       <PageHeader title={dict.services.title} subtitle={dict.services.subtitle} />
       <section className="container-page py-16">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {dict.services.items.map((s) => (
-            <ServiceCard key={s.slug} service={s} detailed />
-          ))}
-        </div>
+        <Suspense fallback={<ServicesSkeleton />}>
+          <ServicesGrid lang={lang} detailed emptyText={dict.services.empty} />
+        </Suspense>
       </section>
       <CtaBanner lang={lang} cta={dict.cta} />
     </>

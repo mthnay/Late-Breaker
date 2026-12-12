@@ -1,14 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
+import { getActiveServices } from "@/lib/services";
 
-/** GET /api/services?lang=tr|en — the service catalogue as JSON. */
+/** GET /api/services?lang=tr|en — active services from the database, as JSON. */
 export async function GET(request: NextRequest) {
   const param = request.nextUrl.searchParams.get("lang");
   const lang = hasLocale(param) ? param : defaultLocale;
-  const dict = await getDictionary(lang);
-  return NextResponse.json(
-    { lang, services: dict.services.items },
-    { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } },
-  );
+  try {
+    const services = await getActiveServices(lang);
+    return NextResponse.json({ lang, services });
+  } catch (err) {
+    console.error("[api/services]", err);
+    return NextResponse.json({ error: "unavailable" }, { status: 503 });
+  }
 }
