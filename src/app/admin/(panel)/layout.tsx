@@ -18,6 +18,12 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           <Link href="/admin/services" className="rounded-lg px-3 py-2 hover:bg-slate-100">
             Hizmetler
           </Link>
+          <Link href="/admin/projects" className="rounded-lg px-3 py-2 hover:bg-slate-100">
+            Projeler
+          </Link>
+          <Link href="/admin/settings" className="rounded-lg px-3 py-2 hover:bg-slate-100">
+            Ayarlar
+          </Link>
           <a href="/tr" target="_blank" className="rounded-lg px-3 py-2 text-slate-500 hover:bg-slate-100">
             Siteyi aç ↗
           </a>

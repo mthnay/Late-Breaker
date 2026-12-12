@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { hasLocale } from "@/i18n/config";
+import { alternatesFor, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import PageHeader from "@/components/PageHeader";
 import { Suspense } from "react";
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services">
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: dict.services.title, description: dict.services.subtitle };
+  return { title: dict.services.title, description: dict.services.subtitle, alternates: alternatesFor(lang, "/services") };
 }
 
 export default async function ServicesPage({ params }: PageProps<"/[lang]/services">) {

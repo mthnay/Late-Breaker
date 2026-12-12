@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { Fragment, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/tr";
 import { parseContact, type ContactErrors, type ContactField } from "@/lib/contact";
@@ -67,7 +68,7 @@ export default function ContactForm({ lang, t, services }: Props) {
 
   if (status === "success") {
     return (
-      <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-emerald-900">
+      <div role="status" className="self-start rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-emerald-900">
         <p className="text-lg font-semibold">✓ {t.form.success}</p>
       </div>
     );
@@ -131,7 +132,20 @@ export default function ContactForm({ lang, t, services }: Props) {
       <div className="sm:col-span-2">
         <label className="flex items-start gap-3 text-sm text-slate-700">
           <input name="consent" type="checkbox" className="mt-0.5 size-4 accent-brand-600" {...a11y("consent")} />
-          {t.form.consent}
+          <span>
+            {t.form.consent.split("{link}").map((part, i) =>
+              i === 0 ? (
+                part
+              ) : (
+                <Fragment key={i}>
+                  <Link href={`/${lang}/privacy`} target="_blank" className="font-medium text-brand-600 underline underline-offset-2">
+                    {t.form.consentLink}
+                  </Link>
+                  {part}
+                </Fragment>
+              ),
+            )}
+          </span>
         </label>
         {err("consent")}
       </div>

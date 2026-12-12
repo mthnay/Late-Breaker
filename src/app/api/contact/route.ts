@@ -1,5 +1,6 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { parseContact } from "@/lib/contact";
+import { notifyNewRequest } from "@/lib/mailer";
 import { rateLimit } from "@/lib/rate-limit";
 import { insertRequest } from "@/lib/requests";
 import { isActiveServiceSlug } from "@/lib/services";
@@ -9,7 +10,8 @@ import { isActiveServiceSlug } from "@/lib/services";
  * Body (JSON): { name, email, company?, service, budget?, message, consent, locale? }
  *
  * Valid requests are stored in the contact_requests table (see /admin).
- * If CONTACT_WEBHOOK_URL is set, a copy is also POSTed there as a notification.
+ * After the response is sent, the owner is emailed (SMTP + notify address in /admin/settings)
+ * and, if CONTACT_WEBHOOK_URL is set, a copy is POSTed there.
  */
 export async function POST(request: NextRequest) {
   const ip =
@@ -50,7 +52,11 @@ export async function POST(request: NextRequest) {
 
     const id = await insertRequest({ ...data, ip });
     const { website: _hp, consent: _c, ...lead } = data; // eslint-disable-line @typescript-eslint/no-unused-vars
-    void notifyWebhook({ id, ...lead });
+    // Runs after the visitor gets the response, so slow SMTP never delays the form.
+    after(async () => {
+      const results = await Promise.allSettled([notifyNewRequest({ id, ...lead }), notifyWebhook({ id, ...lead })]);
+      for (const r of results) if (r.status === "rejected") console.error("[contact] notification failed", r.reason);
+    });
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (err) {
     console.error("[contact] could not save request", err);

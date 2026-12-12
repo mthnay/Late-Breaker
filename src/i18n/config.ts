@@ -23,3 +23,14 @@ export function matchLocale(acceptLanguage: string | null): Locale {
   }
   return defaultLocale;
 }
+
+/** canonical + hreflang alternates for a page path (e.g. "/services"; "" for home). */
+export function alternatesFor(lang: Locale, path: string) {
+  return {
+    canonical: `/${lang}${path}`,
+    languages: {
+      ...Object.fromEntries(locales.map((l) => [l, `/${l}${path}`])),
+      "x-default": `/${defaultLocale}${path}`,
+    },
+  };
+}

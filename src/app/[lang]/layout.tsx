@@ -5,7 +5,8 @@ import "../globals.css";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/lib/site";
-import Header from "@/components/Header";
+import { Suspense } from "react";
+import Header, { HeaderFallback } from "@/components/Header";
 import Footer from "@/components/Footer";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
@@ -23,10 +24,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(site.url),
     title: { default: dict.meta.title, template: `%s | ${site.name}` },
     description: dict.meta.description,
-    alternates: {
-      canonical: `/${lang}`,
-      languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])),
-    },
     openGraph: { title: dict.meta.title, description: dict.meta.description, locale: lang, type: "website" },
   };
 }
@@ -39,7 +36,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-white text-slate-900">
-        <Header lang={lang} nav={dict.nav} />
+        <Suspense fallback={<HeaderFallback lang={lang} nav={dict.nav} />}>
+          <Header lang={lang} nav={dict.nav} />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <Footer lang={lang} dict={dict} />
       </body>

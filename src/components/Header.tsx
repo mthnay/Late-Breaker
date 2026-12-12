@@ -7,20 +7,32 @@ import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/tr";
 import { site } from "@/lib/site";
 
-export default function Header({ lang, nav }: { lang: Locale; nav: Dictionary["nav"] }) {
-  const pathname = usePathname();
+type HeaderProps = { lang: Locale; nav: Dictionary["nav"] };
+
+/** URL-aware header (active link, language switch keeps the current page). Render inside <Suspense>. */
+export default function Header(props: HeaderProps) {
+  return <HeaderView {...props} pathname={usePathname()} />;
+}
+
+/** Same header without URL data: used as the Suspense fallback in the static shell. */
+export function HeaderFallback(props: HeaderProps) {
+  return <HeaderView {...props} pathname={null} />;
+}
+
+function HeaderView({ lang, nav, pathname }: HeaderProps & { pathname: string | null }) {
   const [open, setOpen] = useState(false);
   const other: Locale = lang === "tr" ? "en" : "tr";
-  const switchHref = pathname.replace(/^\/(tr|en)(?=\/|$)/, `/${other}`) || `/${other}`;
+  const switchHref = pathname?.replace(/^\/(tr|en)(?=\/|$)/, `/${other}`) || `/${other}`;
 
   const links = [
     { href: `/${lang}`, label: nav.home },
     { href: `/${lang}/services`, label: nav.services },
+    { href: `/${lang}/projects`, label: nav.projects },
     { href: `/${lang}/about`, label: nav.about },
     { href: `/${lang}/contact`, label: nav.contact },
   ];
   const isActive = (href: string) =>
-    href === `/${lang}` ? pathname === href : pathname.startsWith(href);
+    pathname !== null && (href === `/${lang}` ? pathname === href : pathname.startsWith(href));
 
   const rememberLocale = () => {
     document.cookie = `${LOCALE_COOKIE}=${other}; path=/; max-age=31536000; samesite=lax`;

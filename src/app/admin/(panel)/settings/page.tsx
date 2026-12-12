@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import SettingsForm from "@/components/admin/SettingsForm";
+import TestEmailButton from "@/components/admin/TestEmailButton";
+import { requireAdmin } from "@/lib/auth";
+import { smtpConfigured } from "@/lib/mailer";
+import { getSettingsFresh } from "@/lib/settings";
+
+export const metadata: Metadata = { title: "Ayarlar" };
+
+export default async function SettingsPage() {
+  await requireAdmin();
+  const settings = await getSettingsFresh();
+  const smtp = smtpConfigured();
+
+  return (
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">Site ayarları</h1>
+      <p className="mt-2 mb-6 text-sm text-slate-500">
+        İletişim bilgileri, sosyal medya bağlantıları ve bildirim adresi. Boş bırakılan alanlar sitede gösterilmez.
+      </p>
+      <SettingsForm initial={settings} />
+
+      <section className="mt-6 rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+        <h2 className="font-semibold">E-posta bildirimleri</h2>
+        {smtp ? (
+          <p className="mt-2 text-sm text-slate-600">
+            SMTP ayarlı. Yeni talepler &quot;bildirim e-postası&quot; alanındaki adrese gönderilir.
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-amber-700">
+            SMTP ayarlı değil, bu yüzden bildirim gönderilmiyor. Sunucuda <code>SMTP_HOST</code>, <code>SMTP_PORT</code>,{" "}
+            <code>SMTP_USER</code>, <code>SMTP_PASS</code> ve <code>SMTP_FROM</code> ortam değişkenlerini tanımlayın.
+          </p>
+        )}
+        <div className="mt-4">
+          <TestEmailButton />
+        </div>
+      </section>
+    </>
+  );
+}

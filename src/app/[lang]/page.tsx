@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { hasLocale } from "@/i18n/config";
+import { alternatesFor, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { Suspense } from "react";
 import ServicesGrid, { ServicesSkeleton } from "@/components/ServicesGrid";
+import ProjectsGrid from "@/components/ProjectsGrid";
+import OrganizationJsonLd from "@/components/OrganizationJsonLd";
 import CtaBanner from "@/components/CtaBanner";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  return hasLocale(lang) ? { alternates: alternatesFor(lang, "") } : {};
+}
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -53,6 +61,24 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
+      {/* Featured projects: the whole section only renders when there are featured projects */}
+      <Suspense fallback={null}>
+        <section className="container-page pb-20">
+          <ProjectsGrid
+            lang={lang}
+            featuredOnly
+            header={
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                <h2 className="text-3xl font-semibold tracking-tight">{dict.projects.featuredTitle}</h2>
+                <Link href={`/${lang}/projects`} className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+                  {dict.projects.all} →
+                </Link>
+              </div>
+            }
+          />
+        </section>
+      </Suspense>
+
       {/* Process */}
       <section className="bg-slate-50 py-20">
         <div className="container-page">
@@ -83,6 +109,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       <CtaBanner lang={lang} cta={dict.cta} />
+      <Suspense fallback={null}>
+        <OrganizationJsonLd description={dict.meta.description} />
+      </Suspense>
     </>
   );
 }

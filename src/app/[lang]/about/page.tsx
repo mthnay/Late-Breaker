@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { hasLocale } from "@/i18n/config";
+import { alternatesFor, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import PageHeader from "@/components/PageHeader";
 import CtaBanner from "@/components/CtaBanner";
@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: dict.about.title, description: dict.about.lead };
+  return { title: dict.about.title, description: dict.about.lead, alternates: alternatesFor(lang, "/about") };
 }
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
