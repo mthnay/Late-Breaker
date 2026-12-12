@@ -36,7 +36,7 @@ function privacyTr({ company, address, email }: Ctx): LegalDoc {
           "Kimlik ve iletişim bilgileri: ad soyad, e-posta adresi, telefon numarası (isteğe bağlı), kulüp veya şirket adı",
           "Talep bilgileri: talep konusu (program, sponsorluk, basın vb.), araç ve sürüş deneyimi bilgisi (isteğe bağlı), mesajınız",
           "İşlem güvenliği bilgileri: IP adresi, talebin gönderildiği tarih ve saat",
-          "Bülten aboneliği: e-posta adresiniz, dil tercihiniz ve abonelik tarihi (yalnızca bültene kendiniz kaydolursanız)",
+          "Bülten aboneliği: e-posta adresiniz, dil tercihiniz, abonelik ve onay tarihi (yalnızca bültene kendiniz kaydolursanız)",
           "Etkinlik kaydı: ad soyad, e-posta, telefon, araç bilgisi, pist deneyimi, acil durumda aranacak kişinin adı ve telefonu, notunuz, ödeme durumu ve tutarı (yalnızca online kayıt olursanız)",
         ],
       },
@@ -56,7 +56,7 @@ function privacyTr({ company, address, email }: Ctx): LegalDoc {
         paragraphs: [
           "Kişisel verileriniz, web sitemizdeki iletişim formu aracılığıyla elektronik ortamda, doğrudan sizden toplanmaktadır.",
           "Verileriniz KVKK'nın 5. maddesinin 2. fıkrasında yer alan; bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (c bendi), veri sorumlusunun hukuki yükümlülüğünü yerine getirebilmesi (ç bendi) ve temel hak ve özgürlüklerinize zarar vermemek kaydıyla veri sorumlusunun meşru menfaatleri (f bendi) hukuki sebeplerine dayanılarak işlenmektedir.",
-          "Bülten aboneliği için e-posta adresiniz yalnızca açık rızanıza (KVKK m. 5/1) dayanılarak işlenir. Rızanızı her bültendeki kişisel bağlantıyla dilediğiniz an geri alabilirsiniz; bu durumda adresiniz listeden silinir.",
+          "Bülten aboneliği için e-posta adresiniz yalnızca açık rızanıza (KVKK m. 5/1) dayanılarak işlenir. Abonelik, adresinize gönderilen onay e-postasındaki bağlantıyla onaylandığında başlar; 7 gün içinde onaylanmayan kayıtlar silinir. Rızanızı her bültendeki kişisel bağlantıyla dilediğiniz an geri alabilirsiniz; bu durumda adresiniz listeden silinir.",
         ],
       },
       {
@@ -112,7 +112,7 @@ function privacyEn({ company, address, email }: Ctx): LegalDoc {
           "Identity and contact details: full name, email address, phone number (optional), club or company name",
           "Request details: topic of your request (programme, sponsorship, press, etc.), vehicle and riding/driving experience (optional), your message",
           "Security data: IP address, date and time of the request",
-          "Newsletter: your email address, language and sign-up date (only if you subscribe yourself)",
+          "Newsletter: your email address, language, sign-up and confirmation dates (only if you subscribe yourself)",
           "Event registration: full name, email, phone, vehicle, track experience, the name and phone of your emergency contact, your note, payment status and amount (only if you register online)",
         ],
       },
@@ -132,7 +132,7 @@ function privacyEn({ company, address, email }: Ctx): LegalDoc {
         paragraphs: [
           "Your data is collected electronically, directly from you, through the contact form on our website.",
           "It is processed under Article 5(2) of the KVKK: where it is directly necessary for entering into or performing a contract (c), to comply with a legal obligation (ç), and for our legitimate interests provided this does not harm your fundamental rights and freedoms (f).",
-          "Your email address is processed for the newsletter only on the basis of your explicit consent (KVKK Art. 5(1)). You can withdraw it at any time with the personal link in every newsletter; your address is then deleted from the list.",
+          "Your email address is processed for the newsletter only on the basis of your explicit consent (KVKK Art. 5(1)). The subscription starts only once you confirm it with the link in the confirmation e-mail; sign-ups not confirmed within 7 days are deleted. You can withdraw it at any time with the personal link in every newsletter; your address is then deleted from the list.",
         ],
       },
       {

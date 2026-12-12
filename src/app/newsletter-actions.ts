@@ -1,7 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
-import { EMAIL_RE, subscribe, unsubscribe } from "@/lib/newsletter";
+import { confirmSubscription, EMAIL_RE, subscribe, unsubscribe, type ConfirmResult } from "@/lib/newsletter";
+import { sendNewsletterConfirmation } from "@/lib/newsletter-mail";
 import { rateLimit } from "@/lib/rate-limit";
 
 export type NewsletterState = { status?: "ok" | "invalid" | "consent" | "limited" | "error"; email?: string };
@@ -19,7 +20,9 @@ export async function subscribeAction(_prev: NewsletterState, fd: FormData): Pro
   if (!rateLimit(`newsletter:${ip}`, 5).ok) return { status: "limited", email };
 
   try {
-    await subscribe(email, locale);
+    // Same answer whether the address is new, pending or already confirmed.
+    const pending = await subscribe(email, locale);
+    if (pending) await sendNewsletterConfirmation(pending);
     return { status: "ok" };
   } catch (err) {
     console.error("[newsletter] could not save", err);
@@ -32,4 +35,11 @@ export type UnsubscribeState = { done?: boolean; missing?: boolean };
 export async function unsubscribeAction(_prev: UnsubscribeState, fd: FormData): Promise<UnsubscribeState> {
   const ok = await unsubscribe(String(fd.get("token") ?? ""));
   return ok ? { done: true } : { missing: true };
+}
+
+export type ConfirmState = { result?: ConfirmResult };
+
+/** A button press, not the link itself, confirms: mail scanners that open links cannot subscribe anyone. */
+export async function confirmAction(_prev: ConfirmState, fd: FormData): Promise<ConfirmState> {
+  return { result: await confirmSubscription(String(fd.get("token") ?? "")) };
 }

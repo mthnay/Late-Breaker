@@ -1,0 +1,11 @@
+(node:5182) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> late-breaker@0.1.0 start
+> node server.js
+
+(node:5194) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ Running next.config.ts took 31ms
+> Late Breaker ready on port 3123 (production)
+Killed

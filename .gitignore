@@ -44,3 +44,6 @@ next-env.d.ts
 # test reports
 /test-results/
 /playwright-report/
+
+# database backups (npm run db:backup)
+/backups/

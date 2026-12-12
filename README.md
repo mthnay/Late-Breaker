@@ -11,7 +11,7 @@ Motosiklet ve otomobil yarış takımı, akademi / pist günleri ve organizasyon
 - **F1 · MotoGP** (`/tr/world`): dünya şampiyonalarının canlı takvimi, seans saatleri, geri sayım, pilot/takım puan durumu (MotoGP için Moto2 ve Moto3 dahil), son yarışın ilk 10'u ve dünyadan haber başlıkları. Veriler internetten otomatik alınır, 15 dakikada bir arka planda yenilenir; kaynak çökerse son alınan kopya 3 güne kadar gösterilmeye devam eder. "Takip Ettiklerimiz" kartlarında sporcunun güncel şampiyona sırası ve puanı görünür. Ayrıntılar için aşağıdaki "Canlı veriler" bölümüne bakın.
 - Ana sayfadaki **"Dünyada sıradaki"** bölümü F1 ve MotoGP'nin sıradaki yarışını geri sayımla, şampiyona liderini (sezon bittiyse şampiyonu) gösterir; veri alınamazsa bölüm gizlenir.
 - **Arama** (`/tr/search`): haberler, etkinlikler, sporcular, takip edilen sporcular ve programlar arasında.
-- **Bülten**: alt kısımdaki formla açık rızayla abone olunur; adresler panelde (Bülten) listelenir ve her abonenin kişisel çıkış bağlantısıyla CSV olarak indirilir. Gönderimi kendi e-posta aracınızla yaparsınız.
+- **Bülten**: alt kısımdaki formla açık rızayla abone olunur ve adres e-postayla gelen bağlantıyla onaylanır (çift onay); onaylı adresler panelde (Bülten) listelenir ve her abonenin kişisel çıkış bağlantısıyla CSV olarak indirilir. Gönderimi kendi e-posta aracınızla yaparsınız.
 - Haberlere YouTube/Vimeo videosu eklenebilir (oynat düğmesine basılana kadar yüklenmez); haber ve etkinlik sayfalarında paylaşım düğmeleri ve gezinti yolu (breadcrumb) vardır.
 - **Takım** (sporcu profilleri), **haberler** (zamanlanmış yayın destekli), **akademi programları** (fiyat etiketiyle) ve **sponsorlar** veritabanında tutulur; değişiklik kaydedildiği anda sitede görünür. Boş bölümler sitede gizlenir.
 - **Online kayıt (havale / EFT)**: pist günü ve eğitimlere siteden kayıt alınır. Kontenjan dolunca yeni kayıtlar bekleme listesine düşer. Katılımcıya kayıt kodu, banka bilgileri ve kişisel durum sayfası e-postayla gider; ödemeyi havale açıklamasındaki kodla eşleştirip panelden "Ödeme alındı" dersiniz. Ayrıntılar aşağıdaki "Online kayıt" bölümünde.
@@ -108,7 +108,9 @@ Panel adresi: `https://alanadiniz.com/admin`
 
 ### Güncelleme
 
-Yeni kodu yükledikten sonra: **NPM install** → `npm run db:migrate` → `npm run build` → **Restart App**.
+Yeni kodu yükledikten sonra: **NPM install** → `npm run db:migrate` → `npm run build` → **Restart App**. Güncellemeden önce `npm run db:backup` ile yedek almanız önerilir.
+
+> **Bülten çift onayı (`008_newsletter_double_opt_in.sql`):** Mevcut aboneler onaylı sayılır; bundan sonraki kayıtlar e-postadaki bağlantıyla onaylanana kadar "Onay bekliyor" olarak kalır. Onay e-postası için SMTP gerekir.
 
 > **Web hizmetleri sürümünden geçiş:** `003_motorsport.sql` eski `projects` tablosunu `posts` (haberler) olarak yeniden adlandırır, iletişim formundaki bütçe alanını "araç / deneyim" alanına çevirir ve eski 6 varsayılan web hizmetini **yalnızca hiç düzenlenmemişse** siler. Düzenlediğiniz eski hizmetler kalır; onları **Programlar** sayfasından silin. Ardından `npm run db:seed` örnek motor sporları programlarını ekler. Eski `/services`, `/projects`, `/about` adresleri yeni sayfalara yönlendirilir.
 
@@ -158,6 +160,8 @@ npm run dev                   # http://localhost:3000
 | `npm run db:seed` | 6 örnek akademi / pist günü programını ve takip edilen sporcuları ekler (var olanlara dokunmaz) |
 | `npm run setup` | migrate + seed |
 | `npm run admin:create -- <ad> [--reset-2fa]` | Yönetici ekler / şifresini sıfırlar; `--reset-2fa` iki adımlı doğrulamayı kaldırır |
+| `npm run db:backup` | Veritabanının tam yedeğini `backups/` klasörüne alır (ayrıntı: Yedekleme) |
+| `npm run db:restore -- <dosya> --yes` | Yedeği geri yükler; mevcut içeriğin yerine geçer |
 | `npm run lint` · `npm run typecheck` | ESLint ve TypeScript kontrolü |
 | `npm test` | Birim testleri (Vitest; veritabanı gerektirmez) |
 | `npm run test:e2e` | Tarayıcı testleri (Playwright); önce `npm run build`, ayrıntı aşağıda |
@@ -176,6 +180,7 @@ npm run dev                   # http://localhost:3000
 | `media` | Yüklenen görseller (veritabanında saklanır; yedeklemeye dahildir, yeniden yüklemede kaybolmaz) |
 | `site_settings` | Panelden düzenlenen site ayarları |
 | `contact_requests` | İletişim formu talepleri (durum: `new`, `read`, `archived`) |
+| `newsletter_subscribers` | Bülten aboneleri (dil, onay anahtarı ve tarihi, kişisel çıkış anahtarı) |
 | `admin_users` | Panel kullanıcıları (şifreler scrypt ile saklanır) |
 | `schema_migrations` | Uygulanan migration dosyaları |
 
@@ -185,7 +190,7 @@ npm run dev                   # http://localhost:3000
 
 | Uç nokta | Açıklama |
 | --- | --- |
-| `GET /api/health` | Uygulama ve veritabanı durumu (veritabanına ulaşılamazsa `503`) |
+| `GET /api/health` | Uygulama ve veritabanı durumu (veritabanına ulaşılamazsa `503`); erişim takibi için |
 | `GET /api/services?lang=tr\|en` | Yayındaki programlar (JSON) |
 | `GET /media/<id>` | Yüklenen görsel (kalıcı önbellekli) |
 | `GET /sitemap.xml`, `/robots.txt` | Arama motorları için |
@@ -215,6 +220,56 @@ npm run dev                   # http://localhost:3000
 
 Ödeme otomatik doğrulanmaz; banka hareketlerini kayıt koduyla sizin eşleştirmeniz gerekir. E-postalar için SMTP ayarlı olmalıdır; değilse kayıt yine alınır, yalnızca e-posta gitmez.
 
+## Bülten
+
+1. Ziyaretçi alt kısımdaki forma e-postasını yazar. Sitenin yanıtı her durumda aynıdır ("e-postanıza gelen bağlantıyla onaylayın"); böylece bir adresin kayıtlı olup olmadığı dışarıdan anlaşılamaz.
+2. Adrese onay e-postası gider. Bağlantı bir onay sayfası açar; abonelik ancak oradaki düğmeye basılınca onaylanır. E-posta güvenlik tarayıcıları bağlantıyı açsa bile kendiliğinden onay olmaz.
+3. Bağlantı 7 gün geçerlidir. 7 gün içinde onaylanmayan adresler kendiliğinden silinir. Aynı adrese 10 dakikada en fazla bir onay e-postası gider; onaylı adrese yeniden e-posta gönderilmez.
+4. Panel → **Bülten**: onaylı ve onay bekleyen sayılar görünür. **CSV indir** yalnızca onaylı adresleri, kişisel çıkış bağlantısı ve onay tarihiyle verir.
+
+SMTP ayarlı değilse onay e-postası gidemez ve kayıtlar onaylanamaz; panel bu durumda uyarı gösterir.
+
+## Yedekleme
+
+Görseller de veritabanında durduğu için tek bir yedek dosyası sitenin tüm içeriğini kapsar. Komutlar sunucuda (veya `DATABASE_URL`'i vererek kendi bilgisayarınızda) PostgreSQL istemci araçlarını (`pg_dump`, `pg_restore`) gerektirir. Sürümleri veritabanı sunucusununkiyle aynı ya da daha yeni olmalıdır.
+
+```bash
+npm run db:backup                                   # backups/latebreaker-20261212-031500.dump
+BACKUP_DIR=/var/backups/latebreaker BACKUP_KEEP=30 npm run db:backup
+npm run db:restore -- backups/latebreaker-20261212-031500.dump        # yalnızca dosyayı kontrol eder
+npm run db:restore -- backups/latebreaker-20261212-031500.dump --yes  # geri yükler
+```
+
+- `BACKUP_KEEP` (varsayılan 14) en yeni kaç yedeğin tutulacağını belirler; eskiler silinir. `0` hepsini tutar.
+- Yarım kalan yedek `.part` uzantısıyla kalır ve sayılmaz. Geri yükleme tek işlem içinde yapılır: hata olursa veritabanı değişmez.
+- Şifre komut satırına yazılmaz; `DATABASE_URL`'den ortam değişkeniyle aktarılır.
+- **Yedekleri aynı sunucuda bırakmayın.** Klasörü düzenli olarak başka bir yere (bulut depolama, kendi bilgisayarınız) kopyalayın. Yedekte kişisel veriler (talepler, kayıtlar, aboneler) bulunur; güvenli saklayın.
+- Ara ara bir yedeği boş bir test veritabanına geri yükleyip açılıyor mu deneyin. Denenmemiş yedek, yedek sayılmaz.
+
+**Otomatik yedek:**
+
+- **Plesk:** Araçlar ve Ayarlar → Zamanlanmış Görevler (veya alan adının "Zamanlanmış Görevler" sayfası) → Görev ekle → "Komut çalıştır": `cd /var/www/vhosts/ornek.com/httpdocs && npm run db:backup`. Günlük, gece saatinde çalıştırın. Plesk'in kendi "Yedekleme Yöneticisi" veritabanını da yedekleyebilir; ikisi birlikte kullanılabilir.
+- **Linux cron:** `15 3 * * * cd /srv/latebreaker && npm run db:backup >> backups/backup.log 2>&1`
+- **Render:** Ücretli PostgreSQL planları günlük yedek alır ve belirli bir ana geri dönmeye izin verir. Ücretsiz veritabanında yedek yoktur ve süresi dolunca silinir. Kendi bilgisayarınızdan External Database URL ile alın: `DATABASE_URL="<External URL>?sslmode=require" npm run db:backup`.
+
+## Hata ve erişim takibi
+
+**Hata uyarıları.** Sunucuda bir sayfa, form veya API hata verirse:
+
+- Sunucu günlüğüne tek satır yazılır: `[error] {"time":…,"method":"GET","path":"/tr/…","route":…,"message":…}`.
+- SMTP ayarlıysa `ERROR_ALERT_EMAIL` adresine e-posta gider. Bu boşsa Ayarlar'daki bildirim adresi kullanılır.
+- `ERROR_WEBHOOK_URL` tanımlıysa uyarı oraya da JSON olarak gönderilir (`text` ve `content` alanları olduğu için Slack, Discord ve Teams gelen webhook'larıyla doğrudan çalışır).
+
+Aynı hata 30 dakikada en fazla bir kez bildirilir. Toplamda saatte en fazla 10 uyarı gider; atlananların sayısı bir sonraki uyarıda yazar. Uyarılarda çerez, başlık ve adres sorgusu (ör. onay bağlantısındaki anahtar) bulunmaz. 404 ve yönlendirmeler hata sayılmaz.
+
+**Erişim takibi.** Siteniz tamamen kapanırsa uygulama kendisi haber veremez; bunun için dışarıdan bir izleme servisi kullanın. UptimeRobot, Better Stack, Uptime Kuma gibi servislerde yeni bir HTTP monitörü açın:
+
+- Adres: `https://www.ornek.com/api/health`
+- Beklenen yanıt: `200`. Veritabanına ulaşılamazsa `503` döner. İsterseniz yanıtta `"status":"ok"` aranmasını da isteyin.
+- Aralık: 1–5 dakika. Uyarı e-postasını telefonunuza gelecek bir adrese yönlendirin.
+
+Render, `render.yaml`'daki `healthCheckPath` ile aynı adresi kullanır: yeni bir sürüm sağlıklı yanıt vermezse eski sürüm çalışmaya devam eder.
+
 ## Kullanıcılar ve roller
 
 | Rol | Erişim |
@@ -232,7 +287,7 @@ Editör, kişisel veri içeren sayfaları (talepler, kayıtlar, bülten) ve ayar
 
 ## Testler ve sürekli entegrasyon
 
-- `npm test`: TOTP (RFC 6238 test vektörleri), kurtarma kodları ve şifreleme, IBAN, ayar ve iletişim formu doğrulaması, video bağlantıları, istatistik sayacının bot/yol/kaynak kuralları, RSS ayrıştırma, puan tablosunda isim eşleştirme, kayıt penceresi ve hız sınırlayıcı.
+- `npm test`: TOTP (RFC 6238 test vektörleri), kurtarma kodları ve şifreleme, IBAN, ayar ve iletişim formu doğrulaması, video bağlantıları, istatistik sayacının bot/yol/kaynak kuralları, RSS ayrıştırma, puan tablosunda isim eşleştirme, kayıt penceresi, hız sınırlayıcı ve hata uyarılarının sınırlanması.
 - `npm run test:e2e`: derlenmiş siteyi 3100 portunda başlatır ve masaüstü + mobil tarayıcıda tüm genel sayfaları (hata olmadan açılıyor mu), 404, robots.txt, site haritası, takvim akışı, sayaç uç noktası, iletişim formu ve dil değişimini dener. `E2E_ADMIN_USER` ve `E2E_ADMIN_PASSWORD` verilirse panel testleri de çalışır: hatalı şifre, tüm panel sayfaları, editör kısıtları (geçici bir editör açıp siler). Test iletişim formuna bir talep gönderir; canlı veritabanında çalıştırmayın.
 - `.github/workflows/ci.yml`: GitHub'a her gönderimde lint, tür kontrolü ve birim testleri; ardından boş bir PostgreSQL ile derleme ve tarayıcı testleri çalışır. İş akışındaki şifreler yalnızca o geçici test veritabanı içindir.
 

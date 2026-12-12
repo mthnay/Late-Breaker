@@ -10,7 +10,7 @@ services:
     buildCommand: npm ci --include=dev && npm run build
     # Migrations are idempotent; running them on every start also works on the free plan (no pre-deploy step there).
     startCommand: npm run db:migrate && npm start
-    healthCheckPath: /tr
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: "22"

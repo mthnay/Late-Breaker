@@ -10,6 +10,6 @@ export async function GET() {
   }
   return Response.json(
     { status: db === "ok" ? "ok" : "degraded", db, time: new Date().toISOString() },
-    { status: db === "ok" ? 200 : 503 },
+    { status: db === "ok" ? 200 : 503, headers: { "cache-control": "no-store" } },
   );
 }
