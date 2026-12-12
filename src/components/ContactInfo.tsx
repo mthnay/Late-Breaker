@@ -29,7 +29,7 @@ export function SocialLinks({ settings }: { settings: Awaited<ReturnType<typeof 
             target="_blank"
             rel="noopener noreferrer"
             aria-label={SOCIAL[k].label}
-            className="grid size-10 place-items-center bg-white/[0.06] text-white/70 ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-600 hover:text-white hover:ring-brand-600"
+            className="grid size-10 place-items-center bg-white/[0.06] text-white/70 ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-600 hover:text-snow hover:ring-brand-600"
           >
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d={SOCIAL[k].path} />

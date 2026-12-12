@@ -53,7 +53,7 @@ async function Standings({ lang, dict, searchParams }: { lang: Locale; dict: Dic
               href={`/${lang}/results?season=${s}`}
               scroll={false}
               aria-current={s === season ? "page" : undefined}
-              className="px-4 py-1.5 font-display text-lg font-bold italic ring-1 ring-white/15 transition hover:ring-white/40 aria-[current=page]:bg-brand-600 aria-[current=page]:ring-brand-600"
+              className="px-4 py-1.5 font-display text-lg font-bold italic ring-1 ring-white/15 transition hover:ring-white/40 aria-[current=page]:bg-brand-600 aria-[current=page]:text-snow aria-[current=page]:ring-brand-600"
             >
               {s}
             </Link>

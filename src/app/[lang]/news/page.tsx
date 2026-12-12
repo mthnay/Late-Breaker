@@ -49,7 +49,7 @@ async function NewsList({ lang, dict, searchParams }: { lang: Locale; dict: Dict
                 href={f === "all" ? `/${lang}/news` : `/${lang}/news?c=${f}`}
                 scroll={false}
                 aria-current={active ? "page" : undefined}
-                className="px-5 py-2 font-display text-sm font-bold tracking-[0.15em] uppercase italic ring-1 ring-white/15 transition hover:ring-white/40 aria-[current=page]:bg-brand-600 aria-[current=page]:ring-brand-600"
+                className="px-5 py-2 font-display text-sm font-bold tracking-[0.15em] uppercase italic ring-1 ring-white/15 transition hover:ring-white/40 aria-[current=page]:bg-brand-600 aria-[current=page]:text-snow aria-[current=page]:ring-brand-600"
               >
                 {dict.categories[f]}
               </Link>

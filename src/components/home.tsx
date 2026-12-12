@@ -43,7 +43,7 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
         <HeroImage />
       </Suspense>
       <div className="carbon absolute inset-0 -z-10 opacity-80" aria-hidden />
-      <div className="absolute top-1/3 -left-1/4 -z-10 size-[60rem] rounded-full bg-brand-600/25 blur-[160px]" aria-hidden />
+      <div className="absolute top-1/3 -left-1/4 -z-10 size-[60rem] rounded-full bg-brand-600/25 blur-[160px] light:bg-brand-600/10" aria-hidden />
       <div
         className="absolute inset-y-0 right-[-10%] -z-10 hidden w-[55%] -skew-x-[16deg] bg-gradient-to-b from-brand-600/90 to-brand-700/60 lg:block"
         style={{ animation: "wipe 1.1s cubic-bezier(.7,0,.2,1) .15s both" }}
@@ -137,7 +137,7 @@ export async function ResultsTicker({ lang, dict }: P) {
   if (groups.length === 0) return null;
   return (
     <div className="relative z-10 flex items-stretch border-y border-white/[0.06] bg-carbon-900">
-      <p className="flex shrink-0 items-center gap-2 bg-brand-600 px-5 font-display text-sm font-bold tracking-[0.2em] uppercase italic">
+      <p className="flex shrink-0 items-center gap-2 bg-brand-600 px-5 text-snow font-display text-sm font-bold tracking-[0.2em] uppercase italic">
         🏁 <span className="hidden sm:inline">{dict.home.resultsTicker}</span>
       </p>
       <Marquee duration={Math.max(30, groups.length * 12)} className="flex-1">

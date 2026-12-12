@@ -56,7 +56,7 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/academy
         <ul className="space-y-4" data-reveal="right">
           {t.safety.map((s) => (
             <li key={s} className="flex items-center gap-4 border-b border-white/[0.07] pb-4 text-lg">
-              <span className="grid size-8 shrink-0 place-items-center bg-brand-600 text-sm font-bold" aria-hidden>
+              <span className="grid size-8 shrink-0 place-items-center bg-brand-600 text-snow text-sm font-bold" aria-hidden>
                 ✓
               </span>
               {s}

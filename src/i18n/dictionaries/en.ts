@@ -20,6 +20,8 @@ const en: Dictionary = {
     switchLanguageLabel: "Türkçe",
     menu: "Menu",
     close: "Close",
+    themeLight: "Switch to light theme",
+    themeDark: "Switch to dark theme",
   },
   hero: {
     eyebrow: "Motorcycle · Car · Track",

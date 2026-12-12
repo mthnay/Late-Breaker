@@ -49,7 +49,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
               ← {dict.news.back}
             </Link>
             <p className="mt-8 flex flex-wrap items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase">
-              <span className="bg-brand-600 px-2.5 py-1">{dict.categories[post.category]}</span>
+              <span className="bg-brand-600 px-2.5 py-1 text-snow">{dict.categories[post.category]}</span>
               <time dateTime={new Date(post.published_at).toISOString()} className="text-white/50">
                 {formatDay(post.published_at, lang)}
               </time>

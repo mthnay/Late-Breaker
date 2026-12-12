@@ -83,6 +83,7 @@ Panel adresi: `https://alanadiniz.com/admin`
 3. **Takvim & sonuçlar:** etkinlikleri ekleyin (saatler Türkiye saatidir). Yarıştan sonra etkinliği açıp sonuç tablosunu doldurun: takım sporcularını listeden seçin, diğerlerinin adını yazın; "Puanları sıraya göre doldur" 25-20-16… puanlarını yazar. "Sınıf" alanı (ör. Supersport 600) puan durumunu kategorilere ayırır.
 4. **Programlar:** örnek akademi / pist günü metinlerini kendi programlarınıza göre düzenleyin, fiyat etiketi ekleyin.
 5. **Haberler** ve **Sponsorlar:** ilk içerikleri ekleyin (logolar sitede beyaz tonda gösterilir; şeffaf PNG önerilir).
+6. **Açık / koyu tema:** Site, ziyaretçinin cihaz ayarına göre açık ya da koyu açılır. Üst menüdeki güneş/ay düğmesiyle tema değiştirilebilir ve seçim tarayıcıda hatırlanır. Yönetim paneli her zaman açık temadadır.
 6. **Takip edilen sporcular:** `/athletes` sayfasında Türkiye'den ve dünyadan takip ettiğiniz sporcular listelenir. Bu sayfa takım kadrosundan ayrıdır ve "takımımızın üyesi değildir" notuyla gösterilir. Telif nedeniyle fotoğraf yoktur; her kayıtta bilginin kaynağı ve kontrol tarihi yer alır. `npm run db:seed` 12 Aralık 2026'da doğrulanmış 11 sporcuyu ekler. Kadrolar her sezon değiştiği için bilgileri sezon başında kontrol edip güncelleyin.
 6. **KVKK metni:** `/tr/privacy` sayfasındaki metin genel bir şablondur ve ayarlardaki unvan/adresle doldurulur. Yayına almadan önce bir hukukçuya kontrol ettirmenizi öneririz (metin `src/content/legal.ts` içinde).
 

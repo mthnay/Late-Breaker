@@ -18,7 +18,16 @@ const display = Barlow_Condensed({
   style: ["normal", "italic"],
 });
 
-export const viewport: Viewport = { themeColor: "#060608", colorScheme: "dark" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f4f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#060608" },
+  ],
+  colorScheme: "light dark",
+};
+
+/** Applies a saved theme choice before the first paint (no flash). Without one, the system setting is used. */
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -42,7 +51,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${body.variable} ${display.variable} h-full bg-ink antialiased`}>
+    // suppressHydrationWarning: the theme script sets data-theme before React hydrates.
+    <html lang={lang} className={`site ${body.variable} ${display.variable} h-full bg-ink antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col bg-ink text-white">
         <Suspense fallback={<HeaderFallback lang={lang} nav={dict.nav} />}>
           <Header lang={lang} nav={dict.nav} />

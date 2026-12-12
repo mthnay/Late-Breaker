@@ -38,7 +38,7 @@ export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow?: str
   return (
     <section className="relative isolate overflow-hidden border-b border-white/[0.06] bg-carbon-950 pt-36 pb-16 sm:pt-44 sm:pb-20">
       <div className="carbon absolute inset-0 -z-10 opacity-70" aria-hidden />
-      <div className="absolute -top-40 -right-40 -z-10 size-[36rem] rounded-full bg-brand-600/20 blur-[120px]" aria-hidden />
+      <div className="absolute -top-40 -right-40 -z-10 size-[36rem] rounded-full bg-brand-600/20 blur-[120px] light:bg-brand-600/[0.07]" aria-hidden />
       <SpeedLines />
       <div className="container-page">
         {eyebrow && <p className="eyebrow animate-rise">{eyebrow}</p>}
@@ -89,7 +89,7 @@ export function ArrowLink({ href, children }: { href: string; children: ReactNod
       className="group inline-flex items-center gap-3 font-display text-base font-bold tracking-[0.15em] text-white uppercase italic"
     >
       {children}
-      <span className="grid size-9 place-items-center bg-brand-600 transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden>
+      <span className="grid size-9 place-items-center bg-brand-600 text-snow transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden>
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5">
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
@@ -129,7 +129,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 export function DateBadge({ date, lang, large = false }: { date: Date; lang: Locale; large?: boolean }) {
   const { day, month } = dateBadge(date, lang);
   return (
-    <div className={`grid shrink-0 place-items-center bg-brand-600 text-white ${large ? "size-24" : "size-16"}`}>
+    <div className={`grid shrink-0 place-items-center bg-brand-600 text-snow ${large ? "size-24" : "size-16"}`}>
       <span className={`display leading-none ${large ? "text-5xl" : "text-3xl"}`}>{day}</span>
       <span className="-mt-1 font-display text-xs font-bold tracking-[0.2em]">{month}</span>
     </div>
@@ -139,7 +139,7 @@ export function DateBadge({ date, lang, large = false }: { date: Date; lang: Loc
 export function KindTag({ kind, discipline, dict }: { kind: PublicEvent["kind"]; discipline: PublicEvent["discipline"]; dict: Dictionary }) {
   return (
     <span className="flex flex-wrap gap-1.5 text-[11px] font-bold tracking-[0.18em] uppercase">
-      <span className={kind === "race" ? "bg-brand-600 px-2 py-1 text-white" : "bg-white px-2 py-1 text-ink"}>{dict.kinds[kind]}</span>
+      <span className={kind === "race" ? "bg-brand-600 px-2 py-1 text-snow" : "bg-white px-2 py-1 text-ink"}>{dict.kinds[kind]}</span>
       <span className="bg-white/10 px-2 py-1 text-white/80">{dict.disciplines[discipline]}</span>
     </span>
   );
@@ -375,7 +375,7 @@ export function NewsCard({ post, lang, dict, index = 0, large = false }: { post:
         ) : (
           <TrackArt className="absolute inset-0 size-full text-white/[0.06]" />
         )}
-        <span className="absolute top-4 left-4 bg-brand-600 px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] uppercase">
+        <span className="absolute top-4 left-4 bg-brand-600 text-snow px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] uppercase">
           {dict.categories[post.category]}
         </span>
       </div>
@@ -433,7 +433,7 @@ function SponsorLogo({ sponsor }: { sponsor: PublicSponsor }) {
   const img = mediaUrl(sponsor.logo_id);
   const inner = img ? (
     // eslint-disable-next-line @next/next/no-img-element -- logos of unknown aspect ratio
-    <img src={img} alt={sponsor.name} loading="lazy" className="max-h-12 w-auto max-w-40 object-contain brightness-0 invert opacity-60 transition duration-300 hover:opacity-100" />
+    <img src={img} alt={sponsor.name} loading="lazy" className="max-h-12 w-auto max-w-40 object-contain brightness-0 opacity-60 dark:invert transition duration-300 hover:opacity-100" />
   ) : (
     <span className="display text-3xl text-white/45 transition hover:text-white">{sponsor.name}</span>
   );
@@ -468,7 +468,7 @@ export function SponsorMarquee({ sponsors }: { sponsors: PublicSponsor[] }) {
 
 export function CtaBanner({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
-    <section className="relative isolate overflow-hidden bg-brand-600">
+    <section className="relative isolate overflow-hidden force-dark bg-brand-600 text-white">
       <div className="checker absolute inset-y-0 right-0 -z-10 w-1/3 text-black/15 [mask-image:linear-gradient(90deg,transparent,black)]" aria-hidden />
       <SpeedLines count={4} />
       <div className="container-page flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-center" data-reveal>
