@@ -37,6 +37,7 @@ function privacyTr({ company, address, email }: Ctx): LegalDoc {
           "Talep bilgileri: talep konusu (program, sponsorluk, basın vb.), araç ve sürüş deneyimi bilgisi (isteğe bağlı), mesajınız",
           "İşlem güvenliği bilgileri: IP adresi, talebin gönderildiği tarih ve saat",
           "Bülten aboneliği: e-posta adresiniz, dil tercihiniz ve abonelik tarihi (yalnızca bültene kendiniz kaydolursanız)",
+          "Etkinlik kaydı: ad soyad, e-posta, telefon, araç bilgisi, pist deneyimi, acil durumda aranacak kişinin adı ve telefonu, notunuz, ödeme durumu ve tutarı (yalnızca online kayıt olursanız)",
         ],
       },
       {
@@ -45,6 +46,7 @@ function privacyTr({ company, address, email }: Ctx): LegalDoc {
           "Talebinizi değerlendirmek, size dönüş yapmak ve teklif hazırlamak",
           "Sizinle iletişim kurmak ve görüşme sürecini yürütmek",
           "Açık rızanızla abone olduysanız; yarış takvimi, sonuçlar ve etkinlik duyurularını içeren bülteni göndermek",
+          "Etkinlik kaydınızı almak, kontenjanı yönetmek, havale/EFT ödemenizi eşleştirmek, size kayıt durumunuzla ilgili e-posta göndermek ve etkinlik sırasında acil bir durumda yakınınıza ulaşmak",
           "Web sitesinin ve form altyapısının güvenliğini sağlamak, kötüye kullanımı önlemek",
           "Mevzuattan kaynaklanan yükümlülükleri yerine getirmek",
         ],
@@ -111,6 +113,7 @@ function privacyEn({ company, address, email }: Ctx): LegalDoc {
           "Request details: topic of your request (programme, sponsorship, press, etc.), vehicle and riding/driving experience (optional), your message",
           "Security data: IP address, date and time of the request",
           "Newsletter: your email address, language and sign-up date (only if you subscribe yourself)",
+          "Event registration: full name, email, phone, vehicle, track experience, the name and phone of your emergency contact, your note, payment status and amount (only if you register online)",
         ],
       },
       {
@@ -119,6 +122,7 @@ function privacyEn({ company, address, email }: Ctx): LegalDoc {
           "Reviewing your request, getting back to you and preparing a quote",
           "Communicating with you during the process",
           "If you subscribed with your consent, sending the newsletter with the race calendar, results and event announcements",
+          "Taking your event registration, managing places, matching your bank transfer, emailing you about your registration and reaching your emergency contact if something happens at the event",
           "Keeping the website and its forms secure and preventing abuse",
           "Complying with legal obligations",
         ],
@@ -187,6 +191,7 @@ function cookiesTr({ company }: Ctx): LegalDoc {
           "Tema (açık/koyu) ve saat dilimi (Türkiye saati / kendi saatiniz) tercihiniz, yalnızca siz değiştirdiğinizde tarayıcınızın yerel depolamasında tutulur ve sunucuya gönderilmez.",
           "Haberlerdeki videolar, siz oynat düğmesine basana kadar yüklenmez; YouTube videoları gizlilik odaklı youtube-nocookie.com adresinden açılır.",
           "F1 · MotoGP sayfasındaki takvim, puan durumu ve haber başlıkları dış kaynaklardan sitenin sunucusu tarafından alınır; tarayıcınız bu kaynaklara bağlanmaz ve onlara hiçbir ziyaretçi bilgisi gönderilmez. Bir haber başlığına tıkladığınızda ilgili yayıncının sitesine geçersiniz.",
+          "Ziyaret istatistikleri çerez kullanılmadan tutulur: her sayfa görüntülemesinde yalnızca sayfa adresi, geldiğiniz sitenin adı ve cihaz türü (telefon/tablet/bilgisayar) günlük toplamlara eklenir. IP adresiniz kaydedilmez, size bir kimlik verilmez ve tarayıcınızda hiçbir şey saklanmaz. Tarayıcınızda \"takip etme\" (Do Not Track / GPC) açıksa hiç sayılmazsınız.",
         ],
       },
       {
@@ -217,6 +222,7 @@ function cookiesEn({ company }: Ctx): LegalDoc {
           "Your theme (light/dark) and time zone (Turkey time / your own) choices are kept in your browser's local storage only when you change them, and are never sent to the server.",
           "Videos in news posts are not loaded until you press play; YouTube videos open from the privacy-enhanced youtube-nocookie.com.",
           "Calendars, standings and headlines on the F1 · MotoGP page are fetched by the site's server; your browser does not connect to those sources and no visitor data is sent to them. Clicking a headline takes you to the publisher's site.",
+          "Visit statistics are kept without cookies: each page view only adds the page address, the name of the site you came from and your device type (phone/tablet/computer) to daily totals. Your IP address is not stored, you are given no identifier and nothing is saved in your browser. If your browser sends Do Not Track or GPC, you are not counted at all.",
         ],
       },
       {

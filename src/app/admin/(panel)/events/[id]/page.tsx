@@ -19,6 +19,11 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
       <BackLink href="/admin/events">Takvim & sonuçlar</BackLink>
       <div className="mt-4 mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">{event.title_tr}</h1>
+        {(event.reg_open) && (
+          <a href={`/admin/registrations?event=${event.id}`} className="text-sm text-brand-600 hover:underline">
+            Kayıtlar →
+          </a>
+        )}
         {event.is_active && (
           <a href={`/tr/calendar/${event.slug}`} target="_blank" className="text-sm text-brand-600 hover:underline">
             Sitede gör ↗
@@ -34,6 +39,9 @@ export default async function EditEventPage({ params }: PageProps<"/admin/events
           track_length_m: event.track_length_m ?? "",
           track_turns: event.track_turns ?? "",
           laps: event.laps ?? "",
+          reg_capacity: event.reg_capacity ?? "",
+          reg_price: event.reg_price ?? "",
+          reg_deadline: toLocalInput(event.reg_deadline),
           sessions: sessions.map((s) => ({
             kind: s.kind,
             label_tr: s.label_tr,

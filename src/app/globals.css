@@ -690,3 +690,11 @@ html.intro-go .start-lights-pod span {
     scale: 0 1;
   }
 }
+
+/* Lightbox photo change */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}

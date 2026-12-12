@@ -3,10 +3,11 @@ import { connection } from "next/server";
 import { locales } from "@/i18n/config";
 import { getDriverSlugs } from "@/lib/drivers";
 import { getEventSlugs } from "@/lib/events";
+import { getAlbumSlugs } from "@/lib/gallery";
 import { getPostSlugs } from "@/lib/posts";
 import { site } from "@/lib/site";
 
-const STATIC_PAGES = ["", "/calendar", "/results", "/team", "/athletes", "/world", "/academy", "/news", "/contact", "/privacy", "/cookies"];
+const STATIC_PAGES = ["", "/calendar", "/results", "/team", "/athletes", "/world", "/partners", "/gallery", "/academy", "/news", "/contact", "/privacy", "/cookies"];
 
 /** /sitemap.xml: every page in both languages, with hreflang alternates. Built per request (content comes from the DB). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -14,9 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url.replace(/\/$/, "");
 
   type Row = { slug: string; updated_at: Date };
-  let events: Row[] = [], drivers: Row[] = [], posts: Row[] = [];
+  let events: Row[] = [], drivers: Row[] = [], posts: Row[] = [], albums: Row[] = [];
   try {
-    [events, drivers, posts] = await Promise.all([getEventSlugs(), getDriverSlugs(), getPostSlugs()]);
+    [events, drivers, posts, albums] = await Promise.all([getEventSlugs(), getDriverSlugs(), getPostSlugs(), getAlbumSlugs()]);
   } catch (err) {
     console.error("[sitemap] could not load content", err);
   }
@@ -33,5 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...events.flatMap((p) => entry(`/calendar/${p.slug}`, new Date(p.updated_at))),
     ...drivers.flatMap((p) => entry(`/team/${p.slug}`, new Date(p.updated_at))),
     ...posts.flatMap((p) => entry(`/news/${p.slug}`, new Date(p.updated_at))),
+    ...albums.flatMap((p) => entry(`/gallery/${p.slug}`, new Date(p.updated_at))),
   ];
 }

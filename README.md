@@ -13,6 +13,10 @@ Motosiklet ve otomobil yarış takımı, akademi / pist günleri ve organizasyon
 - **Bülten**: alt kısımdaki formla açık rızayla abone olunur; adresler panelde (Bülten) listelenir ve her abonenin kişisel çıkış bağlantısıyla CSV olarak indirilir. Gönderimi kendi e-posta aracınızla yaparsınız.
 - Haberlere YouTube/Vimeo videosu eklenebilir (oynat düğmesine basılana kadar yüklenmez); haber ve etkinlik sayfalarında paylaşım düğmeleri ve gezinti yolu (breadcrumb) vardır.
 - **Takım** (sporcu profilleri), **haberler** (zamanlanmış yayın destekli), **akademi programları** (fiyat etiketiyle) ve **sponsorlar** veritabanında tutulur; değişiklik kaydedildiği anda sitede görünür. Boş bölümler sitede gizlenir.
+- **Online kayıt (havale / EFT)**: pist günü ve eğitimlere siteden kayıt alınır. Kontenjan dolunca yeni kayıtlar bekleme listesine düşer. Katılımcıya kayıt kodu, banka bilgileri ve kişisel durum sayfası e-postayla gider; ödemeyi havale açıklamasındaki kodla eşleştirip panelden "Ödeme alındı" dersiniz. Ayrıntılar aşağıdaki "Online kayıt" bölümünde.
+- **Sponsorluk sayfası** (`/tr/partners`): neden biz, erişim rakamları, panelden yönetilen sponsorluk paketleri, mevcut sponsorlar ve medya kiti bağlantısı. "Bu paketi konuşalım" iletişim formunu paket adıyla doldurur.
+- **Galeri** (`/tr/gallery`): albümler, tam ekran görüntüleyici (klavye ve kaydırma ile), etkinliğe bağlanan albümler etkinlik sayfasında da görünür. Fotoğraflar panelden toplu yüklenir; tarayıcıda küçültülür ve küçük önizlemesi oluşturulur.
+- **İstatistikler** (panel): çerezsiz, sitenin kendi sayacı. Günlük sayfa görüntüleme, ziyaret, en çok görüntülenen sayfalar, gelinen siteler, cihaz ve dil. Ayrıntılar "Güvenlik notları" bölümünde.
 - **İletişim talepleri** veritabanına kaydedilir, panelden takip edilir ve isteğe bağlı olarak e-postayla bildirilir.
 - **Site ayarları** (e-posta, telefon, WhatsApp, adres, sosyal medya, yasal unvan) panelden düzenlenir.
 - **KVKK aydınlatma metni** ve **çerez politikası** sayfaları, site haritası, robots.txt, paylaşım görseli ve schema.org verisi hazır.
@@ -93,6 +97,9 @@ Panel adresi: `https://alanadiniz.com/admin`
 6. **Kaydırma animasyonları:** Ana sayfada sayfa kaydıkça motosiklet ve araba sahneye girip çıkar, tekerlekler döner, lastik izi çizilir, ikonlar kendini çizer ve fotoğraflar yakınlaşarak yerine oturur. Hareketi azaltma ayarı açık olan cihazlarda animasyon yerine sabit bir düzen gösterilir.
 6. **Açık / koyu tema:** Site, ziyaretçinin cihaz ayarına göre açık ya da koyu açılır. Üst menüdeki güneş/ay düğmesiyle tema değiştirilebilir ve seçim tarayıcıda hatırlanır. Yönetim paneli her zaman açık temadadır.
 6. **Takip edilen sporcular:** `/athletes` sayfasında Türkiye'den ve dünyadan takip ettiğiniz sporcular listelenir. Bu sayfa takım kadrosundan ayrıdır ve "takımımızın üyesi değildir" notuyla gösterilir. Telif nedeniyle fotoğraf yoktur; her kayıtta bilginin kaynağı ve kontrol tarihi yer alır. `npm run db:seed` 12 Aralık 2026'da doğrulanmış 11 sporcuyu ekler. Kadrolar her sezon değiştiği için bilgileri sezon başında kontrol edip güncelleyin.
+6. **Online kayıt:** Ayarlar → "Kayıt ve ödeme" bölümüne hesap sahibi, banka, IBAN ve ödeme süresini (gün) girin. Sonra etkinliği açıp "Online kayıt" bölümünden kaydı açın; ücret (boş = ücretsiz), kontenjan ve son kayıt tarihini yazın. Ücretli kayıt IBAN girilmeden açılamaz.
+6. **Sponsorluk sayfası:** Sponsorlar sayfasının altından paketleri ekleyin (bir tanesini "öne çıkan" yapabilirsiniz). Ayarlar → "Sponsorluk sayfası" bölümüne medya kiti bağlantısını ve erişim rakamlarını `45K | Instagram takipçisi | Instagram followers` biçiminde satır satır yazın.
+6. **Galeri:** Galeri → Yeni albüm; kaydettikten sonra fotoğrafları seçip yükleyin, açıklama, sıra ve kapak fotoğrafını belirleyin. Yalnızca hakkı size ait fotoğrafları yükleyin.
 6. **KVKK metni:** `/tr/privacy` sayfasındaki metin genel bir şablondur ve ayarlardaki unvan/adresle doldurulur. Yayına almadan önce bir hukukçuya kontrol ettirmenizi öneririz (metin `src/content/legal.ts` içinde).
 
 ### Güncelleme
@@ -192,6 +199,15 @@ npm run dev                   # http://localhost:3000
 - Sunucu bir HTTP proxy arkasındaysa Node.js'in yerleşik `fetch`'i proxy'yi kendiliğinden kullanmaz: `HTTPS_PROXY` ile birlikte `NODE_USE_ENV_PROXY=1` tanımlayın (Node 22.21+).
 - Site Formula 1, FIA, MotoGP ya da Dorna ile bağlantılı değildir; sayfada bu yönde bir uyarı bulunur.
 
+## Online kayıt
+
+1. Ziyaretçi etkinlik sayfasındaki formu doldurur. Aynı e-postayla ikinci kayıt açılmaz, önceki kaydın e-postası yeniden gönderilir. Kontenjan kontrolü veritabanında kilitli yapılır; iki kişi aynı anda son yeri alamaz.
+2. Kayıt `LB-XXXXXX` kodunu alır ve durumu **Ödeme bekliyor** olur (ücretsizse doğrudan **Onaylandı**, kontenjan doluysa **Bekleme listesi**).
+3. Katılımcıya banka bilgileri, açıklamaya yazılacak kod ve son ödeme günü e-postayla gider; ayrıca tahmin edilemeyen bir bağlantıyla kendi durum sayfasını görür (arama motorlarına kapalı). Size de bildirim gelir.
+4. Panel → **Kayıtlar**: etkinlik ve duruma göre süzülür; "Ödeme alındı", "Yer aç", "İptal et" düğmeleri durumu değiştirir ve isterseniz katılımcıya e-posta gönderir. **CSV indir** listeyi Excel'e aktarır.
+
+Ödeme otomatik doğrulanmaz; banka hareketlerini kayıt koduyla sizin eşleştirmeniz gerekir. E-postalar için SMTP ayarlı olmalıdır; değilse kayıt yine alınır, yalnızca e-posta gitmez.
+
 ## Güvenlik notları
 
 - Panel oturumu, `SESSION_SECRET` ile imzalanmış, `httpOnly` bir çerezde 12 saat tutulur. Her panel sayfası ve işlem oturumu sunucuda yeniden doğrular.
@@ -199,7 +215,9 @@ npm run dev                   # http://localhost:3000
 - Hız sınırları sunucu belleğinde tutulur; tek sunucu için yeterlidir.
 - Panel arama motorlarına kapalıdır (`noindex`, robots.txt).
 - Yüklenen dosyaların türü içeriğinden kontrol edilir (yalnızca JPG/PNG/WebP, en fazla 4 MB); büyük görseller tarayıcıda 1600 piksele küçültülür.
-- Site yalnızca zorunlu çerezler kullanır (dil tercihi, panel oturumu); bu yüzden çerez onay bandı gerekmez. Analitik/reklam aracı eklerseniz çerez politikasını güncelleyip onay bandı eklemelisiniz.
+- Site yalnızca zorunlu çerezler kullanır (dil tercihi, panel oturumu); bu yüzden çerez onay bandı gerekmez. Dışarıdan bir analitik/reklam aracı eklerseniz çerez politikasını güncelleyip onay bandı eklemelisiniz.
+- İstatistik sayacı çerez kullanmaz ve kişisel veri saklamaz: yalnızca gün bazında sayfa, gelinen site ve cihaz türü toplamları tutulur. IP adresi kaydedilmez (yalnızca bellekteki hız sınırında kullanılır). "Takip etme" (DNT / GPC) tercihi açık ziyaretçiler, arama motoru botları ve panel sayfaları sayılmaz. Kayıt durum sayfalarının adresleri tek satırda toplanır. Bu yüzden "ziyaret" sayısı yaklaşıktır.
+- Katılımcı bilgileri (telefon, acil durum kişisi) yalnızca panelde görünür; KVKK metninde kayıt amacı ayrıca yazılıdır.
 
 ## Yapı
 

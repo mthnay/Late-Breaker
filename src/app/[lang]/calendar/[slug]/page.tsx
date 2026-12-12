@@ -38,6 +38,13 @@ import {
 import { sessionName } from "@/lib/ics";
 import { mediaUrl } from "@/lib/media";
 import { getPosts } from "@/lib/posts";
+import { load } from "@/lib/load";
+import { getRegistrationState, registrationOpen } from "@/lib/registrations";
+import RegistrationForm from "@/components/RegistrationForm";
+import Lightbox from "@/components/Lightbox";
+import { toLightbox } from "@/components/gallery";
+import { getEventAlbum } from "@/lib/gallery";
+import { formatDay } from "@/lib/time";
 import { site } from "@/lib/site";
 import { formatRange } from "@/lib/time";
 
@@ -79,10 +86,16 @@ export default async function EventPage({
   ]);
   const event = all.find((e) => e.slug === slug);
   if (!event) notFound();
-  const [results, news] = await Promise.all([
+  const [results, news, reg, gallery] = await Promise.all([
     getResults(event.id),
     getPosts(lang, { limit: 3 }),
+    event.reg_open ? load("registration", () => getRegistrationState(event.id), null) : null,
+    load("event-album", () => getEventAlbum(lang, event.id), null),
   ]);
+  const r = dict.register;
+  const regOpen = registrationOpen(reg, eventStart(event), now);
+  const regFull = !!reg && reg.capacity !== null && reg.taken >= reg.capacity;
+  const money = (n: number) => `${new Intl.NumberFormat(lang === "tr" ? "tr-TR" : "en-GB").format(n)} ₺`;
   const t = dict.calendar;
   const w = dict.weekend;
   const img = mediaUrl(event.image_id);
@@ -276,6 +289,20 @@ export default async function EventPage({
             </div>
           )}
 
+          {reg?.open && upcoming && (
+            <div id="register" className="mt-14 scroll-mt-32">
+              <h2 className="display text-5xl">{r.formTitle}</h2>
+              {regOpen ? (
+                <>
+                  <p className="mt-4 mb-8 max-w-2xl text-white/60">{regFull ? r.full : r.formText}</p>
+                  <RegistrationForm lang={lang} eventId={event.id} waitlist={regFull} t={r} privacyLabel={dict.newsletter.privacy} />
+                </>
+              ) : (
+                <p className="mt-4 text-white/60">{r.errors.closed}</p>
+              )}
+            </div>
+          )}
+
           {(results.length > 0 || !upcoming) && (
             <div className="mt-14">
               <h2 className="display mb-8 text-5xl">{t.results}</h2>
@@ -284,6 +311,18 @@ export default async function EventPage({
               ) : (
                 <p className="text-white/50">{t.noResults}</p>
               )}
+
+          {gallery && (
+            <div className="mt-14">
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <h2 className="display text-5xl">{dict.gallery.eventPhotos}</h2>
+                <Link href={`/${lang}/gallery/${gallery.album.slug}`} className="font-display text-sm font-bold tracking-[0.15em] text-white/60 uppercase italic hover:text-white">
+                  {dict.gallery.viewAll} ({gallery.photos.length}) →
+                </Link>
+              </div>
+              <Lightbox photos={toLightbox(gallery.photos)} labels={dict.gallery} alt={gallery.album.title} limit={8} />
+            </div>
+          )}
             </div>
           )}
         </div>
@@ -301,19 +340,60 @@ export default async function EventPage({
                 labels={dict.countdown}
                 compact
               />
-              <div>
-                <h2 className="display text-3xl">{t.registerTitle}</h2>
-                <p className="mt-2 text-white/60">{t.registerText}</p>
-              </div>
-              <a
-                href={registerHref}
-                {...(event.registration_url
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-                className="btn-race w-full"
-              >
-                {t.register}
-              </a>
+              {reg?.open ? (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="display text-3xl">{r.title}</h2>
+                    <span className={`px-2.5 py-1 text-[11px] font-bold tracking-[0.2em] uppercase ${regOpen ? "bg-brand-600 text-snow" : "bg-white/10 text-white/60"}`}>
+                      {regOpen ? r.open : r.closed}
+                    </span>
+                  </div>
+                  <dl className="grid grid-cols-2 gap-px bg-white/[0.07] ring-1 ring-white/[0.07]">
+                    <div className="bg-carbon-900 px-4 py-3">
+                      <dt className="text-[11px] font-semibold tracking-[0.18em] text-white/45 uppercase">{r.price}</dt>
+                      <dd className="display mt-1 text-2xl tabular-nums">{reg.price ? money(reg.price) : r.free}</dd>
+                    </div>
+                    <div className="bg-carbon-900 px-4 py-3">
+                      <dt className="text-[11px] font-semibold tracking-[0.18em] text-white/45 uppercase">{r.seats}</dt>
+                      <dd className="display mt-1 text-2xl tabular-nums">
+                        {reg.capacity === null ? "∞" : `${Math.max(reg.capacity - reg.taken, 0)}`}
+                        {reg.capacity !== null && <small className="ml-1 text-sm text-white/45 normal-case not-italic">/ {reg.capacity}</small>}
+                      </dd>
+                    </div>
+                  </dl>
+                  {reg.capacity !== null && (
+                    <div className="h-1.5 bg-white/10" aria-hidden>
+                      <div className="h-full bg-brand-600 transition-[width] duration-700" style={{ width: `${Math.min(100, (reg.taken / reg.capacity) * 100)}%` }} />
+                    </div>
+                  )}
+                  {reg.deadline && (
+                    <p className="text-sm text-white/55">
+                      {r.deadline}: <span className="font-semibold text-white">{formatDay(reg.deadline, lang, { hour: "2-digit", minute: "2-digit" })}</span>
+                    </p>
+                  )}
+                  {regOpen && (
+                    <a href="#register" className="btn-race w-full">
+                      {regFull ? r.ctaWaitlist : r.cta}
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <h2 className="display text-3xl">{t.registerTitle}</h2>
+                    <p className="mt-2 text-white/60">{t.registerText}</p>
+                  </div>
+                  <a
+                    href={registerHref}
+                    {...(event.registration_url
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                    className="btn-race w-full"
+                  >
+                    {t.register}
+                  </a>
+                </>
+              )}
             </div>
           )}
           {(event.broadcast || event.stream_url) && (

@@ -6,6 +6,7 @@ import "../globals.css";
 import Footer from "@/components/Footer";
 import Header, { HeaderFallback } from "@/components/Header";
 import { PointerEffects, RevealObserver, ScrollScenes, StartLights } from "@/components/motion";
+import PageViewBeacon from "@/components/PageViewBeacon";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/lib/site";
@@ -67,6 +68,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Footer lang={lang} dict={dict} />
         <RevealObserver />
         <ScrollScenes />
+        <Suspense fallback={null}>
+          <PageViewBeacon />
+        </Suspense>
         <PointerEffects />
         <StartLights />
       </body>

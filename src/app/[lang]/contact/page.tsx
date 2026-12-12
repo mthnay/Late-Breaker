@@ -27,7 +27,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
       <PageHero eyebrow={dict.nav.contact} title={dict.contact.title} subtitle={dict.contact.subtitle} />
       <section className="container-page grid gap-14 py-16 lg:grid-cols-[2fr_1fr]">
         <Suspense fallback={<div className="h-[34rem] animate-pulse bg-white/[0.04]" />}>
-          <ContactFormWithTopics lang={lang} t={dict.contact} searchParams={searchParams} />
+          <ContactFormWithTopics lang={lang} t={dict.contact} packageMessage={dict.partners.packageMessage} searchParams={searchParams} />
         </Suspense>
         <aside className="relative h-fit overflow-hidden bg-carbon-800 p-8 ring-1 ring-white/[0.07]">
           <span className="absolute top-0 left-0 h-1 w-20 bg-brand-600" aria-hidden />
@@ -44,17 +44,24 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
 async function ContactFormWithTopics({
   lang,
   t,
+  packageMessage,
   searchParams,
 }: {
   lang: Locale;
   t: Dictionary["contact"];
+  packageMessage: string;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const services = (await load("contact-topics", () => getActiveServices(lang), [])).map(({ slug, title }) => ({ slug, title }));
-  const { topic, event } = await searchParams;
+  const { topic, event, package: pkg } = await searchParams;
   // ?topic= preselects a program or fixed topic; ?event= pre-fills the message (from an event's register button).
   const defaultTopic =
     typeof topic === "string" && (isFixedTopic(topic) || services.some((s) => s.slug === topic)) ? topic : "";
-  const defaultMessage = typeof event === "string" && event.length <= 140 ? t.form.eventMessage.replace("{event}", event) : "";
+  const defaultMessage =
+    typeof event === "string" && event.length <= 140
+      ? t.form.eventMessage.replace("{event}", event)
+      : typeof pkg === "string" && pkg.length <= 60
+        ? packageMessage.replace("{package}", pkg)
+        : "";
   return <ContactForm key={`${defaultTopic}|${defaultMessage}`} lang={lang} t={t} services={services} defaultTopic={defaultTopic} defaultMessage={defaultMessage} />;
 }

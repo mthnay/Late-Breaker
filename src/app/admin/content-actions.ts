@@ -1,6 +1,7 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { getSettingsFresh } from "@/lib/settings";
 import { redirect } from "next/navigation";
 import {
   checked,
@@ -30,8 +31,10 @@ import {
   type ResultInput,
   type SessionInput,
 } from "@/lib/events";
+import { GALLERY_TAG, addPhoto, albums, removePhoto, updatePhotos, type AlbumInput } from "@/lib/gallery";
+import { saveImage } from "@/lib/media";
 import { POSTS_TAG, isPostCategory, posts, type PostInput } from "@/lib/posts";
-import { SPONSORS_TAG, isSponsorTier, sponsors, type SponsorInput } from "@/lib/sponsors";
+import { SPONSORS_TAG, isSponsorTier, packages, sponsors, type PackageInput, type SponsorInput } from "@/lib/sponsors";
 import { fromLocalInput } from "@/lib/time";
 import { parseVideo } from "@/lib/video";
 
@@ -293,6 +296,10 @@ export async function saveEventAction(_prev: ContentFormState, fd: FormData): Pr
     broadcast_tr: text(fd, "broadcast_tr"),
     broadcast_en: text(fd, "broadcast_en"),
     stream_url: text(fd, "stream_url"),
+    reg_open: checked(fd, "reg_open"),
+    reg_capacity: optionalInt(fd, "reg_capacity", 1, 10000, errors),
+    reg_price: optionalInt(fd, "reg_price", 0, 10000000, errors),
+    reg_deadline: text(fd, "reg_deadline") ? fromLocalInput(text(fd, "reg_deadline")) : null,
     is_active: checked(fd, "is_active"),
   };
   const results = parseResults(text(fd, "results"), errors);
@@ -305,6 +312,9 @@ export async function saveEventAction(_prev: ContentFormState, fd: FormData): Pr
     track_length_m: text(fd, "track_length_m"),
     track_turns: text(fd, "track_turns"),
     laps: text(fd, "laps"),
+    reg_capacity: text(fd, "reg_capacity"),
+    reg_price: text(fd, "reg_price"),
+    reg_deadline: text(fd, "reg_deadline"),
     results,
     sessions: drafts,
   };
@@ -321,6 +331,12 @@ export async function saveEventAction(_prev: ContentFormState, fd: FormData): Pr
   if (input.registration_url && !URL_RE.test(input.registration_url)) errors.registration_url = "http(s):// ile başlayan bir adres girin.";
   if (input.stream_url && !URL_RE.test(input.stream_url)) errors.stream_url = "http(s):// ile başlayan bir adres girin.";
   checkLength(errors, input, ["broadcast_tr", "broadcast_en"], 0, 160);
+  if (text(fd, "reg_deadline") && !input.reg_deadline) errors.reg_deadline = "Geçerli bir tarih seçin.";
+  else if (input.reg_deadline && startsAt && input.reg_deadline > startsAt) errors.reg_deadline = "Son kayıt tarihi etkinlik başlangıcından sonra olamaz.";
+  if (input.reg_open && input.reg_price) {
+    const { bank_iban } = await getSettingsFresh();
+    if (!bank_iban) errors.reg_price = "Ücretli kayıt için önce Ayarlar → Kayıt ve ödeme bölümüne IBAN girin.";
+  }
   if (hasErrors(errors)) return { errors, values };
 
   const image = await takeImage(fd, "image", input.image_id);
@@ -380,6 +396,41 @@ export async function saveSponsorAction(_prev: ContentFormState, fd: FormData): 
   redirect("/admin/sponsors");
 }
 
+/* ---------- Sponsorship packages ---------- */
+
+export async function savePackageAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  if (id && !(await packages.get(id))) return { errors: { form: "Paket bulunamadı." } };
+  const input: PackageInput = {
+    name_tr: text(fd, "name_tr"),
+    name_en: text(fd, "name_en"),
+    price_tr: text(fd, "price_tr"),
+    price_en: text(fd, "price_en"),
+    benefits_tr: text(fd, "benefits_tr"),
+    benefits_en: text(fd, "benefits_en"),
+    is_featured: checked(fd, "is_featured"),
+    sort_order: int(fd, "sort_order"),
+    is_active: checked(fd, "is_active"),
+  };
+  const values = { ...input, id };
+  const errors: Errors = {};
+  checkLength(errors, input, ["name_tr", "name_en"], 2, 60);
+  checkLength(errors, input, ["price_tr", "price_en"], 0, 60);
+  checkLength(errors, input, ["benefits_tr", "benefits_en"], 0, 2000);
+  for (const k of ["benefits_tr", "benefits_en"] as const)
+    if (input[k].split(/\r?\n/).filter((l) => l.trim()).length > 15) errors[k] = "En fazla 15 madde.";
+  if (hasErrors(errors)) return { errors, values };
+  try {
+    if (id) await packages.update(id, input);
+    else await packages.create(input);
+  } catch (err) {
+    return saveFailed(err, "package", values);
+  }
+  updateTag(SPONSORS_TAG);
+  redirect("/admin/sponsors");
+}
+
 /* ---------- Athletes we follow (not team members) ---------- */
 
 export async function saveAthleteAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
@@ -429,6 +480,101 @@ export async function saveAthleteAction(_prev: ContentFormState, fd: FormData): 
   redirect("/admin/athletes");
 }
 
+/* ---------- Gallery ---------- */
+
+export async function saveAlbumAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  if (id && !(await albums.get(id))) return { errors: { form: "Albüm bulunamadı." } };
+  const eventRaw = text(fd, "event_id");
+  const input: AlbumInput = {
+    slug: text(fd, "slug").toLowerCase(),
+    title_tr: text(fd, "title_tr"),
+    title_en: text(fd, "title_en"),
+    description_tr: text(fd, "description_tr"),
+    description_en: text(fd, "description_en"),
+    event_id: eventRaw ? Number(eventRaw) : null,
+    taken_on: text(fd, "taken_on"),
+    credit: text(fd, "credit"),
+    is_active: checked(fd, "is_active"),
+  };
+  const values = { ...input, id, event_id: eventRaw };
+  const errors: Errors = {};
+  checkSlug(errors, input.slug);
+  checkLength(errors, input, ["title_tr", "title_en"], 2, 120);
+  checkLength(errors, input, ["description_tr", "description_en"], 0, 600);
+  checkLength(errors, input, ["credit"], 0, 120);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.taken_on)) errors.taken_on = "Tarih seçin.";
+  if (input.event_id !== null && !Number.isInteger(input.event_id)) errors.event_id = "Geçersiz etkinlik.";
+  if (hasErrors(errors)) return { errors, values };
+  let newId = id;
+  try {
+    if (id) await albums.update(id, input);
+    else newId = await albums.create(input);
+  } catch (err) {
+    return saveFailed(err, "album", values);
+  }
+  updateTag(GALLERY_TAG);
+  // A new album goes straight to its page, where photos are added.
+  redirect(id ? "/admin/gallery" : `/admin/gallery/${newId}`);
+}
+
+export type UploadPhotoResult = { ok: true } | { ok: false; error: string };
+
+/** Adds one photo (sent one by one by the uploader, so each request stays small). */
+export async function uploadPhotoAction(fd: FormData): Promise<UploadPhotoResult> {
+  await requireAdmin();
+  const albumId = Number(fd.get("album_id"));
+  if (!(await albums.get(albumId))) return { ok: false, error: "Albüm bulunamadı." };
+  const photo = fd.get("photo");
+  const thumb = fd.get("thumb");
+  if (!(photo instanceof File) || photo.size === 0) return { ok: false, error: "Dosya yok." };
+  const saved = await saveImage(photo);
+  if ("error" in saved) return { ok: false, error: saved.error };
+  let thumbId: string | null = null;
+  if (thumb instanceof File && thumb.size > 0) {
+    const t = await saveImage(thumb);
+    if (!("error" in t)) thumbId = t.id;
+  }
+  const dim = (k: string) => Math.max(0, Math.min(20000, Math.round(Number(fd.get(k)) || 0)));
+  try {
+    await addPhoto(albumId, { media_id: saved.id, thumb_id: thumbId, width: dim("width"), height: dim("height") });
+  } catch (err) {
+    await deleteAllMedia([saved.id, thumbId].filter((v): v is string => !!v));
+    console.error("[admin] add photo failed", err);
+    return { ok: false, error: "Kaydedilemedi." };
+  }
+  updateTag(GALLERY_TAG);
+  return { ok: true };
+}
+
+export async function savePhotosAction(fd: FormData) {
+  await requireAdmin();
+  const albumId = Number(fd.get("album_id"));
+  const ids = fd.getAll("photo_id").map(Number).filter(Number.isInteger);
+  const cover = Number(fd.get("cover"));
+  await updatePhotos(
+    albumId,
+    ids.map((id) => ({
+      id,
+      caption_tr: text(fd, `caption_tr_${id}`).slice(0, 200),
+      caption_en: text(fd, `caption_en_${id}`).slice(0, 200),
+      sort_order: int(fd, `sort_${id}`),
+    })),
+    Number.isInteger(cover) && ids.includes(cover) ? cover : null,
+  );
+  updateTag(GALLERY_TAG);
+  revalidatePath(`/admin/gallery/${albumId}`);
+}
+
+/** Bound per photo in the admin (deletePhotoAction.bind(null, albumId, photoId)). */
+export async function deletePhotoAction(albumId: number, photoId: number) {
+  await requireAdmin();
+  await deleteAllMedia(await removePhoto(Number(albumId), Number(photoId)));
+  updateTag(GALLERY_TAG);
+  revalidatePath(`/admin/gallery/${albumId}`);
+}
+
 /* ---------- Shared list actions (publish/hide, delete) ---------- */
 
 const ENTITIES = {
@@ -436,7 +582,9 @@ const ENTITIES = {
   drivers: { repo: drivers, tag: DRIVERS_TAG, path: "/admin/team" },
   events: { repo: events, tag: EVENTS_TAG, path: "/admin/events" },
   sponsors: { repo: sponsors, tag: SPONSORS_TAG, path: "/admin/sponsors" },
+  packages: { repo: packages, tag: SPONSORS_TAG, path: "/admin/sponsors" },
   athletes: { repo: athletes, tag: ATHLETES_TAG, path: "/admin/athletes" },
+  albums: { repo: albums, tag: GALLERY_TAG, path: "/admin/gallery" },
 } as const;
 
 function entityOf(fd: FormData) {

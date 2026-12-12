@@ -368,7 +368,7 @@ export async function SponsorsSection({ lang, dict }: P) {
     <section className="border-y border-white/[0.06] bg-ink py-16">
       <div className="container-page mb-8 flex flex-wrap items-center justify-between gap-4">
         <p className="eyebrow">{dict.home.sponsorsTitle}</p>
-        <Link href={`/${lang}/contact?topic=sponsorship`} className="text-sm font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline">
+        <Link href={`/${lang}/partners`} className="text-sm font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline">
           {dict.home.sponsorsCta} →
         </Link>
       </div>

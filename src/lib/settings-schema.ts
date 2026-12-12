@@ -32,6 +32,28 @@ export const SETTING_GROUPS = [
     ],
   },
   {
+    title: "Kayıt ve ödeme (havale / EFT)",
+    fields: [
+      { key: "bank_holder", label: "Hesap sahibi", type: "text", help: "Kayıt olan kişiye ödeme bilgisi olarak gösterilir." },
+      { key: "bank_name", label: "Banka", type: "text", placeholder: "ör. Ziraat Bankası" },
+      { key: "bank_iban", label: "IBAN", type: "text", placeholder: "TR00 0000 0000 0000 0000 0000 00", help: "IBAN girilmeden etkinliklerde ücretli kayıt açılamaz." },
+      { key: "payment_days", label: "Ödeme süresi (gün)", type: "text", placeholder: "3", help: "Kayıttan sonra ödemenin beklendiği süre. Boşsa 3 gün." },
+    ],
+  },
+  {
+    title: "Sponsorluk sayfası",
+    fields: [
+      { key: "media_kit_url", label: "Medya kiti bağlantısı", type: "url", placeholder: "https://…/medya-kiti.pdf", help: "PDF'i Google Drive, Dropbox vb. bir yere yükleyip bağlantısını yazın." },
+      {
+        key: "partner_stats",
+        label: "Erişim rakamları",
+        type: "textarea",
+        placeholder: "45K | Instagram takipçisi | Instagram followers",
+        help: "Her satıra: değer | Türkçe açıklama | İngilizce açıklama. En fazla 6 satır. Site ziyaret sayısı istatistiklerden otomatik eklenir.",
+      },
+    ],
+  },
+  {
     title: "Canlı veriler (F1 · MotoGP sayfası)",
     fields: [
       {
@@ -78,7 +100,28 @@ export function validateSettings(values: Settings): Partial<Record<SettingKey, s
     else if (key.startsWith("feeds_") && v.split(/\r?\n/).some((l) => l.trim() && !/^https?:\/\/[^\s]+\.[^\s]+$/.test(l.trim())))
       errors[key] = "Her satıra http(s):// ile başlayan bir adres yazın.";
     else if (key.startsWith("feeds_") && v.split(/\r?\n/).filter((l) => l.trim()).length > 10) errors[key] = "En fazla 10 kaynak ekleyin.";
-    else if (type === "tel" && !/^\+?[0-9 ()-]{7,20}$/.test(v)) errors[key] = "Geçerli bir numara girin.";
+    else if (key === "bank_iban" && !isValidIban(v)) errors[key] = "Geçerli bir IBAN girin.";
+    else if (key === "payment_days" && !/^([1-9]|[12][0-9]|30)$/.test(v)) errors[key] = "1 ile 30 arasında bir gün sayısı girin.";
+    else if (key === "partner_stats") {
+      const lines = v.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length > 6) errors[key] = "En fazla 6 satır.";
+      else if (lines.some((l) => l.split("|").length !== 3 || l.split("|").some((p) => !p.trim())))
+        errors[key] = "Her satır üç bölüm olmalı: değer | Türkçe | İngilizce.";
+    } else if (type === "tel" && !/^\+?[0-9 ()-]{7,20}$/.test(v)) errors[key] = "Geçerli bir numara girin.";
   }
   return errors;
 }
+
+/** IBAN check (ISO 13616 mod-97). Spaces are ignored. */
+export function isValidIban(raw: string) {
+  const iban = raw.replace(/\s+/g, "").toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)) return false;
+  if (iban.startsWith("TR") && iban.length !== 26) return false;
+  const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  let rem = 0;
+  for (const d of digits) rem = (rem * 10 + Number(d)) % 97;
+  return rem === 1;
+}
+
+/** "TR330006100519786457841326" → "TR33 0006 1005 1978 6457 8413 26" */
+export const formatIban = (raw: string) => raw.replace(/\s+/g, "").toUpperCase().replace(/(.{4})/g, "$1 ").trim();

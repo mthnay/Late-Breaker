@@ -24,7 +24,12 @@ function getTransport() {
   return transporter;
 }
 
-const esc = (s: string) =>
+/** Sends one message through the configured SMTP server (callers check smtpConfigured() first). */
+export async function sendMail(opts: { to: string; subject: string; text: string; html: string; replyTo?: { name: string; address: string } }) {
+  await getTransport().sendMail({ from: process.env.SMTP_FROM, ...opts });
+}
+
+export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export type NewRequestMail = {

@@ -15,6 +15,9 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           <Link href="/admin" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Talepler
           </Link>
+          <Link href="/admin/registrations" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Kayıtlar
+          </Link>
           <Link href="/admin/events" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Takvim & sonuçlar
           </Link>
@@ -32,6 +35,12 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           </Link>
           <Link href="/admin/sponsors" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Sponsorlar
+          </Link>
+          <Link href="/admin/gallery" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Galeri
+          </Link>
+          <Link href="/admin/stats" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            İstatistikler
           </Link>
           <Link href="/admin/newsletter" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Bülten

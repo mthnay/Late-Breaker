@@ -43,6 +43,9 @@ export type PublicEvent = {
   summary: string;
   body: string;
   registration_url: string;
+  /** Online registration on this site is open (see lib/registrations for places and deadline). */
+  reg_open: boolean;
+  reg_price: number | null;
   image_id: string | null;
   result_count: number;
   track_length_m: number | null;
@@ -105,6 +108,10 @@ export type EventRow = {
   broadcast_tr: string;
   broadcast_en: string;
   stream_url: string;
+  reg_open: boolean;
+  reg_capacity: number | null;
+  reg_price: number | null;
+  reg_deadline: Date | null;
   is_active: boolean;
   updated_at: Date;
 };
@@ -167,7 +174,7 @@ async function cachedEvents(locale: Locale): Promise<PublicEvent[]> {
   const [{ rows }, sessions, winners] = await Promise.all([
     query<EventBase>(
       `SELECT e.id, e.slug, e.kind, e.discipline, e.starts_at, e.ends_at, e.venue, e.city, e.country,
-              e.registration_url, e.image_id, e.track_length_m, e.track_turns, e.laps, e.stream_url,
+              e.registration_url, e.reg_open, e.reg_price, e.image_id, e.track_length_m, e.track_turns, e.laps, e.stream_url,
               e.title_${locale} AS title, e.summary_${locale} AS summary, e.body_${locale} AS body,
               e.broadcast_${locale} AS broadcast,
               (SELECT count(*)::int FROM results r WHERE r.event_id = e.id) AS result_count
@@ -440,7 +447,8 @@ const EVENT_COLUMNS = [
   "slug", "kind", "discipline", "starts_at", "ends_at", "venue", "city", "country",
   "title_tr", "title_en", "summary_tr", "summary_en", "body_tr", "body_en",
   "registration_url", "image_id", "track_length_m", "track_turns", "laps",
-  "broadcast_tr", "broadcast_en", "stream_url", "is_active",
+  "broadcast_tr", "broadcast_en", "stream_url",
+  "reg_open", "reg_capacity", "reg_price", "reg_deadline", "is_active",
 ] as const satisfies readonly (keyof EventInput)[];
 
 export const events = crud<EventRow, EventInput>({

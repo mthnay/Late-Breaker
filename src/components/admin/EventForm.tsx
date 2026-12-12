@@ -52,6 +52,10 @@ export type EventFormValues = {
   broadcast_tr: string;
   broadcast_en: string;
   stream_url: string;
+  reg_open: boolean;
+  reg_capacity: number | string;
+  reg_price: number | string;
+  reg_deadline: string;
   is_active: boolean;
   sessions: SessionDraft[];
   results: ResultDraft[];
@@ -343,10 +347,18 @@ export default function EventForm({ initial, drivers }: { initial: EventFormValu
           <Text name="city" label="Şehir" values={v} errors={e} />
           <Text name="country" label="Ülke" maxLength={2} values={v} errors={e} />
         </div>
+      </Section>
+      <Section title="Online kayıt" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex items-end sm:col-span-2 lg:col-span-4">
+          <Check name="reg_open" label="Bu sitede online kayıt al (ödeme havale/EFT ile)" defaultChecked={v.reg_open} />
+        </div>
+        <Text name="reg_price" label="Katılım ücreti" hint="TL, boşsa ücretsiz" type="number" min={0} max={10000000} values={v} errors={e} />
+        <Text name="reg_capacity" label="Kontenjan" hint="boşsa sınırsız" type="number" min={1} max={10000} values={v} errors={e} />
+        <Text name="reg_deadline" label="Son kayıt" hint="boşsa etkinlik başlayana kadar" type="datetime-local" values={v} errors={e} className="sm:col-span-2" />
         <Text
           name="registration_url"
-          label="Kayıt bağlantısı"
-          hint="boşsa kayıt düğmesi iletişim formuna gider"
+          label="Dış kayıt bağlantısı"
+          hint="online kayıt kapalıyken kullanılır; o da boşsa düğme iletişim formuna gider"
           placeholder="https://"
           values={v}
           errors={e}

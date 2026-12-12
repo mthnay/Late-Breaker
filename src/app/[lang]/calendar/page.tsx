@@ -241,6 +241,11 @@ function SeasonRow({ event, lang, dict, index, status, isNext, now }: { event: P
             <KindTag kind={event.kind} discipline={event.discipline} dict={dict} />
             <RoundTag event={event} dict={dict} className="text-xs text-white/60" />
             <StatusBadge status={status} isNext={isNext} dict={dict} />
+            {event.reg_open && !done && (
+              <span className="inline-flex items-center gap-1.5 bg-gold/15 px-2.5 py-1 text-[11px] font-bold tracking-[0.2em] text-gold uppercase ring-1 ring-gold/40">
+                ✎ {dict.register.open}
+              </span>
+            )}
           </div>
           <h3 className={`display mt-2 text-3xl sm:text-4xl ${done ? "text-white/70" : ""}`}>
             <Link href={href} className="after:absolute after:inset-0">
