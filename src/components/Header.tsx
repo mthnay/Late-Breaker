@@ -127,12 +127,13 @@ function HeaderView({
             >
               {nav.switchLanguage}
             </Link>
-            <Link
-              href={`/${lang}/contact`}
+            {/* A route handler picks the event at request time: plain <a>, no client-side prefetch. */}
+            <a
+              href={`/${lang}/register`}
               className="btn-race px-6 py-2.5 text-sm whitespace-nowrap"
             >
               {nav.cta}
-            </Link>
+            </a>
           </div>
 
           <button
@@ -200,13 +201,13 @@ function HeaderView({
           >
             {nav.switchLanguageLabel}
           </Link>
-          <Link
-            href={`/${lang}/contact`}
+          <a
+            href={`/${lang}/register`}
             onClick={() => setOpen(false)}
             className="btn-race"
           >
             {nav.cta}
-          </Link>
+          </a>
         </div>
       </nav>
       {/* Page scroll progress (set by ScrollScenes) */}

@@ -20,7 +20,9 @@ test("wrong password is refused", async ({ page }) => {
 test("panel pages open for an admin, editors are limited", async ({ page, browser }) => {
   await signIn(page, USER!, PASSWORD!);
   await expect(page).toHaveURL(/\/admin$/);
-  for (const path of ["/admin/events", "/admin/news", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
+  await expect(page.locator("main h1")).toContainText("Merhaba");
+  await expect(page.locator("main", { hasText: "Merhaba" })).toContainText("Yeni talep");
+  for (const path of ["/admin/requests", "/admin/events", "/admin/news", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("main h1")).toBeVisible();
@@ -37,10 +39,17 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
   const ctx = await browser.newContext();
   const editor = await ctx.newPage();
   await signIn(editor, name, temp);
-  await expect(editor).toHaveURL(/\/admin\/events$/);
+  await expect(editor).toHaveURL(/\/admin$/);
+  await expect(editor.locator("main h1")).toContainText("Merhaba");
+  // The dashboard shows editors no personal data.
+  const dash = editor.locator("main", { hasText: "Merhaba" });
+  await expect(dash).toContainText("Son 7 gün görüntüleme");
+  await expect(dash).not.toContainText("Yeni talep");
+  await expect(dash).not.toContainText("Bülten abonesi");
   await expect(editor.locator("aside nav")).not.toContainText("Ayarlar");
   await editor.goto("/admin/settings");
-  await expect(editor).toHaveURL(/\/admin\/events$/);
+  await editor.waitForURL(/\/admin$/);
+  await expect(editor.locator("main h1")).toContainText("Merhaba");
   await ctx.close();
 
   page.on("dialog", (d) => d.accept());

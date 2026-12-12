@@ -5,7 +5,8 @@ import { logoutAction } from "../actions";
 
 /** `roles` omitted: every signed-in user. Pages and actions check the role again on the server. */
 const LINKS: { href: string; label: string; roles?: Role[] }[] = [
-  { href: "/admin", label: "Talepler", roles: ["admin"] },
+  { href: "/admin", label: "Özet" },
+  { href: "/admin/requests", label: "Talepler", roles: ["admin"] },
   { href: "/admin/registrations", label: "Kayıtlar", roles: ["admin"] },
   { href: "/admin/events", label: "Takvim & sonuçlar" },
   { href: "/admin/team", label: "Takım" },

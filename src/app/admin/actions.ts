@@ -68,7 +68,7 @@ export async function setRequestStatusAction(formData: FormData) {
 export async function deleteRequestAction(formData: FormData) {
   await requireAdmin("admin");
   await deleteRequest(String(formData.get("id")));
-  redirect("/admin");
+  redirect("/admin/requests");
 }
 
 /* ---------- Services ---------- */

@@ -28,7 +28,7 @@ export default async function RequestPage({ params }: PageProps<"/admin/requests
 
   return (
     <>
-      <Link href="/admin" className="text-sm text-slate-500 hover:text-slate-900">
+      <Link href="/admin/requests" className="text-sm text-slate-500 hover:text-slate-900">
         ← Talepler
       </Link>
       <div className="mt-4 flex flex-wrap items-center gap-3">

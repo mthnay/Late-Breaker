@@ -3,6 +3,7 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { requireAdmin } from "@/lib/auth";
+import { promoteWaitlist } from "@/lib/registration-jobs";
 import { sendRegistrationMail } from "@/lib/registration-mail";
 import {
   deleteRegistration,
@@ -28,13 +29,18 @@ async function setStatusAction(fd: FormData) {
     const after = await getRegistration(id);
     if (after) await sendRegistrationMail(after, status);
   }
+  // A cancellation frees a place: the next person on the waitlist gets it automatically.
+  if (before) await promoteWaitlist(before.event_id);
   revalidatePath("/admin/registrations");
 }
 
 async function deleteAction(fd: FormData) {
   "use server";
   await requireAdmin("admin");
-  await deleteRegistration(Number(fd.get("id")));
+  const reg = await getRegistration(Number(fd.get("id")));
+  if (!reg) return;
+  await deleteRegistration(reg.id);
+  await promoteWaitlist(reg.event_id);
   revalidatePath("/admin/registrations");
 }
 

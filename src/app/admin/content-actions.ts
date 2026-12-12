@@ -1,5 +1,6 @@
 "use server";
 
+import { promoteWaitlist } from "@/lib/registration-jobs";
 import { revalidatePath, updateTag } from "next/cache";
 import { getSettingsFresh } from "@/lib/settings";
 import { redirect } from "next/navigation";
@@ -352,6 +353,8 @@ export async function saveEventAction(_prev: ContentFormState, fd: FormData): Pr
     return saveFailed(err, "event", values);
   }
   await commitImage(previous, input.image_id);
+  // A larger (or removed) capacity may free places for the waitlist.
+  if (id) await promoteWaitlist(id);
   updateTag(EVENTS_TAG);
   redirect("/admin/events");
 }

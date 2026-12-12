@@ -110,6 +110,8 @@ Panel adresi: `https://alanadiniz.com/admin`
 
 Yeni kodu yükledikten sonra: **NPM install** → `npm run db:migrate` → `npm run build` → **Restart App**. Güncellemeden önce `npm run db:backup` ile yedek almanız önerilir.
 
+> **Kayıt hatırlatmaları (`009_registration_reminders.sql`):** Migration sırasında ödeme bekleyen kayıtlara ve 26 saat içinde başlayacak etkinliklerin onaylı katılımcılarına hatırlatma gönderilmiş sayılır; böylece güncellemeden sonra toplu e-posta gitmez.
+
 > **Bülten çift onayı (`008_newsletter_double_opt_in.sql`):** Mevcut aboneler onaylı sayılır; bundan sonraki kayıtlar e-postadaki bağlantıyla onaylanana kadar "Onay bekliyor" olarak kalır. Onay e-postası için SMTP gerekir.
 
 > **Web hizmetleri sürümünden geçiş:** `003_motorsport.sql` eski `projects` tablosunu `posts` (haberler) olarak yeniden adlandırır, iletişim formundaki bütçe alanını "araç / deneyim" alanına çevirir ve eski 6 varsayılan web hizmetini **yalnızca hiç düzenlenmemişse** siler. Düzenlediğiniz eski hizmetler kalır; onları **Programlar** sayfasından silin. Ardından `npm run db:seed` örnek motor sporları programlarını ekler. Eski `/services`, `/projects`, `/about` adresleri yeni sayfalara yönlendirilir.
@@ -190,6 +192,8 @@ npm run dev                   # http://localhost:3000
 
 | Uç nokta | Açıklama |
 | --- | --- |
+| `POST /api/cron` | Saatlik işleri hemen çalıştırır (`Authorization: Bearer <CRON_SECRET>`; ayrıntı: Online kayıt) |
+| `GET /tr/register` | Kaydı açık en yakın etkinliğin formuna yönlendirir |
 | `GET /api/health` | Uygulama ve veritabanı durumu (veritabanına ulaşılamazsa `503`); erişim takibi için |
 | `GET /api/services?lang=tr\|en` | Yayındaki programlar (JSON) |
 | `GET /media/<id>` | Yüklenen görsel (kalıcı önbellekli) |
@@ -219,6 +223,22 @@ npm run dev                   # http://localhost:3000
 4. Panel → **Kayıtlar**: etkinlik ve duruma göre süzülür; "Ödeme alındı", "Yer aç", "İptal et" düğmeleri durumu değiştirir ve isterseniz katılımcıya e-posta gönderir. **CSV indir** listeyi Excel'e aktarır.
 
 Ödeme otomatik doğrulanmaz; banka hareketlerini kayıt koduyla sizin eşleştirmeniz gerekir. E-postalar için SMTP ayarlı olmalıdır; değilse kayıt yine alınır, yalnızca e-posta gitmez.
+
+**Otomatik işler** (sunucu saatte bir kontrol eder):
+
+- **Ödeme hatırlatması:** Ödeme bekleyen katılımcıya son ödeme gününden 2 gün önce banka bilgileriyle bir hatırlatma gider. Ödeme süresi 3 günden kısaysa hatırlatma sürenin yarısında gider. Her kayda bir kez gönderilir; süresi geçen kayda gönderilmez. Süresi geçen kayıtlar otomatik iptal edilmez, panelin Özet sayfasında uyarı olarak görünür.
+- **Etkinlikten bir gün önce:** Onaylanmış katılımcılara yer, saat ve getirilecekleri hatırlatan "yarın görüşüyoruz" e-postası gider.
+- **Bekleme listesi:** Bir kayıt iptal edilince ya da silinince, ya da kontenjan artırılınca, bekleme listesindeki ilk kişi kendiliğinden kayda alınır. Ücretli etkinlikte durumu "Ödeme bekliyor" olur ve ödeme süresi o andan başlar. Ücretsiz etkinlikte kaydı doğrudan onaylanır. Kişiye banka bilgileriyle e-posta, size de bildirim gider.
+
+Sunucu ziyaretler arasında uykuya geçiyorsa (ör. Render ücretsiz plan) saatlik kontrol çalışmaz. Bu durumda `CRON_SECRET` (en az 16 karakter) tanımlayın ve bir zamanlanmış görevden ya da izleme servisinden saatte bir şu isteği gönderin:
+
+```bash
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://www.ornek.com/api/cron
+```
+
+Dışarıdan tetikleme kullanıyorsanız isterseniz `JOBS_DISABLED=1` ile sunucudaki zamanlayıcıyı kapatabilirsiniz. İkisi birlikte çalışsa da aynı e-posta iki kez gitmez.
+
+**Üstteki "Kayıt ol" düğmesi** `/tr/register` adresine gider. Bu adres, kaydı açık olan en yakın etkinliğin kayıt formuna yönlendirir; boş yeri olan etkinlikler önce gelir. Kaydı açık etkinlik yoksa iletişim formuna gider.
 
 ## Bülten
 
@@ -271,6 +291,8 @@ Aynı hata 30 dakikada en fazla bir kez bildirilir. Toplamda saatte en fazla 10 
 Render, `render.yaml`'daki `healthCheckPath` ile aynı adresi kullanır: yeni bir sürüm sağlıklı yanıt vermezse eski sürüm çalışmaya devam eder.
 
 ## Kullanıcılar ve roller
+
+Panele girişte **Özet** sayfası açılır: yeni talepler, ödeme bekleyen ve süresi geçen kayıtlar, bekleme listesi, son 7 günün görüntülenmesi, bülten aboneleri, yaklaşan etkinliklerin doluluğu ve yapılması gerekenler (2FA kapalı, SMTP eksik gibi). Editörler bu sayfada kişisel veri görmez. İletişim talepleri `/admin/requests` adresine taşındı.
 
 | Rol | Erişim |
 | --- | --- |

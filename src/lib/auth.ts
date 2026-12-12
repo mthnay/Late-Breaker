@@ -122,13 +122,13 @@ export async function getAdmin(): Promise<Admin | null> {
 
 /**
  * Use at the top of every admin page and Server Action.
- * With "admin", editors are sent to the content pages: requests, registrations, subscribers,
+ * With "admin", editors are sent to the dashboard: requests, registrations, subscribers,
  * settings and users hold personal data or site-wide configuration.
  */
 export async function requireAdmin(role?: "admin"): Promise<Admin> {
   const admin = await getAdmin();
   if (!admin) redirect("/admin/login");
-  if (role === "admin" && admin.role !== "admin") redirect("/admin/events");
+  if (role === "admin" && admin.role !== "admin") redirect("/admin");
   return admin;
 }
 

@@ -35,6 +35,8 @@ export type Registration = RegistrationInput & {
   admin_note: string;
   created_at: Date;
   status_at: Date;
+  payment_reminded_at: Date | null;
+  event_reminded_at: Date | null;
 };
 
 /** Registration settings of an event plus how many places are taken (fresh, not cached). */
@@ -193,7 +195,7 @@ export async function getRegistration(id: number) {
 export async function setRegistrationStatus(id: number, status: RegStatus) {
   const before = await getRegistration(id);
   if (!before || before.status === status) return null;
-  await query("UPDATE registrations SET status = $1, status_at = now() WHERE id = $2", [status, id]);
+  await query("UPDATE registrations SET status = $1, status_at = now(), payment_reminded_at = NULL WHERE id = $2", [status, id]);
   return before;
 }
 
@@ -208,4 +210,92 @@ export async function deleteRegistration(id: number) {
 export async function pendingRegistrationCount() {
   const { rows } = await query<{ n: number }>("SELECT count(*)::int AS n FROM registrations WHERE status = 'pending'");
   return rows[0]?.n ?? 0;
+}
+
+/* ---------- Waitlist and reminders ---------- */
+
+/**
+ * Gives free places to the waitlist, oldest first. Paid events move people to "pending" (a new
+ * payment period starts now), free ones straight to "paid". Past events are left alone.
+ * The event row is locked, so this never overfills even when it runs twice at once.
+ */
+export async function fillOpenPlaces(eventId: number): Promise<Registration[]> {
+  return withTransaction(async (q) => {
+    const { rows: ev } = await q(`SELECT reg_capacity FROM events WHERE id = $1 AND starts_at > now() FOR UPDATE`, [eventId]);
+    if (!ev[0]) return [];
+    const capacity = (ev[0] as { reg_capacity: number | null }).reg_capacity;
+    let free: number | null = null;
+    if (capacity !== null) {
+      const { rows } = await q(`SELECT count(*)::int AS n FROM registrations WHERE event_id = $1 AND ${TAKEN}`, [eventId]);
+      free = capacity - (rows[0] as { n: number }).n;
+      if (free <= 0) return [];
+    }
+    const { rows } = await q(
+      `UPDATE registrations r
+          SET status = CASE WHEN coalesce(r.amount, 0) > 0 THEN 'pending' ELSE 'paid' END,
+              status_at = now(), payment_reminded_at = NULL
+        WHERE r.id IN (SELECT id FROM registrations WHERE event_id = $1 AND status = 'waitlist'
+                        ORDER BY created_at, id ${free === null ? "" : "LIMIT $2"})
+        RETURNING r.*`,
+      free === null ? [eventId] : [eventId, free],
+    );
+    return rows as Registration[];
+  });
+}
+
+/** Future events that have someone on the waitlist (checked by the scheduled job). */
+export async function eventsWithWaitlist() {
+  const { rows } = await query<{ id: number }>(
+    `SELECT DISTINCT r.event_id AS id FROM registrations r JOIN events e ON e.id = r.event_id
+      WHERE r.status = 'waitlist' AND e.starts_at > now()`,
+  );
+  return rows.map((r) => r.id);
+}
+
+/**
+ * How many hours before the due time the payment reminder goes out: 2 days, as long as that still
+ * leaves at least a day after registering; shorter periods get it halfway through.
+ */
+export function paymentReminderLeadHours(paymentDays: number) {
+  const due = paymentDays * 24;
+  return due >= 72 ? 48 : due / 2;
+}
+
+/**
+ * Claims (marks as sent) the registrations whose payment reminder is due and returns them.
+ * Claiming first means two servers, or two runs, never send the same reminder twice.
+ */
+export async function claimPaymentReminders(paymentDays: number) {
+  const due = paymentDays * 24;
+  const lead = paymentReminderLeadHours(paymentDays);
+  const { rows } = await query<Registration>(
+    `UPDATE registrations r SET payment_reminded_at = now()
+       FROM events e
+      WHERE e.id = r.event_id AND e.starts_at > now()
+        AND r.status = 'pending' AND coalesce(r.amount, 0) > 0 AND r.payment_reminded_at IS NULL
+        AND now() >= r.status_at + make_interval(hours => $1::int - $2::int)
+        AND now() <  r.status_at + make_interval(hours => $1::int)
+      RETURNING r.*`,
+    [due, Math.round(lead)],
+  );
+  return rows;
+}
+
+/** Same for the reminder the day before the event (confirmed registrations only). */
+export async function claimEventReminders() {
+  const { rows } = await query<Registration>(
+    `UPDATE registrations r SET event_reminded_at = now()
+       FROM events e
+      WHERE e.id = r.event_id AND e.is_active
+        AND r.status = 'paid' AND r.event_reminded_at IS NULL
+        AND e.starts_at > now() + interval '2 hours'
+        AND e.starts_at <= now() + interval '26 hours'
+      RETURNING r.*`,
+  );
+  return rows;
+}
+
+/** Undo a claim when the e-mail could not be sent, so the next run tries again. */
+export async function releaseReminder(id: number, kind: "payment" | "event") {
+  await query(`UPDATE registrations SET ${kind}_reminded_at = NULL WHERE id = $1`, [id]);
 }
