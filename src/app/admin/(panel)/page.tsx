@@ -48,8 +48,8 @@ export default async function RequestsPage({ searchParams }: PageProps<"/admin">
               <tr>
                 <th className="px-4 py-3 font-medium">Tarih</th>
                 <th className="px-4 py-3 font-medium">Kişi</th>
-                <th className="px-4 py-3 font-medium">Hizmet</th>
-                <th className="px-4 py-3 font-medium">Bütçe</th>
+                <th className="px-4 py-3 font-medium">Konu</th>
+                <th className="px-4 py-3 font-medium">Telefon</th>
                 <th className="px-4 py-3 font-medium">Durum</th>
               </tr>
             </thead>
@@ -64,7 +64,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/admin">
                     <div className="text-slate-500">{r.company ?? r.email}</div>
                   </td>
                   <td className="px-4 py-3">{serviceLabel(r)}</td>
-                  <td className="px-4 py-3 text-slate-600">{r.budget ?? "—"}</td>
+                  <td className="px-4 py-3 text-slate-600">{r.phone ?? "—"}</td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${STATUS_STYLES[r.status]}`}>
                       {STATUS_LABELS[r.status]}

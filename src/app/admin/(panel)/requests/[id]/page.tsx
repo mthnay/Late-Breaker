@@ -17,9 +17,10 @@ export default async function RequestPage({ params }: PageProps<"/admin/requests
 
   const rows: [string, React.ReactNode][] = [
     ["E-posta", <a key="e" href={`mailto:${request.email}`} className="text-brand-700 hover:underline">{request.email}</a>],
-    ["Şirket", request.company ?? "—"],
-    ["Hizmet", serviceLabel(request)],
-    ["Bütçe", request.budget ?? "—"],
+    ["Telefon", request.phone ?? "—"],
+    ["Kulüp / Şirket", request.company ?? "—"],
+    ["Konu", serviceLabel(request)],
+    ["Araç / deneyim", request.details ?? "—"],
     ["Dil", request.locale?.toUpperCase() ?? "—"],
     ["Tarih", formatDate(request.created_at)],
     ["IP", request.ip ?? "—"],

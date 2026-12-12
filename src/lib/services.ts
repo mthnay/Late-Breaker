@@ -12,6 +12,7 @@ export type PublicService = {
   title: string;
   summary: string;
   features: string[];
+  price: string;
 };
 
 export type ServiceRow = {
@@ -26,6 +27,8 @@ export type ServiceRow = {
   summary_en: string;
   features_tr: string[];
   features_en: string[];
+  price_tr: string;
+  price_en: string;
   updated_at: Date;
 };
 
@@ -39,7 +42,8 @@ async function cachedActiveServices(locale: Locale): Promise<PublicService[]> {
   cacheLife("days");
   const { rows } = await query<PublicService>(
     `SELECT slug, icon,
-            title_${locale} AS title, summary_${locale} AS summary, features_${locale} AS features
+            title_${locale} AS title, summary_${locale} AS summary, features_${locale} AS features,
+            price_${locale} AS price
        FROM services WHERE is_active ORDER BY sort_order, id`,
   );
   return rows;
@@ -73,7 +77,7 @@ export async function getService(id: number) {
 
 const COLUMNS = [
   "slug", "icon", "sort_order", "is_active",
-  "title_tr", "title_en", "summary_tr", "summary_en", "features_tr", "features_en",
+  "title_tr", "title_en", "summary_tr", "summary_en", "features_tr", "features_en", "price_tr", "price_en",
 ] as const;
 
 export async function createService(input: ServiceInput) {

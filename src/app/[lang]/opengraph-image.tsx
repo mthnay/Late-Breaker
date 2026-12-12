@@ -22,31 +22,40 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ lan
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "linear-gradient(135deg, #0b1020 0%, #1e1b4b 60%, #4f46e5 140%)",
+          background: "#060608",
           color: "white",
+          position: "relative",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 18,
-              background: "#4f46e5",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 32,
-              fontWeight: 700,
-            }}
-          >
-            LB
+        {/* Red diagonal slab */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            right: -160,
+            width: 560,
+            height: 630,
+            background: "linear-gradient(180deg, #e10600, #8a0400)",
+            transform: "skewX(-16deg)",
+          }}
+        />
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div style={{ display: "flex", gap: 6 }}>
+            <div style={{ width: 22, height: 44, background: "#e10600", transform: "skewX(-20deg)" }} />
+            <div style={{ width: 14, height: 44, background: "white", transform: "skewX(-20deg)" }} />
           </div>
-          <div style={{ fontSize: 36, fontWeight: 600 }}>{site.name}</div>
+          <div style={{ fontSize: 40, fontWeight: 800, fontStyle: "italic", textTransform: "uppercase", letterSpacing: -1 }}>
+            {site.name}
+          </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ fontSize: 60, fontWeight: 700, lineHeight: 1.1, maxWidth: 1000 }}>{dict.hero.title}</div>
-          <div style={{ fontSize: 28, color: "#c7d2fe" }}>{dict.hero.eyebrow}</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ fontSize: 26, color: "#ff5b4d", letterSpacing: 6, textTransform: "uppercase", fontWeight: 700 }}>
+            {dict.hero.eyebrow}
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 120, fontWeight: 800, fontStyle: "italic", lineHeight: 0.95, textTransform: "uppercase", letterSpacing: -3 }}>
+            <span>{dict.hero.titleTop}</span>
+            <span>{dict.hero.titleBottom}</span>
+          </div>
         </div>
       </div>
     ),

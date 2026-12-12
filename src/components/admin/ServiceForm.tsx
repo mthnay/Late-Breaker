@@ -16,6 +16,8 @@ export type ServiceFormValues = {
   summary_en: string;
   features_tr: string[];
   features_en: string[];
+  price_tr: string;
+  price_en: string;
 };
 
 export default function ServiceForm({ initial: initialProp }: { initial: ServiceFormValues }) {
@@ -70,7 +72,12 @@ export default function ServiceForm({ initial: initialProp }: { initial: Service
               {err(`summary_${l}`)}
             </label>
             <label className="block text-sm font-medium">
-              Özellikler <span className="font-normal text-slate-500">(her satıra bir tane)</span>
+              Fiyat etiketi <span className="font-normal text-slate-500">(isteğe bağlı, ör. {l === "tr" ? "Kişi başı 4.500 ₺'den" : "From ₺4,500 per person"})</span>
+              <input name={`price_${l}`} defaultValue={initial[`price_${l}`]} className="field" aria-invalid={!!e[`price_${l}`] || undefined} />
+              {err(`price_${l}`)}
+            </label>
+            <label className="block text-sm font-medium">
+              İçerik / özellikler <span className="font-normal text-slate-500">(her satıra bir tane)</span>
               <textarea name={`features_${l}`} defaultValue={initial[`features_${l}`].join("\n")} rows={5} className="field" />
             </label>
           </section>

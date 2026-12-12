@@ -4,7 +4,7 @@ import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { login, logout, requireAdmin } from "@/lib/auth";
-import { SLUG_RE } from "@/lib/contact";
+import { isFixedTopic, SLUG_RE } from "@/lib/contact";
 import { isServiceIcon } from "@/lib/icons";
 import { rateLimit } from "@/lib/rate-limit";
 import { deleteRequest, isRequestStatus, setRequestStatus } from "@/lib/requests";
@@ -76,7 +76,7 @@ export async function saveServiceAction(_prev: ServiceFormState, formData: FormD
   const id = idRaw ? Number(idRaw) : null;
   const input: ServiceInput = {
     slug: String(formData.get("slug") ?? "").trim().toLowerCase(),
-    icon: String(formData.get("icon") ?? "web"),
+    icon: String(formData.get("icon") ?? "flag"),
     sort_order: Number(formData.get("sort_order") ?? 0) || 0,
     is_active: formData.get("is_active") === "on",
     title_tr: String(formData.get("title_tr") ?? "").trim(),
@@ -85,11 +85,18 @@ export async function saveServiceAction(_prev: ServiceFormState, formData: FormD
     summary_en: String(formData.get("summary_en") ?? "").trim(),
     features_tr: lines(formData.get("features_tr")),
     features_en: lines(formData.get("features_en")),
+    price_tr: String(formData.get("price_tr") ?? "").trim(),
+    price_en: String(formData.get("price_en") ?? "").trim(),
   };
 
   const errors: NonNullable<ServiceFormState["errors"]> = {};
-  if (!SLUG_RE.test(input.slug) || input.slug.length > 60 || input.slug === "other") {
-    errors.slug = "Sadece küçük harf, rakam ve tire kullanın (ör. mobil-uygulama).";
+  if (!SLUG_RE.test(input.slug) || input.slug.length > 60) {
+    errors.slug = "Sadece küçük harf, rakam ve tire kullanın (ör. pist-gunu).";
+  } else if (isFixedTopic(input.slug)) {
+    errors.slug = "Bu kısa ad iletişim formunda ayrılmış; başka bir ad seçin.";
+  }
+  for (const key of ["price_tr", "price_en"] as const) {
+    if (input[key].length > 60) errors[key] = "En fazla 60 karakter.";
   }
   if (!isServiceIcon(input.icon)) errors.icon = "Geçersiz ikon.";
   for (const key of ["title_tr", "title_en"] as const) {

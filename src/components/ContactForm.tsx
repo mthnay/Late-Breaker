@@ -4,17 +4,20 @@ import Link from "next/link";
 import { Fragment, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/tr";
-import { parseContact, type ContactErrors, type ContactField } from "@/lib/contact";
+import { FIXED_TOPICS, parseContact, type ContactErrors, type ContactField } from "@/lib/contact";
 
 type Props = {
   lang: Locale;
   t: Dictionary["contact"];
   services: { slug: string; title: string }[];
+  /** Preselected topic and message, e.g. from an event's "register" button. */
+  defaultTopic?: string;
+  defaultMessage?: string;
 };
 
 type Status = "idle" | "sending" | "success" | "error" | "rateLimited";
 
-export default function ContactForm({ lang, t, services }: Props) {
+export default function ContactForm({ lang, t, services, defaultTopic = "", defaultMessage = "" }: Props) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<ContactErrors>({});
 
@@ -57,7 +60,7 @@ export default function ContactForm({ lang, t, services }: Props) {
 
   const err = (field: ContactField) =>
     errors[field] ? (
-      <p id={`${field}-error`} className="mt-1.5 text-sm text-red-600">
+      <p id={`${field}-error`} className="mt-1.5 text-sm tracking-normal text-brand-400 normal-case">
         {t.errors[field]}
       </p>
     ) : null;
@@ -68,59 +71,69 @@ export default function ContactForm({ lang, t, services }: Props) {
 
   if (status === "success") {
     return (
-      <div role="status" className="self-start rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-emerald-900">
-        <p className="text-lg font-semibold">✓ {t.form.success}</p>
+      <div role="status" className="relative self-start overflow-hidden bg-carbon-800 p-10 ring-1 ring-white/10">
+        <div className="checker absolute inset-x-0 top-0 h-3 text-white/15" aria-hidden />
+        <p className="display text-4xl">🏁</p>
+        <p className="mt-4 text-xl font-semibold">{t.form.success}</p>
       </div>
     );
   }
 
+  const label = "text-xs font-semibold tracking-[0.18em] text-white/55 uppercase";
+
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
-      <label className="text-sm font-medium">
+    <form onSubmit={onSubmit} noValidate className="relative grid gap-6 sm:grid-cols-2">
+      <label className={label}>
         {t.form.name} *
-        <input name="name" autoComplete="name" className="field" {...a11y("name")} />
+        <input name="name" autoComplete="name" className="field-dark" {...a11y("name")} />
         {err("name")}
       </label>
-      <label className="text-sm font-medium">
+      <label className={label}>
         {t.form.email} *
-        <input name="email" type="email" autoComplete="email" className="field" {...a11y("email")} />
+        <input name="email" type="email" autoComplete="email" className="field-dark" {...a11y("email")} />
         {err("email")}
       </label>
-      <label className="text-sm font-medium">
-        {t.form.company}
-        <input name="company" autoComplete="organization" className="field" />
+      <label className={label}>
+        {t.form.phone}
+        <input name="phone" type="tel" autoComplete="tel" className="field-dark" {...a11y("phone")} />
+        {err("phone")}
       </label>
-      <label className="text-sm font-medium">
+      <label className={label}>
+        {t.form.company}
+        <input name="company" autoComplete="organization" className="field-dark" />
+      </label>
+      <label className={label}>
         {t.form.service} *
-        <select name="service" defaultValue="" className="field" {...a11y("service")}>
+        <select name="service" defaultValue={defaultTopic} className="field-dark [&>*]:bg-carbon-800" {...a11y("service")}>
           <option value="" disabled>
             {t.form.servicePlaceholder}
           </option>
-          {services.map((s) => (
-            <option key={s.slug} value={s.slug}>
-              {s.title}
-            </option>
-          ))}
-          <option value="other">{t.form.other}</option>
+          {services.length > 0 && (
+            <optgroup label={t.form.programsGroup}>
+              {services.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.title}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label={t.form.otherGroup}>
+            {FIXED_TOPICS.map((k) => (
+              <option key={k} value={k}>
+                {t.form.topics[k]}
+              </option>
+            ))}
+          </optgroup>
         </select>
         {err("service")}
       </label>
-      <fieldset className="sm:col-span-2">
-        <legend className="text-sm font-medium">{t.form.budget}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {t.form.budgets.map((b, i) => (
-            <label key={b} className="cursor-pointer">
-              <input type="radio" name="budget" value={b} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="inline-block rounded-full border border-slate-300 px-3.5 py-1.5 text-sm transition peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400">
-                {b}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <label className="text-sm font-medium sm:col-span-2">
+      <label className={label}>
+        {t.form.details}
+        <input name="details" maxLength={300} placeholder={t.form.detailsPlaceholder} className="field-dark" />
+      </label>
+      <label className={`${label} sm:col-span-2`}>
         {t.form.message} *
-        <textarea name="message" rows={6} className="field resize-y" {...a11y("message")} />
+        <textarea name="message" rows={6} defaultValue={defaultMessage} className="field-dark resize-y" {...a11y("message")} />
         {err("message")}
       </label>
 
@@ -130,15 +143,15 @@ export default function ContactForm({ lang, t, services }: Props) {
       </div>
 
       <div className="sm:col-span-2">
-        <label className="flex items-start gap-3 text-sm text-slate-700">
-          <input name="consent" type="checkbox" className="mt-0.5 size-4 accent-brand-600" {...a11y("consent")} />
+        <label className="flex items-start gap-3 text-sm text-white/70">
+          <input name="consent" type="checkbox" className="mt-0.5 size-4 shrink-0 accent-brand-600" {...a11y("consent")} />
           <span>
             {t.form.consent.split("{link}").map((part, i) =>
               i === 0 ? (
                 part
               ) : (
                 <Fragment key={i}>
-                  <Link href={`/${lang}/privacy`} target="_blank" className="font-medium text-brand-600 underline underline-offset-2">
+                  <Link href={`/${lang}/privacy`} target="_blank" className="font-semibold text-white underline underline-offset-2 hover:text-brand-400">
                     {t.form.consentLink}
                   </Link>
                   {part}
@@ -151,11 +164,11 @@ export default function ContactForm({ lang, t, services }: Props) {
       </div>
 
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-        <button type="submit" className="btn-primary px-6 py-3" disabled={status === "sending"}>
+        <button type="submit" className="btn-race px-10" disabled={status === "sending"}>
           {status === "sending" ? t.form.sending : t.form.submit}
         </button>
         {(status === "error" || status === "rateLimited") && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-brand-400">
             {status === "rateLimited" ? t.form.rateLimited : t.form.error}
           </p>
         )}

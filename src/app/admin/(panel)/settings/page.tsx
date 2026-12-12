@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import HeroImageForm from "@/components/admin/HeroImageForm";
 import SettingsForm from "@/components/admin/SettingsForm";
 import TestEmailButton from "@/components/admin/TestEmailButton";
 import { requireAdmin } from "@/lib/auth";
@@ -19,6 +20,10 @@ export default async function SettingsPage() {
         İletişim bilgileri, sosyal medya bağlantıları ve bildirim adresi. Boş bırakılan alanlar sitede gösterilmez.
       </p>
       <SettingsForm initial={settings} />
+
+      <div className="mt-6">
+        <HeroImageForm imageId={settings.hero_image || null} />
+      </div>
 
       <section className="mt-6 rounded-2xl bg-white p-6 ring-1 ring-slate-200">
         <h2 className="font-semibold">E-posta bildirimleri</h2>

@@ -11,10 +11,11 @@ export type ContactRequest = {
   created_at: Date;
   name: string;
   email: string;
+  phone: string | null;
   company: string | null;
   service_slug: string;
   service_title: string | null;
-  budget: string | null;
+  details: string | null;
   message: string;
   locale: string | null;
   ip: string | null;
@@ -24,17 +25,18 @@ export type ContactRequest = {
 export async function insertRequest(r: {
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   service: string;
-  budget?: string;
+  details?: string;
   message: string;
   locale?: string;
   ip?: string;
 }) {
   const { rows } = await query<{ id: string }>(
-    `INSERT INTO contact_requests (name, email, company, service_slug, budget, message, locale, ip)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-    [r.name, r.email, r.company ?? null, r.service, r.budget ?? null, r.message, r.locale ?? null, r.ip ?? null],
+    `INSERT INTO contact_requests (name, email, phone, company, service_slug, details, message, locale, ip)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+    [r.name, r.email, r.phone ?? null, r.company ?? null, r.service, r.details ?? null, r.message, r.locale ?? null, r.ip ?? null],
   );
   return rows[0].id;
 }

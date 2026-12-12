@@ -1,21 +1,24 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { locales } from "@/i18n/config";
-import { getProjectSlugs } from "@/lib/projects";
+import { getDriverSlugs } from "@/lib/drivers";
+import { getEventSlugs } from "@/lib/events";
+import { getPostSlugs } from "@/lib/posts";
 import { site } from "@/lib/site";
 
-const STATIC_PAGES = ["", "/services", "/projects", "/about", "/contact", "/privacy", "/cookies"];
+const STATIC_PAGES = ["", "/calendar", "/results", "/team", "/academy", "/news", "/contact", "/privacy", "/cookies"];
 
-/** /sitemap.xml: every page in both languages, with hreflang alternates. Built per request (projects come from the DB). */
+/** /sitemap.xml: every page in both languages, with hreflang alternates. Built per request (content comes from the DB). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const base = site.url.replace(/\/$/, "");
 
-  let projects: { slug: string; updated_at: Date }[] = [];
+  type Row = { slug: string; updated_at: Date };
+  let events: Row[] = [], drivers: Row[] = [], posts: Row[] = [];
   try {
-    projects = await getProjectSlugs();
+    [events, drivers, posts] = await Promise.all([getEventSlugs(), getDriverSlugs(), getPostSlugs()]);
   } catch (err) {
-    console.error("[sitemap] could not load projects", err);
+    console.error("[sitemap] could not load content", err);
   }
 
   const entry = (path: string, lastModified?: Date): MetadataRoute.Sitemap =>
@@ -27,6 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...STATIC_PAGES.flatMap((p) => entry(p)),
-    ...projects.flatMap((p) => entry(`/projects/${p.slug}`, new Date(p.updated_at))),
+    ...events.flatMap((p) => entry(`/calendar/${p.slug}`, new Date(p.updated_at))),
+    ...drivers.flatMap((p) => entry(`/team/${p.slug}`, new Date(p.updated_at))),
+    ...posts.flatMap((p) => entry(`/news/${p.slug}`, new Date(p.updated_at))),
   ];
 }

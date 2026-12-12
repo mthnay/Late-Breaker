@@ -1,0 +1,342 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import {
+  checked,
+  checkLength,
+  commitImage,
+  deleteAllMedia,
+  discardImage,
+  int,
+  isUniqueViolation,
+  takeImage,
+  text,
+  URL_RE,
+} from "@/lib/admin-form";
+import { requireAdmin } from "@/lib/auth";
+import { SLUG_RE } from "@/lib/contact";
+import { DRIVERS_TAG, drivers, isDiscipline, type DriverInput } from "@/lib/drivers";
+import {
+  EVENTS_TAG,
+  events,
+  isEventDiscipline,
+  isEventKind,
+  isResultStatus,
+  saveEventWithResults,
+  type EventInput,
+  type ResultInput,
+} from "@/lib/events";
+import { POSTS_TAG, isPostCategory, posts, type PostInput } from "@/lib/posts";
+import { SPONSORS_TAG, isSponsorTier, sponsors, type SponsorInput } from "@/lib/sponsors";
+import { fromLocalInput } from "@/lib/time";
+
+export type ContentFormState = {
+  errors?: Record<string, string | undefined>;
+  /** What was submitted, so the form keeps the user's input after a failed save. */
+  values?: Record<string, unknown>;
+};
+
+type Errors = Record<string, string | undefined>;
+const hasErrors = (e: Errors) => Object.values(e).some(Boolean);
+const SLUG_MSG = "Sadece küçük harf, rakam ve tire kullanın (ör. istanbul-park-1-ayak).";
+
+function checkSlug(errors: Errors, slug: string) {
+  if (!SLUG_RE.test(slug) || slug.length > 80) errors.slug = SLUG_MSG;
+}
+
+const saveFailed = (err: unknown, what: string, values: Record<string, unknown>): ContentFormState => {
+  if (isUniqueViolation(err)) return { errors: { slug: "Bu kısa ad zaten kullanılıyor." }, values };
+  console.error(`[admin] save ${what} failed`, err);
+  return { errors: { form: "Kaydedilemedi. Lütfen tekrar deneyin." }, values };
+};
+
+/* ---------- News ---------- */
+
+export async function savePostAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  const existing = id ? await posts.get(id) : null;
+  if (id && !existing) return { errors: { form: "Haber bulunamadı." } };
+
+  const publishedRaw = text(fd, "published_at");
+  const published = fromLocalInput(publishedRaw);
+  const category = text(fd, "category");
+  const input: PostInput = {
+    slug: text(fd, "slug").toLowerCase(),
+    category: isPostCategory(category) ? category : "general",
+    published_at: published ?? new Date(),
+    image_id: existing?.image_id ?? null,
+    is_active: checked(fd, "is_active"),
+    is_featured: checked(fd, "is_featured"),
+    title_tr: text(fd, "title_tr"),
+    title_en: text(fd, "title_en"),
+    excerpt_tr: text(fd, "excerpt_tr"),
+    excerpt_en: text(fd, "excerpt_en"),
+    body_tr: text(fd, "body_tr"),
+    body_en: text(fd, "body_en"),
+  };
+  const values = { ...input, id, published_at: publishedRaw };
+
+  const errors: Errors = {};
+  checkSlug(errors, input.slug);
+  if (!published) errors.published_at = "Tarih ve saat seçin.";
+  checkLength(errors, input, ["title_tr", "title_en"], 2, 140);
+  checkLength(errors, input, ["excerpt_tr", "excerpt_en"], 10, 400);
+  checkLength(errors, input, ["body_tr", "body_en"], 0, 20000);
+  if (hasErrors(errors)) return { errors, values };
+
+  const image = await takeImage(fd, "image", input.image_id);
+  if ("error" in image) return { errors: { image: image.error }, values };
+  const previous = input.image_id;
+  input.image_id = image.id;
+
+  try {
+    if (id) await posts.update(id, input);
+    else await posts.create(input);
+  } catch (err) {
+    await discardImage(previous, input.image_id);
+    return saveFailed(err, "post", values);
+  }
+  await commitImage(previous, input.image_id);
+  updateTag(POSTS_TAG);
+  redirect("/admin/news");
+}
+
+/* ---------- Riders / drivers ---------- */
+
+export async function saveDriverAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  const existing = id ? await drivers.get(id) : null;
+  if (id && !existing) return { errors: { form: "Sporcu bulunamadı." } };
+
+  const discipline = text(fd, "discipline");
+  const numberRaw = text(fd, "number");
+  const input: DriverInput = {
+    slug: text(fd, "slug").toLowerCase(),
+    first_name: text(fd, "first_name"),
+    last_name: text(fd, "last_name"),
+    number: numberRaw ? Number(numberRaw) : null,
+    nationality: text(fd, "nationality").toUpperCase() || "TR",
+    discipline: isDiscipline(discipline) ? discipline : "moto",
+    role_tr: text(fd, "role_tr"),
+    role_en: text(fd, "role_en"),
+    vehicle: text(fd, "vehicle"),
+    bio_tr: text(fd, "bio_tr"),
+    bio_en: text(fd, "bio_en"),
+    instagram: text(fd, "instagram"),
+    image_id: existing?.image_id ?? null,
+    is_active: checked(fd, "is_active"),
+    sort_order: int(fd, "sort_order"),
+  };
+  const values = { ...input, id };
+
+  const errors: Errors = {};
+  checkSlug(errors, input.slug);
+  checkLength(errors, input, ["first_name", "last_name"], 1, 60);
+  checkLength(errors, input, ["role_tr", "role_en", "vehicle"], 0, 80);
+  checkLength(errors, input, ["bio_tr", "bio_en"], 0, 5000);
+  if (input.number !== null && (!Number.isInteger(input.number) || input.number < 0 || input.number > 999)) {
+    errors.number = "0–999 arası bir numara girin.";
+  }
+  if (!/^[A-Z]{2}$/.test(input.nationality)) errors.nationality = "İki harfli ülke kodu girin (ör. TR).";
+  if (input.instagram && !/^https:\/\/(www\.)?instagram\.com\/[^\s]+$/.test(input.instagram)) {
+    errors.instagram = "https://instagram.com/... biçiminde girin.";
+  }
+  if (hasErrors(errors)) return { errors, values };
+
+  const image = await takeImage(fd, "image", input.image_id);
+  if ("error" in image) return { errors: { image: image.error }, values };
+  const previous = input.image_id;
+  input.image_id = image.id;
+
+  try {
+    if (id) await drivers.update(id, input);
+    else await drivers.create(input);
+  } catch (err) {
+    await discardImage(previous, input.image_id);
+    return saveFailed(err, "driver", values);
+  }
+  await commitImage(previous, input.image_id);
+  updateTag(DRIVERS_TAG);
+  redirect("/admin/team");
+}
+
+/* ---------- Events and results ---------- */
+
+function parseResults(raw: string, errors: Errors): ResultInput[] {
+  let rows: unknown;
+  try {
+    rows = JSON.parse(raw || "[]");
+  } catch {
+    errors.results = "Sonuçlar okunamadı.";
+    return [];
+  }
+  if (!Array.isArray(rows) || rows.length > 300) {
+    errors.results = "En fazla 300 sonuç satırı girilebilir.";
+    return [];
+  }
+  const out: ResultInput[] = [];
+  for (const [i, r] of rows.entries()) {
+    const o = (r && typeof r === "object" ? r : {}) as Record<string, unknown>;
+    const s = (k: string, max = 80) => String(o[k] ?? "").trim().slice(0, max);
+    const num = (k: string) => (String(o[k] ?? "").trim() === "" ? null : Number(o[k]));
+    const row: ResultInput = {
+      driver_id: num("driver_id"),
+      driver_name: s("driver_name"),
+      team_name: s("team_name"),
+      class: s("class", 60),
+      position: num("position"),
+      status: isResultStatus(o.status) ? o.status : "finished",
+      time_text: s("time_text", 40),
+      points: num("points") ?? 0,
+    };
+    // Fully empty rows are ignored.
+    if (row.driver_id === null && !row.driver_name && row.position === null && !row.time_text) continue;
+    const line = `Satır ${i + 1}: `;
+    if (row.driver_id !== null && !Number.isInteger(row.driver_id)) errors.results = `${line}geçersiz sporcu.`;
+    else if (row.driver_id === null && row.driver_name.length < 2) errors.results = `${line}bir takım sporcusu seçin ya da isim yazın.`;
+    else if (row.position !== null && (!Number.isInteger(row.position) || row.position < 1 || row.position > 999))
+      errors.results = `${line}sıra 1–999 arası olmalı.`;
+    else if (!Number.isFinite(row.points) || Math.abs(row.points) > 1000) errors.results = `${line}puan geçersiz.`;
+    if (row.driver_id !== null) row.driver_name = "";
+    out.push(row);
+  }
+  return out;
+}
+
+export async function saveEventAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  const existing = id ? await events.get(id) : null;
+  if (id && !existing) return { errors: { form: "Etkinlik bulunamadı." } };
+
+  const startsRaw = text(fd, "starts_at");
+  const endsRaw = text(fd, "ends_at");
+  const startsAt = fromLocalInput(startsRaw);
+  const endsAt = endsRaw ? fromLocalInput(endsRaw) : null;
+  const kind = text(fd, "kind");
+  const discipline = text(fd, "discipline");
+  const input: EventInput = {
+    slug: text(fd, "slug").toLowerCase(),
+    kind: isEventKind(kind) ? kind : "race",
+    discipline: isEventDiscipline(discipline) ? discipline : "moto",
+    starts_at: startsAt ?? new Date(),
+    ends_at: endsAt,
+    venue: text(fd, "venue"),
+    city: text(fd, "city"),
+    country: text(fd, "country").toUpperCase() || "TR",
+    title_tr: text(fd, "title_tr"),
+    title_en: text(fd, "title_en"),
+    summary_tr: text(fd, "summary_tr"),
+    summary_en: text(fd, "summary_en"),
+    body_tr: text(fd, "body_tr"),
+    body_en: text(fd, "body_en"),
+    registration_url: text(fd, "registration_url"),
+    image_id: existing?.image_id ?? null,
+    is_active: checked(fd, "is_active"),
+  };
+  const errors: Errors = {};
+  const results = parseResults(text(fd, "results"), errors);
+  const values = { ...input, id, starts_at: startsRaw, ends_at: endsRaw, results };
+
+  checkSlug(errors, input.slug);
+  if (!startsAt) errors.starts_at = "Başlangıç tarih ve saatini seçin.";
+  if (endsRaw && !endsAt) errors.ends_at = "Geçerli bir tarih seçin.";
+  else if (startsAt && endsAt && endsAt < startsAt) errors.ends_at = "Bitiş, başlangıçtan önce olamaz.";
+  checkLength(errors, input, ["title_tr", "title_en"], 2, 140);
+  checkLength(errors, input, ["summary_tr", "summary_en"], 0, 400);
+  checkLength(errors, input, ["body_tr", "body_en"], 0, 20000);
+  checkLength(errors, input, ["venue", "city"], 0, 120);
+  if (!/^[A-Z]{2}$/.test(input.country)) errors.country = "İki harfli ülke kodu girin (ör. TR).";
+  if (input.registration_url && !URL_RE.test(input.registration_url)) errors.registration_url = "http(s):// ile başlayan bir adres girin.";
+  if (hasErrors(errors)) return { errors, values };
+
+  const image = await takeImage(fd, "image", input.image_id);
+  if ("error" in image) return { errors: { image: image.error }, values };
+  const previous = input.image_id;
+  input.image_id = image.id;
+
+  try {
+    await saveEventWithResults(id, input, results);
+  } catch (err) {
+    await discardImage(previous, input.image_id);
+    if ((err as { code?: string }).code === "23503") return { errors: { results: "Seçilen sporculardan biri artık yok." }, values };
+    return saveFailed(err, "event", values);
+  }
+  await commitImage(previous, input.image_id);
+  updateTag(EVENTS_TAG);
+  redirect("/admin/events");
+}
+
+/* ---------- Sponsors ---------- */
+
+export async function saveSponsorAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  const existing = id ? await sponsors.get(id) : null;
+  if (id && !existing) return { errors: { form: "Sponsor bulunamadı." } };
+
+  const tier = text(fd, "tier");
+  const input: SponsorInput = {
+    name: text(fd, "name"),
+    url: text(fd, "url"),
+    tier: isSponsorTier(tier) ? tier : "partner",
+    logo_id: existing?.logo_id ?? null,
+    is_active: checked(fd, "is_active"),
+    sort_order: int(fd, "sort_order"),
+  };
+  const values = { ...input, id };
+  const errors: Errors = {};
+  checkLength(errors, input, ["name"], 1, 80);
+  if (input.url && !URL_RE.test(input.url)) errors.url = "http(s):// ile başlayan bir adres girin.";
+  if (hasErrors(errors)) return { errors, values };
+
+  const logo = await takeImage(fd, "logo", input.logo_id);
+  if ("error" in logo) return { errors: { logo: logo.error }, values };
+  const previous = input.logo_id;
+  input.logo_id = logo.id;
+
+  try {
+    if (id) await sponsors.update(id, input);
+    else await sponsors.create(input);
+  } catch (err) {
+    await discardImage(previous, input.logo_id);
+    return saveFailed(err, "sponsor", values);
+  }
+  await commitImage(previous, input.logo_id);
+  updateTag(SPONSORS_TAG);
+  redirect("/admin/sponsors");
+}
+
+/* ---------- Shared list actions (publish/hide, delete) ---------- */
+
+const ENTITIES = {
+  posts: { repo: posts, tag: POSTS_TAG, path: "/admin/news" },
+  drivers: { repo: drivers, tag: DRIVERS_TAG, path: "/admin/team" },
+  events: { repo: events, tag: EVENTS_TAG, path: "/admin/events" },
+  sponsors: { repo: sponsors, tag: SPONSORS_TAG, path: "/admin/sponsors" },
+} as const;
+
+function entityOf(fd: FormData) {
+  const key = String(fd.get("entity"));
+  if (!(key in ENTITIES)) throw new Error("Unknown entity");
+  return ENTITIES[key as keyof typeof ENTITIES];
+}
+
+export async function toggleContentAction(fd: FormData) {
+  await requireAdmin();
+  const { repo, tag } = entityOf(fd);
+  await repo.setActive(Number(fd.get("id")), fd.get("active") === "true");
+  updateTag(tag);
+}
+
+export async function deleteContentAction(fd: FormData) {
+  await requireAdmin();
+  const { repo, tag, path } = entityOf(fd);
+  await deleteAllMedia(await repo.remove(Number(fd.get("id"))));
+  updateTag(tag);
+  redirect(path);
+}
+

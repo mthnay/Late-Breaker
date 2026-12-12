@@ -6,7 +6,7 @@ import { iconPath } from "@/lib/icons";
 import { listServices } from "@/lib/services";
 import { deleteServiceAction, toggleServiceAction } from "../../actions";
 
-export const metadata: Metadata = { title: "Hizmetler" };
+export const metadata: Metadata = { title: "Programlar" };
 
 export default async function AdminServicesPage() {
   await requireAdmin();
@@ -15,15 +15,15 @@ export default async function AdminServicesPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Hizmetler</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Programlar</h1>
         <Link href="/admin/services/new" className="btn-primary">
-          + Yeni hizmet
+          + Yeni program
         </Link>
       </div>
       <p className="mt-2 text-sm text-slate-500">Değişiklikler kaydedildiği anda sitede görünür.</p>
 
       <ul className="mt-6 divide-y divide-slate-100 rounded-2xl bg-white ring-1 ring-slate-200">
-        {services.length === 0 && <li className="p-10 text-center text-slate-500">Henüz hizmet yok.</li>}
+        {services.length === 0 && <li className="p-10 text-center text-slate-500">Henüz program yok.</li>}
         {services.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-4 p-4">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">

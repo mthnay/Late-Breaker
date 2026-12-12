@@ -14,5 +14,9 @@ export const STATUS_STYLES = {
   archived: "bg-amber-50 text-amber-800 ring-amber-100",
 } as const;
 
+const TOPIC_LABELS: Record<string, string> = { sponsorship: "Sponsorluk", press: "Basın", other: "Diğer" };
+
+export const topicLabel = (slug: string, programTitle?: string | null) => programTitle ?? TOPIC_LABELS[slug] ?? slug;
+
 export const serviceLabel = (r: { service_title: string | null; service_slug: string }) =>
-  r.service_title ?? (r.service_slug === "other" ? "Diğer" : r.service_slug);
+  topicLabel(r.service_slug, r.service_title);

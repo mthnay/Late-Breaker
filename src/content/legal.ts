@@ -33,8 +33,8 @@ function privacyTr({ company, address, email }: Ctx): LegalDoc {
       {
         heading: "2. İşlenen kişisel veriler",
         items: [
-          "Kimlik ve iletişim bilgileri: ad soyad, e-posta adresi, şirket adı",
-          "Talep bilgileri: ilgilendiğiniz hizmet, tahmini bütçe, mesajınız",
+          "Kimlik ve iletişim bilgileri: ad soyad, e-posta adresi, telefon numarası (isteğe bağlı), kulüp veya şirket adı",
+          "Talep bilgileri: talep konusu (program, sponsorluk, basın vb.), araç ve sürüş deneyimi bilgisi (isteğe bağlı), mesajınız",
           "İşlem güvenliği bilgileri: IP adresi, talebin gönderildiği tarih ve saat",
         ],
       },
@@ -104,8 +104,8 @@ function privacyEn({ company, address, email }: Ctx): LegalDoc {
       {
         heading: "2. Data we process",
         items: [
-          "Identity and contact details: full name, email address, company name",
-          "Request details: the service you are interested in, estimated budget, your message",
+          "Identity and contact details: full name, email address, phone number (optional), club or company name",
+          "Request details: topic of your request (programme, sponsorship, press, etc.), vehicle and riding/driving experience (optional), your message",
           "Security data: IP address, date and time of the request",
         ],
       },

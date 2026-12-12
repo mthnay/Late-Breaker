@@ -7,7 +7,7 @@ export default async function OrganizationJsonLd({ description }: { description:
   const s = await getSettings();
   const data = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "SportsOrganization",
     name: site.name,
     ...(s.legal_name ? { legalName: s.legal_name } : {}),
     url: site.url,

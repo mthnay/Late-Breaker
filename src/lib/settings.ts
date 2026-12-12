@@ -6,13 +6,16 @@ import { SETTING_KEYS, type Settings } from "./settings-schema";
 
 export const SETTINGS_TAG = "settings";
 
-function withDefaults(stored: Partial<Settings>): Settings {
-  const s = Object.fromEntries(SETTING_KEYS.map((k) => [k, stored[k] ?? ""])) as Settings;
+/** Settings plus values managed outside the settings form (e.g. the hero photo's media id). */
+export type SiteSettings = Settings & { hero_image: string };
+
+function withDefaults(stored: Partial<SiteSettings>): SiteSettings {
+  const s = Object.fromEntries([...SETTING_KEYS, "hero_image"].map((k) => [k, stored[k as keyof SiteSettings] ?? ""])) as SiteSettings;
   if (!s.contact_email) s.contact_email = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
   return s;
 }
 
-async function loadSettings(): Promise<Settings> {
+async function loadSettings(): Promise<SiteSettings> {
   const { rows } = await query<{ key: string; value: string }>("SELECT key, value FROM site_settings");
   return withDefaults(Object.fromEntries(rows.map((r) => [r.key, r.value])));
 }
@@ -28,7 +31,7 @@ async function cachedSettings() {
  * Settings for the public site: request-time (no DB needed at build), then cached.
  * Falls back to defaults if the database is unreachable, so the page still renders.
  */
-export async function getSettings(): Promise<Settings> {
+export async function getSettings(): Promise<SiteSettings> {
   await connection();
   try {
     return await cachedSettings();
@@ -49,4 +52,17 @@ export async function saveSettings(values: Settings) {
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
     [keys, keys.map((k) => values[k])],
   );
+}
+
+/** Stores (or clears) the home page hero photo's media id. */
+export async function setHeroImage(id: string | null) {
+  if (id) {
+    await query(
+      `INSERT INTO site_settings (key, value) VALUES ('hero_image', $1)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
+      [id],
+    );
+  } else {
+    await query("DELETE FROM site_settings WHERE key = 'hero_image'");
+  }
 }

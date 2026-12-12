@@ -18,9 +18,10 @@ export const SETTING_GROUPS = [
     title: "Sosyal medya",
     fields: [
       { key: "instagram", label: "Instagram", type: "url", placeholder: "https://instagram.com/..." },
-      { key: "linkedin", label: "LinkedIn", type: "url", placeholder: "https://linkedin.com/company/..." },
+      { key: "youtube", label: "YouTube", type: "url", placeholder: "https://youtube.com/@..." },
+      { key: "tiktok", label: "TikTok", type: "url", placeholder: "https://tiktok.com/@..." },
       { key: "x", label: "X (Twitter)", type: "url", placeholder: "https://x.com/..." },
-      { key: "github", label: "GitHub", type: "url", placeholder: "https://github.com/..." },
+      { key: "linkedin", label: "LinkedIn", type: "url", placeholder: "https://linkedin.com/company/..." },
     ],
   },
   {
@@ -41,7 +42,7 @@ export type Settings = Record<SettingKey, string>;
 export const SETTING_FIELDS = SETTING_GROUPS.flatMap((g) => g.fields as readonly { key: SettingKey; type: SettingType }[]);
 export const SETTING_KEYS = SETTING_FIELDS.map((f) => f.key);
 
-export const SOCIAL_KEYS = ["instagram", "linkedin", "x", "github"] as const satisfies readonly SettingKey[];
+export const SOCIAL_KEYS = ["instagram", "youtube", "tiktok", "x", "linkedin"] as const satisfies readonly SettingKey[];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

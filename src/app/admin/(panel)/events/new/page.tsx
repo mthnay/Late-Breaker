@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import { BackLink } from "@/components/admin/ContentList";
+import EventForm from "@/components/admin/EventForm";
+import { requireAdmin } from "@/lib/auth";
+import { listDriverOptions } from "@/lib/drivers";
+
+export const metadata: Metadata = { title: "Yeni etkinlik" };
+
+export default async function NewEventPage() {
+  await requireAdmin();
+  const drivers = await listDriverOptions();
+  return (
+    <>
+      <BackLink href="/admin/events">Takvim & sonuçlar</BackLink>
+      <h1 className="mt-4 mb-6 text-2xl font-semibold tracking-tight">Yeni etkinlik</h1>
+      <EventForm
+        drivers={drivers}
+        initial={{
+          slug: "",
+          kind: "race",
+          discipline: "moto",
+          starts_at: "",
+          ends_at: "",
+          venue: "",
+          city: "",
+          country: "TR",
+          title_tr: "",
+          title_en: "",
+          summary_tr: "",
+          summary_en: "",
+          body_tr: "",
+          body_en: "",
+          registration_url: "",
+          image_id: null,
+          is_active: true,
+          results: [],
+        }}
+      />
+    </>
+  );
+}

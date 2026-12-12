@@ -1,55 +1,56 @@
-// Inserts the default services. Existing slugs are left untouched, so it is safe to re-run.
+// Inserts the default programmes (services table). Existing slugs are left untouched, so it is safe to re-run.
 // Usage: npm run db:seed
 import { connect } from "./_db.mjs";
 
+// Starter programmes (academy / track days). Edit texts and add prices in /admin/services.
 const services = [
   {
-    slug: "web-development", icon: "web",
-    title_tr: "Web Tasarım & Geliştirme", title_en: "Web Design & Development",
-    summary_tr: "Hızlı, erişilebilir ve SEO uyumlu kurumsal siteler ve web uygulamaları.",
-    summary_en: "Fast, accessible and SEO-friendly corporate sites and web applications.",
-    features_tr: ["Özel arayüz tasarımı", "Next.js / React", "Mobil uyumlu", "İçerik yönetimi (CMS)"],
-    features_en: ["Custom UI design", "Next.js / React", "Fully responsive", "Content management (CMS)"],
+    slug: "motosiklet-pist-gunu", icon: "moto",
+    title_tr: "Motosiklet Pist Günü", title_en: "Motorcycle Track Day",
+    summary_tr: "Kendi motosikletinizle, seviyenize göre ayrılmış gruplarda güvenli ve serbest pist seansları.",
+    summary_en: "Ride your own bike in safe, open track sessions with groups split by experience level.",
+    features_tr: ["Başlangıç, orta ve ileri seviye grupları", "Sürüş öncesi brifing", "Zaman ölçümü", "Pist görevlileri ve sağlık ekibi"],
+    features_en: ["Beginner, intermediate and advanced groups", "Pre-session briefing", "Lap timing", "Marshals and medical team"],
   },
   {
-    slug: "e-commerce", icon: "cart",
-    title_tr: "E-Ticaret Çözümleri", title_en: "E-Commerce Solutions",
-    summary_tr: "Ödeme, kargo ve stok entegrasyonlarıyla satışa hazır online mağazalar.",
-    summary_en: "Sales-ready online stores with payment, shipping and inventory integrations.",
-    features_tr: ["Sanal POS entegrasyonu", "Ürün & stok yönetimi", "Kampanya altyapısı", "Pazaryeri entegrasyonu"],
-    features_en: ["Payment gateway integration", "Product & stock management", "Promotions engine", "Marketplace integrations"],
+    slug: "motosiklet-akademisi", icon: "helmet",
+    title_tr: "Motosiklet Sürüş Akademisi", title_en: "Motorcycle Riding Academy",
+    summary_tr: "Temel pist tekniğinden yarış hazırlığına: teori, eğitmen eşliğinde pist ve veri analizi.",
+    summary_en: "From basic track technique to race preparation: theory, coached track time and data analysis.",
+    features_tr: ["Gövde pozisyonu ve frenleme", "İdeal çizgi ve viraj tekniği", "Bire bir eğitmen geri bildirimi", "Video ve veri analizi"],
+    features_en: ["Body position and braking", "Racing line and cornering", "One-to-one instructor feedback", "Video and data analysis"],
   },
   {
-    slug: "api-development", icon: "code",
-    title_tr: "API & Backend Geliştirme", title_en: "API & Backend Development",
-    summary_tr: "Mobil ve web uygulamalarınız için güvenli, belgelenmiş REST ve GraphQL servisleri.",
-    summary_en: "Secure, documented REST and GraphQL services for your web and mobile apps.",
-    features_tr: ["REST / GraphQL", "Kimlik doğrulama", "OpenAPI dokümantasyonu", "Üçüncü parti entegrasyonlar"],
-    features_en: ["REST / GraphQL", "Authentication", "OpenAPI documentation", "Third-party integrations"],
+    slug: "otomobil-pist-egitimi", icon: "wheel",
+    title_tr: "Otomobil Pist Eğitimi", title_en: "Car Track Training",
+    summary_tr: "Otomobilinizle pistte kontrolü, frenlemeyi ve doğru çizgiyi eğitmen eşliğinde öğrenin.",
+    summary_en: "Learn car control, braking and the right line on track with an instructor.",
+    features_tr: ["Araç kontrolü ve ağırlık transferi", "Frenleme noktaları", "Yan koltukta eğitmen", "Güvenlik ekipmanı kontrolü"],
+    features_en: ["Car control and weight transfer", "Braking points", "Instructor in the passenger seat", "Safety equipment check"],
   },
   {
-    slug: "cloud-hosting", icon: "cloud",
-    title_tr: "Bulut & Hosting", title_en: "Cloud & Hosting",
-    summary_tr: "Otomatik ölçeklenen, izlenen ve yedeklenen bulut altyapısı kurulumu.",
-    summary_en: "Auto-scaling, monitored and backed-up cloud infrastructure setup.",
-    features_tr: ["AWS / Vercel / Docker", "CI/CD hatları", "SSL & CDN", "Yedekleme ve izleme"],
-    features_en: ["AWS / Vercel / Docker", "CI/CD pipelines", "SSL & CDN", "Backups & monitoring"],
+    slug: "drift-deneyimi", icon: "tire",
+    title_tr: "Drift & Kontrol Deneyimi", title_en: "Drift & Car Control Experience",
+    summary_tr: "Kontrollü kayma, toparlama ve araç hâkimiyeti üzerine eğlenceli ve öğretici bir gün.",
+    summary_en: "A fun and educational day on controlled slides, recovery and car handling.",
+    features_tr: ["Islak zemin ve kayma pratiği", "Kademeli egzersizler", "Eğitmen gözetimi"],
+    features_en: ["Wet surface and slide practice", "Step-by-step exercises", "Instructor supervision"],
   },
   {
-    slug: "seo-performance", icon: "chart",
-    title_tr: "SEO & Performans", title_en: "SEO & Performance",
-    summary_tr: "Core Web Vitals iyileştirmeleri ve teknik SEO ile daha fazla görünürlük.",
-    summary_en: "More visibility through Core Web Vitals improvements and technical SEO.",
-    features_tr: ["Teknik SEO denetimi", "Hız optimizasyonu", "Yapısal veri", "Analitik kurulumu"],
-    features_en: ["Technical SEO audit", "Speed optimization", "Structured data", "Analytics setup"],
+    slug: "kurumsal-etkinlik", icon: "users",
+    title_tr: "Kurumsal Pist Etkinlikleri", title_en: "Corporate Track Events",
+    summary_tr: "Ekipler ve müşteriler için pist deneyimi, yarış simülasyonu ve ikramlı özel organizasyonlar.",
+    summary_en: "Private events for teams and clients: track experience, race simulation and hospitality.",
+    features_tr: ["Size özel program", "Eğitmenli pist turları", "Ödül töreni ve fotoğraf çekimi"],
+    features_en: ["Tailored programme", "Instructor-led track laps", "Award ceremony and photo shoot"],
   },
   {
-    slug: "maintenance", icon: "tool",
-    title_tr: "Bakım & Destek", title_en: "Maintenance & Support",
-    summary_tr: "Güncellemeler, güvenlik yamaları ve sürekli iyileştirme ile sorunsuz çalışma.",
-    summary_en: "Updates, security patches and continuous improvement for smooth operation.",
-    features_tr: ["Güvenlik güncellemeleri", "Uptime takibi", "Aylık raporlama", "Öncelikli destek"],
-    features_en: ["Security updates", "Uptime monitoring", "Monthly reports", "Priority support"],
+    slug: "yaris-destek", icon: "tool",
+    title_tr: "Yarış Destek Paketi", title_en: "Race Support Package",
+    summary_tr: "Şampiyonaya katılmak isteyen sporculara teknik destek, pit ekibi ve lojistik.",
+    summary_en: "Technical support, pit crew and logistics for riders and drivers entering championships.",
+    features_tr: ["Pit ekibi ve teknik destek", "Lastik ve set-up danışmanlığı", "Lojistik ve paddock alanı"],
+    features_en: ["Pit crew and technical support", "Tyre and set-up advice", "Logistics and paddock space"],
   },
 ];
 
@@ -65,7 +66,7 @@ try {
     );
     inserted += res.rowCount;
   }
-  console.log(`${inserted} hizmet eklendi (${services.length - inserted} zaten vardı).`);
+  console.log(`${inserted} program eklendi (${services.length - inserted} zaten vardı).`);
 } finally {
   await client.end();
 }

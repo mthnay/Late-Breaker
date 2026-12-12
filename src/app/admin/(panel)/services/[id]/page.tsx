@@ -5,7 +5,7 @@ import ServiceForm from "@/components/admin/ServiceForm";
 import { requireAdmin } from "@/lib/auth";
 import { getService } from "@/lib/services";
 
-export const metadata: Metadata = { title: "Hizmeti düzenle" };
+export const metadata: Metadata = { title: "Programı düzenle" };
 
 export default async function EditServicePage({ params }: PageProps<"/admin/services/[id]">) {
   await requireAdmin();
@@ -16,7 +16,7 @@ export default async function EditServicePage({ params }: PageProps<"/admin/serv
   return (
     <>
       <Link href="/admin/services" className="text-sm text-slate-500 hover:text-slate-900">
-        ← Hizmetler
+        ← Programlar
       </Link>
       <h1 className="mt-4 mb-6 text-2xl font-semibold tracking-tight">{service.title_tr}</h1>
       <ServiceForm initial={service} />

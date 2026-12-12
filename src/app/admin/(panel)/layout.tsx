@@ -11,17 +11,26 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           </span>
           Yönetim
         </div>
-        <nav className="flex gap-1 px-3 pb-3 text-sm md:flex-col">
-          <Link href="/admin" className="rounded-lg px-3 py-2 hover:bg-slate-100">
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 text-sm md:flex-col">
+          <Link href="/admin" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Talepler
           </Link>
-          <Link href="/admin/services" className="rounded-lg px-3 py-2 hover:bg-slate-100">
-            Hizmetler
+          <Link href="/admin/events" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Takvim & sonuçlar
           </Link>
-          <Link href="/admin/projects" className="rounded-lg px-3 py-2 hover:bg-slate-100">
-            Projeler
+          <Link href="/admin/team" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Takım
           </Link>
-          <Link href="/admin/settings" className="rounded-lg px-3 py-2 hover:bg-slate-100">
+          <Link href="/admin/news" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Haberler
+          </Link>
+          <Link href="/admin/services" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Programlar
+          </Link>
+          <Link href="/admin/sponsors" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Sponsorlar
+          </Link>
+          <Link href="/admin/settings" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Ayarlar
           </Link>
           <a href="/tr" target="_blank" className="rounded-lg px-3 py-2 text-slate-500 hover:bg-slate-100">

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/tr";
-import { site } from "@/lib/site";
+import Logo from "./Logo";
 
 type HeaderProps = { lang: Locale; nav: Dictionary["nav"] };
 
@@ -21,79 +21,125 @@ export function HeaderFallback(props: HeaderProps) {
 
 function HeaderView({ lang, nav, pathname }: HeaderProps & { pathname: string | null }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const other: Locale = lang === "tr" ? "en" : "tr";
   const switchHref = pathname?.replace(/^\/(tr|en)(?=\/|$)/, `/${other}`) || `/${other}`;
 
+  // Transparent over the hero, solid once the page scrolls.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Close the mobile menu on navigation, and lock page scroll while it is open.
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    setOpen(false);
+  }
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
+
   const links = [
-    { href: `/${lang}`, label: nav.home },
-    { href: `/${lang}/services`, label: nav.services },
-    { href: `/${lang}/projects`, label: nav.projects },
-    { href: `/${lang}/about`, label: nav.about },
+    { href: `/${lang}/calendar`, label: nav.calendar },
+    { href: `/${lang}/results`, label: nav.results },
+    { href: `/${lang}/team`, label: nav.team },
+    { href: `/${lang}/academy`, label: nav.academy },
+    { href: `/${lang}/news`, label: nav.news },
     { href: `/${lang}/contact`, label: nav.contact },
   ];
-  const isActive = (href: string) =>
-    pathname !== null && (href === `/${lang}` ? pathname === href : pathname.startsWith(href));
+  const isActive = (href: string) => pathname !== null && pathname.startsWith(href);
 
   const rememberLocale = () => {
     document.cookie = `${LOCALE_COOKIE}=${other}; path=/; max-age=31536000; samesite=lax`;
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href={`/${lang}`} className="flex items-center gap-2 font-semibold tracking-tight">
-          <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white">
-            LB
-          </span>
-          {site.name}
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        // No backdrop-filter while the menu is open: it would trap the fixed full-screen menu inside the header.
+        open
+          ? "bg-ink"
+          : scrolled
+            ? "bg-ink/90 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-xl"
+            : "bg-gradient-to-b from-ink/80 to-transparent"
+      }`}
+    >
+      <div className={`container-page relative z-10 flex items-center justify-between gap-4 transition-all duration-500 ${scrolled ? "h-16" : "h-20"}`}>
+        <Link href={`/${lang}`} aria-label="Late Breaker">
+          <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+        <nav className="hidden items-center lg:flex" aria-label="Main">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? "page" : undefined}
-              className="rounded-full px-3.5 py-2 text-sm text-slate-600 transition hover:text-slate-900 aria-[current=page]:bg-slate-100 aria-[current=page]:text-slate-900"
+              className="group relative px-4 py-2 font-display text-[15px] font-bold tracking-[0.12em] text-white/70 uppercase italic transition hover:text-white aria-[current=page]:text-white"
             >
               {l.label}
+              <span className="absolute inset-x-4 -bottom-0.5 h-0.5 origin-left scale-x-0 -skew-x-12 bg-brand-600 transition-transform duration-300 group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Link href={switchHref} hrefLang={other} onClick={rememberLocale} className="btn text-slate-600 hover:text-slate-900">
+        <div className="hidden items-center gap-3 lg:flex">
+          <Link
+            href={switchHref}
+            hrefLang={other}
+            onClick={rememberLocale}
+            aria-label={nav.switchLanguageLabel}
+            className="px-3 py-2 font-display text-sm font-bold tracking-widest text-white/60 italic transition hover:text-white"
+          >
             {nav.switchLanguage}
           </Link>
-          <Link href={`/${lang}/contact`} className="btn-primary">
+          <Link href={`/${lang}/contact`} className="btn-race px-6 py-2.5 text-sm">
             {nav.cta}
           </Link>
         </div>
 
         <button
           type="button"
-          className="btn-ghost px-3 md:hidden"
+          className="grid size-11 place-items-center lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
+          aria-label={open ? nav.close : nav.menu}
           onClick={() => setOpen((v) => !v)}
         >
-          {nav.menu}
+          <span className="relative block h-3.5 w-7" aria-hidden>
+            <span className={`absolute left-0 h-0.5 w-7 bg-white transition duration-300 ${open ? "top-1.5 rotate-45" : "top-0"}`} />
+            <span className={`absolute top-1.5 left-2 h-0.5 w-5 bg-brand-500 transition duration-300 ${open ? "opacity-0" : ""}`} />
+            <span className={`absolute left-0 h-0.5 w-7 bg-white transition duration-300 ${open ? "top-1.5 -rotate-45" : "top-3"}`} />
+          </span>
         </button>
       </div>
 
-      {open && (
-        <nav id="mobile-nav" className="container-page flex flex-col gap-1 pb-4 md:hidden" aria-label="Mobile">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              aria-current={isActive(l.href) ? "page" : undefined}
-              className="rounded-lg px-3 py-2.5 text-slate-700 aria-[current=page]:bg-slate-100"
-            >
-              {l.label}
-            </Link>
+      {/* Mobile: full-screen menu */}
+      <nav id="mobile-nav" aria-label="Mobile" hidden={!open} className="fixed inset-0 flex h-dvh flex-col bg-ink px-5 pt-24 pb-8 lg:hidden">
+        <div className="carbon pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+        <ul className="relative flex-1 space-y-1">
+          {links.map((l, i) => (
+            <li key={l.href} className={open ? "animate-rise" : ""} style={{ animationDelay: `${60 + i * 50}ms` }}>
+              <Link
+                href={l.href}
+                onClick={() => setOpen(false)}
+                aria-current={isActive(l.href) ? "page" : undefined}
+                className="display flex items-baseline gap-4 py-2 text-5xl text-white/85 aria-[current=page]:text-brand-500"
+              >
+                <span className="text-sm text-white/30">0{i + 1}</span>
+                {l.label}
+              </Link>
+            </li>
           ))}
+        </ul>
+        <div className="relative flex items-center justify-between gap-4">
           <Link
             href={switchHref}
             hrefLang={other}
@@ -101,12 +147,15 @@ function HeaderView({ lang, nav, pathname }: HeaderProps & { pathname: string | 
               rememberLocale();
               setOpen(false);
             }}
-            className="rounded-lg px-3 py-2.5 text-slate-500"
+            className="font-display text-lg font-bold tracking-widest text-white/60 italic"
           >
-            {nav.switchLanguage}
+            {nav.switchLanguageLabel}
           </Link>
-        </nav>
-      )}
+          <Link href={`/${lang}/contact`} onClick={() => setOpen(false)} className="btn-race">
+            {nav.cta}
+          </Link>
+        </div>
+      </nav>
     </header>
   );
 }

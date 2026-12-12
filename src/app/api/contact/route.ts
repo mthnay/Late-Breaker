@@ -1,5 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
-import { parseContact } from "@/lib/contact";
+import { isFixedTopic, parseContact } from "@/lib/contact";
 import { notifyNewRequest } from "@/lib/mailer";
 import { rateLimit } from "@/lib/rate-limit";
 import { insertRequest } from "@/lib/requests";
@@ -7,7 +7,7 @@ import { isActiveServiceSlug } from "@/lib/services";
 
 /**
  * POST /api/contact
- * Body (JSON): { name, email, company?, service, budget?, message, consent, locale? }
+ * Body (JSON): { name, email, phone?, company?, service, details?, message, consent, locale? }
  *
  * Valid requests are stored in the contact_requests table (see /admin).
  * After the response is sent, the owner is emailed (SMTP + notify address in /admin/settings)
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   if (data.website) return NextResponse.json({ ok: true }, { status: 201 });
 
   try {
-    if (!errors.service && data.service !== "other" && !(await isActiveServiceSlug(data.service))) {
+    if (!errors.service && !isFixedTopic(data.service) && !(await isActiveServiceSlug(data.service))) {
       errors.service = true;
     }
     if (Object.keys(errors).length > 0) {

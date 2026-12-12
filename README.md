@@ -1,9 +1,11 @@
-# Late Breaker — Web Hizmetleri Sitesi
+# Late Breaker — Motor Sporları Sitesi
 
-İki dilli (TR / EN) web hizmetleri sitesi, API'si ve yönetim paneli.
+Motosiklet ve otomobil yarış takımı, akademi / pist günleri ve organizasyonlar için iki dilli (TR / EN) site, API ve yönetim paneli.
 **Next.js 16 · Tailwind CSS 4 · TypeScript · PostgreSQL**
 
-- **Hizmetler** ve **projeler (referanslar)** veritabanında tutulur, panelden düzenlenir; değişiklik kaydedildiği anda sitede görünür.
+- Koyu yarış teması: büyük italik başlıklar, hız çizgileri, kendini çizen pist animasyonu, canlı geri sayım, kayan sonuç ve sponsor şeritleri, kaydırınca beliren bölümler. `prefers-reduced-motion` açık olan ziyaretçilerde animasyonlar kapanır.
+- **Takvim** (yarış, pist günü, eğitim) ve **sonuçlar** panelden girilir; **puan durumu**, sporcu istatistikleri ve ana sayfadaki rakamlar girilen sonuçlardan otomatik hesaplanır.
+- **Takım** (sporcu profilleri), **haberler** (zamanlanmış yayın destekli), **akademi programları** (fiyat etiketiyle) ve **sponsorlar** veritabanında tutulur; değişiklik kaydedildiği anda sitede görünür. Boş bölümler sitede gizlenir.
 - **İletişim talepleri** veritabanına kaydedilir, panelden takip edilir ve isteğe bağlı olarak e-postayla bildirilir.
 - **Site ayarları** (e-posta, telefon, WhatsApp, adres, sosyal medya, yasal unvan) panelden düzenlenir.
 - **KVKK aydınlatma metni** ve **çerez politikası** sayfaları, site haritası, robots.txt, paylaşım görseli ve schema.org verisi hazır.
@@ -55,7 +57,7 @@ Sitenin sayfasında **Node.js** bölümünü açın:
 Sırasıyla **NPM install** düğmesine basın, ardından **Run script** ile şunları çalıştırın:
 
 ```bash
-npm run setup     # tabloları oluşturur + varsayılan hizmetleri ekler
+npm run setup     # tabloları oluşturur + örnek akademi programlarını ekler
 npm run build     # siteyi derler
 ```
 
@@ -76,14 +78,20 @@ Panel adresi: `https://alanadiniz.com/admin`
 
 ### 6. İlk ayarlar (panelden)
 
-1. **Ayarlar:** e-posta, telefon, WhatsApp, adres, sosyal medya, yasal şirket unvanı ve bildirim e-postasını girin. **Test e-postası gönder** ile SMTP'yi deneyin.
-2. **Projeler:** referans çalışmalarınızı görselleriyle ekleyin. "Ana sayfada öne çıkar" işaretlileri ana sayfada görünür (hiç yoksa o bölüm gizlenir).
-3. **Hizmetler:** metinleri kendi hizmetlerinize göre düzenleyin.
-4. **KVKK metni:** `/tr/privacy` sayfasındaki metin genel bir şablondur ve ayarlardaki unvan/adresle doldurulur. Yayına almadan önce bir hukukçuya kontrol ettirmenizi öneririz (metin `src/content/legal.ts` içinde).
+1. **Ayarlar:** e-posta, telefon, WhatsApp, adres, sosyal medya (Instagram, YouTube, TikTok, X, LinkedIn), yasal şirket unvanı ve bildirim e-postasını girin. **Test e-postası gönder** ile SMTP'yi deneyin. Aynı sayfadan ana sayfanın arka plan fotoğrafını yükleyin.
+2. **Takım:** sporcuları fotoğraf, numara, branş ve araç bilgisiyle ekleyin.
+3. **Takvim & sonuçlar:** etkinlikleri ekleyin (saatler Türkiye saatidir). Yarıştan sonra etkinliği açıp sonuç tablosunu doldurun: takım sporcularını listeden seçin, diğerlerinin adını yazın; "Puanları sıraya göre doldur" 25-20-16… puanlarını yazar. "Sınıf" alanı (ör. Supersport 600) puan durumunu kategorilere ayırır.
+4. **Programlar:** örnek akademi / pist günü metinlerini kendi programlarınıza göre düzenleyin, fiyat etiketi ekleyin.
+5. **Haberler** ve **Sponsorlar:** ilk içerikleri ekleyin (logolar sitede beyaz tonda gösterilir; şeffaf PNG önerilir).
+6. **KVKK metni:** `/tr/privacy` sayfasındaki metin genel bir şablondur ve ayarlardaki unvan/adresle doldurulur. Yayına almadan önce bir hukukçuya kontrol ettirmenizi öneririz (metin `src/content/legal.ts` içinde).
 
 ### Güncelleme
 
 Yeni kodu yükledikten sonra: **NPM install** → `npm run db:migrate` → `npm run build` → **Restart App**.
+
+> **Web hizmetleri sürümünden geçiş:** `003_motorsport.sql` eski `projects` tablosunu `posts` (haberler) olarak yeniden adlandırır, iletişim formundaki bütçe alanını "araç / deneyim" alanına çevirir ve eski 6 varsayılan web hizmetini **yalnızca hiç düzenlenmemişse** siler. Düzenlediğiniz eski hizmetler kalır; onları **Programlar** sayfasından silin. Ardından `npm run db:seed` örnek motor sporları programlarını ekler. Eski `/services`, `/projects`, `/about` adresleri yeni sayfalara yönlendirilir.
+
+> Derleme sırasında yazı tipleri (Barlow) Google Fonts'tan indirilir; sunucunun derleme anında internete çıkabilmesi gerekir.
 
 > cPanel kullanıyorsanız adımlar aynıdır: **Setup Node.js App** ekranında başlangıç dosyası olarak `server.js` seçin.
 
@@ -94,7 +102,7 @@ Yeni kodu yükledikten sonra: **NPM install** → `npm run db:migrate` → `npm 
 ```bash
 npm install
 cp .env.example .env          # DATABASE_URL ve SESSION_SECRET'i doldurun
-npm run setup                 # tablolar + varsayılan hizmetler
+npm run setup                 # tablolar + örnek programlar
 npm run admin:create -- admin # yönetici
 npm run dev                   # http://localhost:3000
 ```
@@ -107,7 +115,7 @@ npm run dev                   # http://localhost:3000
 | `npm run build` | Production derlemesi (veritabanı bağlantısı gerektirmez) |
 | `npm start` | Derlenmiş siteyi `server.js` ile başlatır (`PORT`, varsayılan 3000) |
 | `npm run db:migrate` | `db/migrations/*.sql` içindeki uygulanmamış değişiklikleri uygular |
-| `npm run db:seed` | Varsayılan 6 hizmeti ekler (var olanlara dokunmaz) |
+| `npm run db:seed` | 6 örnek akademi / pist günü programını ekler (var olanlara dokunmaz) |
 | `npm run setup` | migrate + seed |
 | `npm run admin:create -- <ad>` | Yönetici ekler / şifresini sıfırlar |
 
@@ -115,8 +123,12 @@ npm run dev                   # http://localhost:3000
 
 | Tablo | İçerik |
 | --- | --- |
-| `services` | Hizmetler (TR/EN başlık, özet, özellikler, ikon, sıra, yayında mı) |
-| `projects` | Projeler / referanslar (TR/EN metinler, müşteri, yıl, etiketler, görsel, öne çıkan) |
+| `events` | Takvim: yarış, pist günü, eğitim (tarih, pist, branş, kayıt bağlantısı, TR/EN metinler, görsel) |
+| `results` | Etkinlik sonuçları (sporcu veya isim, takım, sınıf, sıra, DNF/DNS/DSQ, süre, puan) |
+| `drivers` | Takım sporcuları (numara, branş, araç, ülke, TR/EN rol ve biyografi, fotoğraf) |
+| `posts` | Haberler (kategori, yayın tarihi, manşet, TR/EN metinler, kapak görseli) |
+| `services` | Akademi programları (TR/EN başlık, özet, içerik, fiyat etiketi, ikon, sıra) |
+| `sponsors` | Sponsorlar (seviye, logo, bağlantı, sıra) |
 | `media` | Yüklenen görseller (veritabanında saklanır; yedeklemeye dahildir, yeniden yüklemede kaybolmaz) |
 | `site_settings` | Panelden düzenlenen site ayarları |
 | `contact_requests` | İletişim formu talepleri (durum: `new`, `read`, `archived`) |
@@ -130,12 +142,12 @@ npm run dev                   # http://localhost:3000
 | Uç nokta | Açıklama |
 | --- | --- |
 | `GET /api/health` | Uygulama ve veritabanı durumu (veritabanına ulaşılamazsa `503`) |
-| `GET /api/services?lang=tr\|en` | Yayındaki hizmetler (JSON) |
+| `GET /api/services?lang=tr\|en` | Yayındaki programlar (JSON) |
 | `GET /media/<id>` | Yüklenen görsel (kalıcı önbellekli) |
 | `GET /sitemap.xml`, `/robots.txt` | Arama motorları için |
-| `POST /api/contact` | İletişim formu: `{ name, email, company?, service, budget?, message, consent, locale? }` |
+| `POST /api/contact` | İletişim formu: `{ name, email, phone?, company?, service, details?, message, consent, locale? }` |
 
-`/api/contact` alanları doğrular (hatalı alanlar `422` ile döner), hizmetin veritabanında yayında olup olmadığını kontrol eder, aynı IP'den 10 dakikada en fazla 5 istek kabul eder (`429`), bot tuzağı içerir ve talebi `contact_requests` tablosuna yazar. Yanıt gönderildikten sonra SMTP ayarlıysa size bildirim e-postası atar (e-postayı yanıtlamak doğrudan müşteriye gider) ve `CONTACT_WEBHOOK_URL` tanımlıysa bir kopyasını oraya gönderir.
+`/api/contact` alanları doğrular (hatalı alanlar `422` ile döner), konunun (yayındaki bir program ya da `sponsorship`, `press`, `other`) geçerli olup olmadığını kontrol eder, aynı IP'den 10 dakikada en fazla 5 istek kabul eder (`429`), bot tuzağı içerir ve talebi `contact_requests` tablosuna yazar. Yanıt gönderildikten sonra SMTP ayarlıysa size bildirim e-postası atar (e-postayı yanıtlamak doğrudan müşteriye gider) ve `CONTACT_WEBHOOK_URL` tanımlıysa bir kopyasını oraya gönderir.
 
 ## Güvenlik notları
 
@@ -163,4 +175,4 @@ src/
   app/api/                # API uçları
 ```
 
-Sitedeki sabit metinler (başlıklar, süreç, hakkımızda vb.) `src/i18n/dictionaries/tr.ts` ve `en.ts` dosyalarındadır.
+Sitedeki sabit metinler (ana sayfa sloganı, akademi adımları, takım tanıtımı vb.) `src/i18n/dictionaries/tr.ts` ve `en.ts` dosyalarındadır. Renkler ve animasyonlar `src/app/globals.css` içindedir.

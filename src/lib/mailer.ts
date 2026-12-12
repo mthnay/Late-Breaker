@@ -2,6 +2,7 @@ import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
 import { query } from "./db";
 import { getSettingsFresh } from "./settings";
+import { topicLabel } from "./format";
 import { site } from "./site";
 
 /** SMTP comes from environment variables (secrets never live in the database). */
@@ -30,9 +31,10 @@ export type NewRequestMail = {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   service: string;
-  budget?: string;
+  details?: string;
   message: string;
   locale?: string;
 };
@@ -47,15 +49,16 @@ export async function notifyNewRequest(lead: NewRequestMail) {
   if (!notify_email) return;
 
   const { rows } = await query<{ title_tr: string }>("SELECT title_tr FROM services WHERE slug = $1", [lead.service]);
-  const service = rows[0]?.title_tr ?? (lead.service === "other" ? "Diğer" : lead.service);
+  const service = topicLabel(lead.service, rows[0]?.title_tr);
   const adminUrl = `${site.url.replace(/\/$/, "")}/admin/requests/${lead.id}`;
 
   const fields: [string, string][] = [
     ["Ad Soyad", lead.name],
     ["E-posta", lead.email],
-    ["Şirket", lead.company ?? "—"],
-    ["Hizmet", service],
-    ["Bütçe", lead.budget ?? "—"],
+    ["Telefon", lead.phone ?? "—"],
+    ["Kulüp / Şirket", lead.company ?? "—"],
+    ["Konu", service],
+    ["Araç / deneyim", lead.details ?? "—"],
     ["Dil", (lead.locale ?? "—").toUpperCase()],
   ];
 
@@ -80,7 +83,7 @@ export async function notifyNewRequest(lead: NewRequestMail) {
     .join("")}</table>
   <p style="margin:20px 0 6px;color:#64748b">Mesaj</p>
   <div style="white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px">${esc(lead.message)}</div>
-  <p style="margin-top:24px"><a href="${esc(adminUrl)}" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Panelde aç</a></p>
+  <p style="margin-top:24px"><a href="${esc(adminUrl)}" style="background:#e10600;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Panelde aç</a></p>
   <p style="color:#94a3b8;font-size:13px;margin-top:24px">Bu e-postayı yanıtlarsanız doğrudan ${esc(lead.email)} adresine gider.</p>
 </div>`;
 
