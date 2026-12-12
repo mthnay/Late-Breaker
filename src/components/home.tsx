@@ -37,7 +37,7 @@ type P = { lang: Locale; dict: Dictionary };
 export function Hero({ lang, dict, children }: P & { children?: React.ReactNode }) {
   const h = dict.hero;
   return (
-    <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-28">
+    <section data-scroll="leave" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink pt-28">
       {/* Background: optional photo, carbon texture, red glow, diagonal slab, track line */}
       <Suspense fallback={null}>
         <HeroImage />
@@ -45,7 +45,7 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
       <div className="carbon absolute inset-0 -z-10 opacity-80" aria-hidden />
       <div className="absolute top-1/3 -left-1/4 -z-10 size-[60rem] rounded-full bg-brand-600/25 blur-[160px] light:bg-brand-600/10" aria-hidden />
       <div
-        className="absolute inset-y-0 right-[-10%] -z-10 hidden w-[55%] -skew-x-[16deg] bg-gradient-to-b from-brand-600/90 to-brand-700/60 lg:block"
+        className="scene-hero-slab absolute inset-y-0 right-[-10%] -z-10 hidden w-[55%] -skew-x-[16deg] bg-gradient-to-b from-brand-600/90 to-brand-700/60 lg:block"
         style={{ animation: "wipe 1.1s cubic-bezier(.7,0,.2,1) .15s both" }}
         aria-hidden
       >
@@ -54,7 +54,7 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
       <TrackArt className="absolute inset-0 -z-10 size-full text-white/[0.03] opacity-50" animated />
       <SpeedLines count={9} />
 
-      <div className="container-page grid flex-1 items-center gap-12 pb-16 lg:grid-cols-[1.25fr_1fr]">
+      <div className="scene-hero-content container-page grid flex-1 items-center gap-12 pb-16 lg:grid-cols-[1.25fr_1fr]">
         <div>
           <p className="eyebrow animate-rise">{h.eyebrow}</p>
           <h1 className="display mt-6 text-[clamp(4.2rem,13vw,10.5rem)]">
@@ -74,7 +74,7 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
         <div className="animate-rise [animation-delay:600ms]">{children}</div>
       </div>
 
-      <div className="container-page flex items-center gap-4 pb-8 text-[11px] font-bold tracking-[0.3em] text-white/40 uppercase" aria-hidden>
+      <div className="scene-hero-hint container-page flex items-center gap-4 pb-8 text-[11px] font-bold tracking-[0.3em] text-white/40 uppercase" aria-hidden>
         <span className="relative h-10 w-px overflow-hidden bg-white/15">
           <span className="absolute inset-x-0 top-0 h-1/2 animate-[scroll-hint_1.8s_ease-in-out_infinite] bg-brand-500" />
         </span>
@@ -177,14 +177,15 @@ export function Pillars({ lang, dict }: P) {
             key={p.title}
             href={`/${lang}/${PILLAR_LINKS[i]}`}
             data-reveal
+            data-scroll
             style={{ "--delay": `${i * 90}ms` } as CSSProperties}
             className="group relative overflow-hidden bg-ink p-8 transition-colors duration-500 hover:bg-carbon-800"
           >
             <span className="display text-outline absolute -right-2 -bottom-6 text-9xl transition duration-500 group-hover:text-brand-600/20" aria-hidden>
               0{i + 1}
             </span>
-            <svg viewBox="0 0 24 24" className="size-9 text-brand-500" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d={iconPath(PILLAR_ICONS[i])} />
+            <svg viewBox="0 0 24 24" className="scene-draw size-9 text-brand-500" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d={iconPath(PILLAR_ICONS[i])} pathLength={1} />
             </svg>
             <h2 className="display mt-8 text-3xl">{p.title}</h2>
             <p className="relative mt-3 text-white/55">{p.text}</p>

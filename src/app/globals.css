@@ -261,6 +261,153 @@ body {
   color: transparent;
 }
 
+
+/* ---------- Scroll-linked scenes (see components/scenes.tsx, ScrollScenes in motion.tsx) ----------
+   --p is the element's scroll progress 0 → 1. Base rules are the still layout (no JS or reduced
+   motion); the motion block below turns --p into movement. */
+
+.scene-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(var(--spin, 0deg));
+}
+
+/* Tyre-mark divider */
+.scene-skid-mark span {
+  background: repeating-linear-gradient(100deg, currentColor 0 7px, transparent 7px 13px);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.scene-skid-wheel {
+  left: 88%;
+  translate: -50% -50%;
+}
+
+/* Pit lane: still layout */
+.scene-pit-stage {
+  display: grid;
+  gap: 2.5rem;
+  padding-bottom: 7rem;
+}
+.scene-pit-vehicle {
+  display: flex;
+  justify-content: center;
+}
+/* Still layout: each text sits above its vehicle */
+.scene-pit-copy-moto {
+  order: 1;
+}
+.scene-pit-moto {
+  order: 2;
+}
+.scene-pit-copy-auto {
+  order: 3;
+}
+.scene-pit-car {
+  order: 4;
+}
+.scene-pit-dashes {
+  background: repeating-linear-gradient(90deg, var(--color-white) 0 70px, transparent 70px 160px);
+  opacity: 0.18;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Hero: content drifts down and fades, the red slab slides away */
+  .scene-hero-content {
+    translate: 0 calc(var(--p, 0) * 16vh);
+    opacity: calc(1 - var(--p, 0) * 1.8);
+  }
+  .scene-hero-hint {
+    opacity: calc(1 - var(--p, 0) * 5);
+  }
+  .scene-hero-slab {
+    translate: calc(var(--p, 0) * 30%) 0;
+  }
+
+  /* Photos settle from a slight zoom as they come into view */
+  .scene-zoom {
+    scale: calc(1 + 0.16 * (1 - clamp(0, var(--p, 0.5) * 2.2, 1)));
+  }
+
+  /* Icons draw themselves as they scroll in */
+  .scene-draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - clamp(0, (var(--p, 1) - 0.08) / 0.3, 1));
+  }
+
+  /* Tyre mark: the wheel rolls across and the mark follows it */
+  .scene-skid {
+    --t: clamp(0, (var(--p, 1) - 0.15) / 0.55, 1);
+    --head: calc(-8% + var(--t) * 116%);
+  }
+  .scene-skid-wheel {
+    left: var(--head);
+  }
+  .scene-skid-wheel svg {
+    rotate: calc(var(--t) * 1800deg);
+  }
+  .scene-skid-mark {
+    clip-path: inset(0 calc(100% - var(--head)) 0 0);
+  }
+
+  /* Pit lane: a tall section with a sticky stage; the bike, then the car, drive through */
+  .scene-pit {
+    height: 360vh;
+    --spin: calc(var(--p, 0) * 6000deg);
+  }
+  .scene-pit-stage {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100svh;
+    padding: 0;
+  }
+  .scene-pit-word {
+    translate: calc(4vw - var(--p, 0) * 150vw) 0;
+  }
+  .scene-pit-dashes {
+    background-position-x: calc(var(--p, 0) * -7000px);
+  }
+  .scene-pit-vehicle {
+    position: absolute;
+    left: 50%;
+    bottom: 7%;
+    translate: calc(-50% + (var(--in) - 1 + var(--out)) * 115vw) 0;
+  }
+  .scene-pit-moto {
+    --in: clamp(0, (var(--p, 0) - 0.03) / 0.14, 1);
+    --out: clamp(0, (var(--p, 0) - 0.34) / 0.12, 1);
+    /* Pulls a wheelie on the way out */
+    transform-origin: 22% 96%;
+    rotate: calc(var(--out) * -9deg);
+  }
+  .scene-pit-car {
+    /* Rolls in while the bike is still leaving */
+    --in: clamp(0, (var(--p, 0) - 0.33) / 0.17, 1);
+    --out: clamp(0, (var(--p, 0) - 0.86) / 0.12, 1);
+  }
+  .scene-pit-copy {
+    position: absolute;
+    inset-inline: 0;
+    top: 30%;
+    opacity: var(--o);
+    translate: 0 calc((1 - var(--o)) * 40px);
+    /* Collapses when fully hidden, so a hidden link can never be clicked */
+    scale: 1 clamp(0, var(--o) * 1000, 1);
+  }
+  .scene-pit-copy-moto {
+    --o: min(clamp(0, (var(--p, 0) - 0.1) / 0.07, 1), clamp(0, (0.38 - var(--p, 0)) / 0.05, 1));
+  }
+  .scene-pit-copy-auto {
+    --o: min(clamp(0, (var(--p, 0) - 0.54) / 0.07, 1), clamp(0, (0.93 - var(--p, 0)) / 0.05, 1));
+  }
+  .scene-pit-step-moto {
+    opacity: calc(0.35 + 0.65 * (1 - clamp(0, (var(--p, 0) - 0.44) / 0.04, 1)));
+  }
+  .scene-pit-step-auto {
+    opacity: calc(0.35 + 0.65 * clamp(0, (var(--p, 0) - 0.44) / 0.04, 1));
+  }
+}
+
 /* ---------- Scroll reveal (only when JS runs and motion is welcome) ---------- */
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {

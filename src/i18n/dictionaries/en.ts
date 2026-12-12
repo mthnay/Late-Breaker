@@ -60,6 +60,14 @@ const en: Dictionary = {
     wins: "Wins",
   },
   home: {
+    pit: {
+      label: "Motorcycles and cars",
+      eyebrow: "Two wheels, four wheels",
+      motoText: "Supersport and superstock racing, track days and a riding academy. Throttle, brakes, corners: all on one line.",
+      motoCta: "Motorcycle calendar",
+      autoText: "Track training, drift experiences and race support. The right line, the right braking point, a faster lap.",
+      autoCta: "Car calendar",
+    },
     resultsTicker: "Latest results",
     teamEyebrow: "Team",
     teamTitle: "Faces on the grid",

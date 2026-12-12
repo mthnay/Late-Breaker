@@ -369,12 +369,14 @@ export function NewsCard({ post, lang, dict, index = 0, large = false }: { post:
   const img = mediaUrl(post.image_id);
   return (
     <article data-reveal style={delay(index * 80)} className={`group card-race flex flex-col hover:ring-brand-600/50 ${large ? "lg:col-span-2 lg:row-span-2" : ""}`}>
-      <div className={`relative overflow-hidden bg-carbon-700 ${large ? "aspect-[16/10] lg:aspect-auto lg:flex-1" : "aspect-[16/10]"}`}>
-        {img ? (
-          <Image src={img} alt="" fill unoptimized sizes={large ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"} className="object-cover transition duration-700 group-hover:scale-105" />
-        ) : (
-          <TrackArt className="absolute inset-0 size-full text-white/[0.06]" />
-        )}
+      <div data-scroll className={`relative overflow-hidden bg-carbon-700 ${large ? "aspect-[16/10] lg:aspect-auto lg:flex-1" : "aspect-[16/10]"}`}>
+        <div className="scene-zoom absolute inset-0">
+          {img ? (
+            <Image src={img} alt="" fill unoptimized sizes={large ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"} className="object-cover transition duration-700 group-hover:scale-105" />
+          ) : (
+            <TrackArt className="absolute inset-0 size-full text-white/[0.06]" />
+          )}
+        </div>
         <span className="absolute top-4 left-4 bg-brand-600 text-snow px-2.5 py-1 text-[11px] font-bold tracking-[0.18em] uppercase">
           {dict.categories[post.category]}
         </span>

@@ -196,6 +196,12 @@ function HeaderView({
           </Link>
         </div>
       </nav>
+      {/* Page scroll progress (set by ScrollScenes) */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-brand-700 to-brand-500"
+        style={{ transform: "scaleX(var(--page-p, 0))" }}
+      />
     </header>
   );
 }

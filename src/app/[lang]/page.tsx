@@ -15,6 +15,7 @@ import {
 } from "@/components/home";
 import OrganizationJsonLd from "@/components/OrganizationJsonLd";
 import { CtaBanner } from "@/components/race";
+import { PitLane, SkidDivider } from "@/components/scenes";
 import { alternatesFor, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 
@@ -42,9 +43,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <ResultsTicker {...p} />
       </Suspense>
       <Pillars {...p} />
+      <PitLane {...p} />
       <Suspense fallback={null}>
         <Stats dict={dict} />
       </Suspense>
+      <SkidDivider />
       <Suspense fallback={null}>
         <UpcomingEvents {...p} />
       </Suspense>
@@ -54,6 +57,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Suspense fallback={null}>
         <AcademySection {...p} />
       </Suspense>
+      <SkidDivider reverse />
       <Suspense fallback={null}>
         <LatestNews {...p} />
       </Suspense>

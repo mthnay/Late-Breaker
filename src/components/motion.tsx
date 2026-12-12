@@ -31,6 +31,88 @@ export function RevealObserver() {
   return null;
 }
 
+/**
+ * Scroll-linked scenes (Apple-style): writes the scroll progress of every [data-scroll]
+ * element into its --p custom property (0 → 1), and the page's into --page-p on <html>.
+ * CSS turns --p into motion (wheels turning, tyre marks, vehicles driving through).
+ *   data-scroll="view"  (default) 0 when the top enters at the bottom, 1 when the bottom leaves at the top
+ *   data-scroll="pin"   for tall sections with a sticky stage: 0 at the top, 1 when the end reaches the bottom
+ *   data-scroll="leave" 0 while the top is at the top of the viewport, 1 once it has scrolled out
+ * Does nothing when the visitor prefers reduced motion: the CSS then shows still layouts.
+ */
+export function ScrollScenes() {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    const tracked = new WeakSet<Element>();
+    const visible = new Set<HTMLElement>();
+    let frame = 0;
+
+    const progress = (el: HTMLElement, vh: number) => {
+      const r = el.getBoundingClientRect();
+      const mode = el.dataset.scroll;
+      const p =
+        mode === "pin"
+          ? -r.top / Math.max(1, r.height - vh)
+          : mode === "leave"
+            ? -r.top / Math.max(1, r.height)
+            : (vh - r.top) / (vh + r.height);
+      return Math.min(1, Math.max(0, p));
+    };
+
+    const update = () => {
+      frame = 0;
+      const vh = innerHeight;
+      const max = root.scrollHeight - vh;
+      root.style.setProperty("--page-p", (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(4));
+      for (const el of visible) {
+        if (!el.isConnected) visible.delete(el);
+        else el.style.setProperty("--p", progress(el, vh).toFixed(4));
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const el = e.target as HTMLElement;
+          if (e.isIntersecting) visible.add(el);
+          else {
+            // Leave it at its end state so it does not stop half-way when scrolled past quickly.
+            el.style.setProperty("--p", progress(el, innerHeight).toFixed(4));
+            visible.delete(el);
+          }
+        }
+        schedule();
+      },
+      { rootMargin: "25% 0px" },
+    );
+    const scan = () =>
+      document.querySelectorAll<HTMLElement>("[data-scroll]").forEach((el) => {
+        if (tracked.has(el)) return;
+        tracked.add(el);
+        el.style.setProperty("--p", progress(el, innerHeight).toFixed(4));
+        io.observe(el);
+      });
+    scan();
+    update();
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return null;
+}
+
 /* ---------- Clock shared by all countdowns (one timer per page) ---------- */
 
 let now = 0;

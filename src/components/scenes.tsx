@@ -1,0 +1,183 @@
+import Link from "next/link";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/get-dictionary";
+import { SpeedLines } from "./race";
+
+/*
+ * Scroll-linked scenes. ScrollScenes (motion.tsx) writes each [data-scroll] element's
+ * progress into --p; the .scene-* rules in globals.css turn it into motion.
+ * Without JS or with reduced motion the same markup shows a still layout.
+ */
+
+/* ---------- Drawings (original, flat vector) ---------- */
+
+const TYRE = "#141418";
+const RIM = "#a9afba";
+
+/** Wheel that turns with --spin (set by the scene). */
+function Wheel({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+  const spokes = Array.from({ length: 5 }, (_, i) => (i * 72 * Math.PI) / 180);
+  return (
+    <g className="scene-wheel">
+      <circle cx={cx} cy={cy} r={r} fill={TYRE} />
+      <circle cx={cx} cy={cy} r={r * 0.88} fill="none" stroke="#2a2a31" strokeWidth={r * 0.05} />
+      {/* Tyre marking, makes the rotation visible */}
+      <path d={`M${cx - r * 0.3} ${cy - r * 0.92} A${r * 0.95} ${r * 0.95} 0 0 1 ${cx + r * 0.3} ${cy - r * 0.92}`} stroke="var(--color-brand-600)" strokeWidth={r * 0.06} fill="none" />
+      <circle cx={cx} cy={cy} r={r * 0.7} fill="#1d1d23" stroke={RIM} strokeWidth={r * 0.06} />
+      <circle cx={cx} cy={cy} r={r * 0.46} fill="none" stroke="#4a4a55" strokeWidth={r * 0.08} strokeDasharray={`${r * 0.06} ${r * 0.08}`} />
+      {spokes.map((a) => (
+        <path
+          key={a}
+          d={`M${cx + Math.cos(a) * r * 0.14} ${cy + Math.sin(a) * r * 0.14} L${cx + Math.cos(a + 0.12) * r * 0.66} ${cy + Math.sin(a + 0.12) * r * 0.66}`}
+          stroke={RIM}
+          strokeWidth={r * 0.09}
+          strokeLinecap="round"
+        />
+      ))}
+      <circle cx={cx} cy={cy} r={r * 0.14} fill="var(--color-brand-600)" />
+    </g>
+  );
+}
+
+/** Supersport-style motorcycle, side view. */
+export function Motorcycle({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 420 250" className={className} aria-hidden>
+      <ellipse cx="212" cy="246" rx="190" ry="5" fill="black" opacity=".35" />
+      {/* Exhaust, swingarm, engine, forks */}
+      <path d="M176 172 L70 124 L64 136 L170 186 Z" fill="#8d939e" />
+      <path d="M95 186 L208 150 L214 166 L101 198 Z" fill="#2b2b33" />
+      <path d="M182 120 L262 118 L272 166 L204 178 Z" fill="#26262d" />
+      <path d="M326 192 L284 88 L298 82 L340 186 Z" fill="#d4a62a" />
+      <Wheel cx={95} cy={190} r={56} />
+      <Wheel cx={332} cy={190} r={56} />
+      {/* Bodywork */}
+      <path d="M36 90 L126 84 L172 102 L162 118 L58 108 Z" fill="var(--color-brand-600)" />
+      <path d="M118 84 L170 100 L174 95 L128 79 Z" fill="#1c1c22" />
+      <path d="M170 102 L198 90 L240 76 L266 84 L258 112 L190 118 Z" fill="var(--color-brand-700)" />
+      <path d="M252 80 L294 62 L326 74 L352 100 L340 124 L302 164 L222 174 L212 140 L256 112 Z" fill="var(--color-brand-600)" />
+      <path d="M264 80 L292 52 L304 55 L296 66 Z" fill="#9fb4c8" opacity=".55" />
+      <path d="M332 96 L350 101 L341 110 Z" fill="#fff6d6" />
+      <path d="M294 146 Q332 120 370 148 L362 152 Q332 132 302 152 Z" fill="var(--color-brand-700)" />
+      <path d="M286 70 L262 64 L264 58 L290 64 Z" fill="#1c1c22" />
+      {/* Livery */}
+      <path d="M226 150 L330 108 L334 116 L232 160 Z" fill="#fff" opacity=".9" />
+      <circle cx="282" cy="128" r="17" fill="#fff" />
+      <text x="282" y="135" textAnchor="middle" fontSize="19" fontWeight="800" fontStyle="italic" fill="#111" fontFamily="var(--font-display)">
+        27
+      </text>
+      <path d="M40 92 L120 87 L118 92 L44 97 Z" fill="#fff" opacity=".85" />
+    </svg>
+  );
+}
+
+/** GT race car, side view. */
+export function RaceCar({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 560 210" className={className} aria-hidden>
+      <ellipse cx="282" cy="205" rx="260" ry="5" fill="black" opacity=".35" />
+      {/* Rear wing */}
+      <path d="M62 80 L70 80 L80 108 L70 108 Z" fill="#1c1c22" />
+      <path d="M8 66 L104 62 L104 74 L10 78 Z" fill="#1c1c22" />
+      {/* Body with wheel arches */}
+      <path
+        d="M16 152 L20 118 L64 104 L172 96 L238 62 L332 56 L394 80 L474 96 L532 112 L546 142 L524 162 L490 162 A50 50 0 0 0 390 162 L176 162 A50 50 0 0 0 76 162 L36 162 Z"
+        fill="var(--color-brand-600)"
+      />
+      <path d="M238 62 L332 56 L394 80 L172 96 Z" fill="var(--color-brand-700)" />
+      {/* Glass */}
+      <path d="M250 68 L328 62 L378 84 L262 92 Z" fill="#1a1f29" />
+      <path d="M272 70 L318 66 L304 76 L268 80 Z" fill="#fff" opacity=".18" />
+      {/* Livery, roundel, splitter, lights */}
+      <path d="M150 116 L528 118 L530 126 L150 126 Z" fill="#fff" opacity=".92" />
+      <circle cx="300" cy="138" r="19" fill="#fff" />
+      <text x="300" y="145.5" textAnchor="middle" fontSize="20" fontWeight="800" fontStyle="italic" fill="#111" fontFamily="var(--font-display)">
+        11
+      </text>
+      <path d="M470 162 L548 150 L552 157 L480 167 Z" fill="#1c1c22" />
+      <path d="M500 104 L532 113 L522 120 Z" fill="#fff6d6" />
+      <path d="M18 120 L34 117 L34 128 L18 130 Z" fill="#ff3b30" />
+      <Wheel cx={126} cy={160} r={44} />
+      <Wheel cx={440} cy={160} r={44} />
+    </svg>
+  );
+}
+
+/** A lone wheel, for the tyre-mark divider. */
+function LoneWheel({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden>
+      <Wheel cx={60} cy={60} r={58} />
+    </svg>
+  );
+}
+
+/* ---------- Tyre-mark divider: a wheel rolls across and leaves a mark ---------- */
+
+export function SkidDivider({ reverse = false }: { reverse?: boolean }) {
+  return (
+    <div data-scroll className={`scene-skid relative h-28 overflow-hidden sm:h-36 ${reverse ? "-scale-x-100" : ""}`} aria-hidden>
+      <div className="scene-skid-mark absolute inset-x-0 top-1/2 h-9 -translate-y-1/2 text-white/[0.09] sm:h-11">
+        <span className="absolute inset-x-0 top-0 h-[38%]" />
+        <span className="absolute inset-x-0 bottom-0 h-[38%]" />
+      </div>
+      <div className="scene-skid-wheel absolute top-1/2 size-20 sm:size-28">
+        <LoneWheel className="size-full drop-shadow-[0_10px_18px_rgb(0_0_0/0.35)]" />
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Pit lane: the motorcycle, then the car, drive through as you scroll ---------- */
+
+export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const t = dict.home.pit;
+  const copy = [
+    { key: "moto", title: dict.disciplines.moto, text: t.motoText, cta: t.motoCta, href: `/${lang}/calendar?d=moto` },
+    { key: "auto", title: dict.disciplines.auto, text: t.autoText, cta: t.autoCta, href: `/${lang}/calendar?d=auto` },
+  ];
+  return (
+    <section data-scroll="pin" className="scene-pit relative bg-carbon-950" aria-label={t.label}>
+      <div className="scene-pit-stage relative isolate overflow-hidden">
+        <div className="carbon absolute inset-0 -z-10 opacity-60" aria-hidden />
+        <SpeedLines count={7} />
+        <p className="scene-pit-word display text-outline pointer-events-none absolute top-[8%] left-0 -z-10 text-[22vw] whitespace-nowrap select-none" aria-hidden>
+          {dict.disciplines.moto} · {dict.disciplines.auto} ·
+        </p>
+
+        <div className="scene-pit-head container-page relative pt-24">
+          <p className="eyebrow">{t.eyebrow}</p>
+          <ol className="mt-4 flex gap-6 font-display text-sm font-bold tracking-[0.2em] uppercase italic" aria-hidden>
+            {copy.map((c, i) => (
+              <li key={c.key} className={`scene-pit-step-${c.key} flex items-center gap-2`}>
+                <span className="text-brand-500">0{i + 1}</span> {c.title}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {copy.map((c) => (
+          <div key={c.key} className={`scene-pit-copy scene-pit-copy-${c.key} container-page`}>
+            <h2 className="display text-6xl sm:text-8xl">{c.title}</h2>
+            <p className="mt-4 max-w-md text-lg text-white/65">{c.text}</p>
+            <Link href={c.href} className="btn-line mt-6 px-6 py-3 text-sm">
+              {c.cta} →
+            </Link>
+          </div>
+        ))}
+
+        <div className="scene-pit-vehicle scene-pit-moto">
+          <Motorcycle className="w-[min(78vw,620px)]" />
+        </div>
+        <div className="scene-pit-vehicle scene-pit-car">
+          <RaceCar className="w-[min(92vw,780px)]" />
+        </div>
+
+        <div className="scene-pit-road absolute inset-x-0 bottom-0 -z-10 h-[16%] bg-white/[0.04]" aria-hidden>
+          <span className="scene-pit-dashes absolute inset-x-0 top-1/2 h-1 -translate-y-1/2" />
+          <span className="checker absolute inset-x-0 top-0 h-2 text-white/10" />
+        </div>
+      </div>
+    </section>
+  );
+}

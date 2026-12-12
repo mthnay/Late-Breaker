@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import "../globals.css";
 import Footer from "@/components/Footer";
 import Header, { HeaderFallback } from "@/components/Header";
-import { RevealObserver } from "@/components/motion";
+import { RevealObserver, ScrollScenes } from "@/components/motion";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/lib/site";
@@ -63,6 +63,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <main className="flex-1">{children}</main>
         <Footer lang={lang} dict={dict} />
         <RevealObserver />
+        <ScrollScenes />
       </body>
     </html>
   );

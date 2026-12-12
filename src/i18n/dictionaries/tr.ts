@@ -58,6 +58,14 @@ const tr = {
     wins: "Galibiyet",
   },
   home: {
+    pit: {
+      label: "Motosiklet ve otomobil",
+      eyebrow: "İki tekerlek, dört tekerlek",
+      motoText: "Supersport ve superstock yarışları, pist günleri ve sürüş akademisi. Gaz, fren, viraj: hepsi tek bir çizgide.",
+      motoCta: "Motosiklet takvimi",
+      autoText: "Pist eğitimleri, drift deneyimi ve yarış desteği. Doğru çizgi, doğru fren noktası, daha hızlı tur.",
+      autoCta: "Otomobil takvimi",
+    },
     resultsTicker: "Son sonuçlar",
     teamEyebrow: "Takım",
     teamTitle: "Pistteki yüzlerimiz",
