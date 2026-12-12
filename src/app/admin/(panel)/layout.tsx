@@ -21,6 +21,9 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           <Link href="/admin/team" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Takım
           </Link>
+          <Link href="/admin/athletes" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
+            Takip edilen sporcular
+          </Link>
           <Link href="/admin/news" className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-slate-100">
             Haberler
           </Link>

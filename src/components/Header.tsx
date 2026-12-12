@@ -50,6 +50,7 @@ function HeaderView({ lang, nav, pathname }: HeaderProps & { pathname: string | 
     { href: `/${lang}/calendar`, label: nav.calendar },
     { href: `/${lang}/results`, label: nav.results },
     { href: `/${lang}/team`, label: nav.team },
+    { href: `/${lang}/athletes`, label: nav.athletes },
     { href: `/${lang}/academy`, label: nav.academy },
     { href: `/${lang}/news`, label: nav.news },
     { href: `/${lang}/contact`, label: nav.contact },

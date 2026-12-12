@@ -1,5 +1,8 @@
 import "server-only";
-import { Pool, type QueryResult, type QueryResultRow } from "pg";
+import { Pool, types, type QueryResult, type QueryResultRow } from "pg";
+
+// DATE columns stay "YYYY-MM-DD" strings instead of Dates at local midnight (no time-zone shift).
+types.setTypeParser(types.builtins.DATE, (v) => v);
 
 const globalForPg = globalThis as unknown as { __pgPool?: Pool };
 

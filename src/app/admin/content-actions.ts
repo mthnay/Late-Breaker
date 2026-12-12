@@ -14,6 +14,7 @@ import {
   text,
   URL_RE,
 } from "@/lib/admin-form";
+import { ATHLETES_TAG, athletes, type AthleteInput } from "@/lib/athletes";
 import { requireAdmin } from "@/lib/auth";
 import { SLUG_RE } from "@/lib/contact";
 import { DRIVERS_TAG, drivers, isDiscipline, type DriverInput } from "@/lib/drivers";
@@ -310,6 +311,55 @@ export async function saveSponsorAction(_prev: ContentFormState, fd: FormData): 
   redirect("/admin/sponsors");
 }
 
+/* ---------- Athletes we follow (not team members) ---------- */
+
+export async function saveAthleteAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  if (id && !(await athletes.get(id))) return { errors: { form: "Sporcu bulunamadı." } };
+
+  const discipline = text(fd, "discipline");
+  const numberRaw = text(fd, "number");
+  const input: AthleteInput = {
+    slug: text(fd, "slug").toLowerCase(),
+    name: text(fd, "name"),
+    nationality: text(fd, "nationality").toUpperCase(),
+    discipline: isDiscipline(discipline) ? discipline : "moto",
+    series: text(fd, "series"),
+    team_name: text(fd, "team_name"),
+    number: numberRaw ? Number(numberRaw) : null,
+    note_tr: text(fd, "note_tr"),
+    note_en: text(fd, "note_en"),
+    source_url: text(fd, "source_url"),
+    checked_on: text(fd, "checked_on") || null,
+    is_active: checked(fd, "is_active"),
+    sort_order: int(fd, "sort_order"),
+  };
+  const values = { ...input, id };
+
+  const errors: Errors = {};
+  checkSlug(errors, input.slug);
+  checkLength(errors, input, ["name"], 1, 80);
+  checkLength(errors, input, ["series", "team_name"], 0, 100);
+  checkLength(errors, input, ["note_tr", "note_en"], 0, 600);
+  if (input.number !== null && (!Number.isInteger(input.number) || input.number < 0 || input.number > 999)) {
+    errors.number = "0–999 arası bir numara girin.";
+  }
+  if (input.nationality && !/^[A-Z]{2}$/.test(input.nationality)) errors.nationality = "İki harfli ülke kodu girin (ör. TR).";
+  if (input.source_url && !URL_RE.test(input.source_url)) errors.source_url = "http(s):// ile başlayan bir adres girin.";
+  if (input.checked_on && !/^\d{4}-\d{2}-\d{2}$/.test(input.checked_on)) errors.checked_on = "Geçerli bir tarih seçin.";
+  if (hasErrors(errors)) return { errors, values };
+
+  try {
+    if (id) await athletes.update(id, input);
+    else await athletes.create(input);
+  } catch (err) {
+    return saveFailed(err, "athlete", values);
+  }
+  updateTag(ATHLETES_TAG);
+  redirect("/admin/athletes");
+}
+
 /* ---------- Shared list actions (publish/hide, delete) ---------- */
 
 const ENTITIES = {
@@ -317,6 +367,7 @@ const ENTITIES = {
   drivers: { repo: drivers, tag: DRIVERS_TAG, path: "/admin/team" },
   events: { repo: events, tag: EVENTS_TAG, path: "/admin/events" },
   sponsors: { repo: sponsors, tag: SPONSORS_TAG, path: "/admin/sponsors" },
+  athletes: { repo: athletes, tag: ATHLETES_TAG, path: "/admin/athletes" },
 } as const;
 
 function entityOf(fd: FormData) {

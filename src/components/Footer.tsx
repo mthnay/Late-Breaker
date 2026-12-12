@@ -48,6 +48,7 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
     ["calendar", n.calendar],
     ["results", n.results],
     ["team", n.team],
+    ["athletes", n.athletes],
     ["academy", n.academy],
     ["news", n.news],
     ["contact", n.contact],

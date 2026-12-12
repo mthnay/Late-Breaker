@@ -42,7 +42,7 @@ export default function ContentList({
   empty,
   thumbClass = "h-12 w-20",
 }: {
-  entity: "posts" | "drivers" | "events" | "sponsors";
+  entity: "posts" | "drivers" | "events" | "sponsors" | "athletes";
   basePath: string;
   items: ContentListItem[];
   empty: string;

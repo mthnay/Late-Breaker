@@ -6,7 +6,7 @@ import { getEventSlugs } from "@/lib/events";
 import { getPostSlugs } from "@/lib/posts";
 import { site } from "@/lib/site";
 
-const STATIC_PAGES = ["", "/calendar", "/results", "/team", "/academy", "/news", "/contact", "/privacy", "/cookies"];
+const STATIC_PAGES = ["", "/calendar", "/results", "/team", "/athletes", "/academy", "/news", "/contact", "/privacy", "/cookies"];
 
 /** /sitemap.xml: every page in both languages, with hreflang alternates. Built per request (content comes from the DB). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

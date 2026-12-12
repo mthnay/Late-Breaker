@@ -83,6 +83,7 @@ Panel adresi: `https://alanadiniz.com/admin`
 3. **Takvim & sonuçlar:** etkinlikleri ekleyin (saatler Türkiye saatidir). Yarıştan sonra etkinliği açıp sonuç tablosunu doldurun: takım sporcularını listeden seçin, diğerlerinin adını yazın; "Puanları sıraya göre doldur" 25-20-16… puanlarını yazar. "Sınıf" alanı (ör. Supersport 600) puan durumunu kategorilere ayırır.
 4. **Programlar:** örnek akademi / pist günü metinlerini kendi programlarınıza göre düzenleyin, fiyat etiketi ekleyin.
 5. **Haberler** ve **Sponsorlar:** ilk içerikleri ekleyin (logolar sitede beyaz tonda gösterilir; şeffaf PNG önerilir).
+6. **Takip edilen sporcular:** `/athletes` sayfasında Türkiye'den ve dünyadan takip ettiğiniz sporcular listelenir. Bu sayfa takım kadrosundan ayrıdır ve "takımımızın üyesi değildir" notuyla gösterilir. Telif nedeniyle fotoğraf yoktur; her kayıtta bilginin kaynağı ve kontrol tarihi yer alır. `npm run db:seed` 12 Aralık 2026'da doğrulanmış 11 sporcuyu ekler. Kadrolar her sezon değiştiği için bilgileri sezon başında kontrol edip güncelleyin.
 6. **KVKK metni:** `/tr/privacy` sayfasındaki metin genel bir şablondur ve ayarlardaki unvan/adresle doldurulur. Yayına almadan önce bir hukukçuya kontrol ettirmenizi öneririz (metin `src/content/legal.ts` içinde).
 
 ### Güncelleme
@@ -115,7 +116,7 @@ npm run dev                   # http://localhost:3000
 | `npm run build` | Production derlemesi (veritabanı bağlantısı gerektirmez) |
 | `npm start` | Derlenmiş siteyi `server.js` ile başlatır (`PORT`, varsayılan 3000) |
 | `npm run db:migrate` | `db/migrations/*.sql` içindeki uygulanmamış değişiklikleri uygular |
-| `npm run db:seed` | 6 örnek akademi / pist günü programını ekler (var olanlara dokunmaz) |
+| `npm run db:seed` | 6 örnek akademi / pist günü programını ve takip edilen sporcuları ekler (var olanlara dokunmaz) |
 | `npm run setup` | migrate + seed |
 | `npm run admin:create -- <ad>` | Yönetici ekler / şifresini sıfırlar |
 
@@ -129,6 +130,7 @@ npm run dev                   # http://localhost:3000
 | `posts` | Haberler (kategori, yayın tarihi, manşet, TR/EN metinler, kapak görseli) |
 | `services` | Akademi programları (TR/EN başlık, özet, içerik, fiyat etiketi, ikon, sıra) |
 | `sponsors` | Sponsorlar (seviye, logo, bağlantı, sıra) |
+| `athletes` | Takip edilen sporcular, takım dışı (seri, takım, not, kaynak, kontrol tarihi) |
 | `media` | Yüklenen görseller (veritabanında saklanır; yedeklemeye dahildir, yeniden yüklemede kaybolmaz) |
 | `site_settings` | Panelden düzenlenen site ayarları |
 | `contact_requests` | İletişim formu talepleri (durum: `new`, `read`, `archived`) |

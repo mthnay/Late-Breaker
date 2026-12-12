@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CtaBanner, DriverCard, EmptyState, PageHero } from "@/components/race";
+import { ArrowLink, CtaBanner, DriverCard, EmptyState, PageHero } from "@/components/race";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { DISCIPLINES, getDrivers } from "@/lib/drivers";
@@ -34,6 +34,9 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team">) {
       <Suspense fallback={<div className="container-page h-96 animate-pulse bg-white/[0.04]" aria-hidden />}>
         <Roster lang={lang} dict={dict} />
       </Suspense>
+      <div className="container-page pb-20" data-reveal>
+        <ArrowLink href={`/${lang}/athletes`}>{dict.nav.athletes}</ArrowLink>
+      </div>
       <CtaBanner lang={lang} dict={dict} />
     </>
   );
