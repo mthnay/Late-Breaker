@@ -170,7 +170,6 @@ export default async function EventPage({
               src={img}
               alt=""
               fill
-              unoptimized
               priority
               sizes="100vw"
               className="-z-20 object-cover opacity-40"

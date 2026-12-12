@@ -6,7 +6,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import type { PublicDriver } from "@/lib/drivers";
 import type { PublicEvent, PublicResult } from "@/lib/events";
 import { iconPath } from "@/lib/icons";
-import { mediaUrl } from "@/lib/media";
+import { mediaImage, mediaUrl } from "@/lib/media";
 import type { PublicPost } from "@/lib/posts";
 import type { PublicService } from "@/lib/services";
 import type { PublicSponsor } from "@/lib/sponsors";
@@ -198,7 +198,7 @@ export function EventCard({ event, lang, dict, index = 0 }: { event: PublicEvent
     <article data-reveal style={delay(index * 90)} className="group card-race flex flex-col hover:-translate-y-1 hover:ring-brand-600/60">
       <div className="relative aspect-[16/10] overflow-hidden bg-carbon-700">
         {img ? (
-          <Image src={img} alt="" fill unoptimized sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+          <Image src={img} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
         ) : (
           <TrackArt className="absolute inset-0 size-full text-white/[0.08]" />
         )}
@@ -345,7 +345,6 @@ export function DriverCard({ driver, lang, dict, index = 0 }: { driver: PublicDr
           src={img}
           alt={`${driver.first_name} ${driver.last_name}`}
           fill
-          unoptimized
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="object-cover grayscale-[35%] transition duration-700 group-hover:scale-105 group-hover:grayscale-0"
         />
@@ -383,7 +382,7 @@ export function NewsCard({ post, lang, dict, index = 0, large = false }: { post:
       <div data-scroll className={`relative overflow-hidden bg-carbon-700 ${large ? "aspect-[16/10] lg:aspect-auto lg:flex-1" : "aspect-[16/10]"}`}>
         <div className="scene-zoom absolute inset-0">
           {img ? (
-            <Image src={img} alt="" fill unoptimized sizes={large ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"} className="object-cover transition duration-700 group-hover:scale-105" />
+            <Image src={img} alt="" fill sizes={large ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"} className="object-cover transition duration-700 group-hover:scale-105" />
           ) : (
             <TrackArt className="absolute inset-0 size-full text-white/[0.06]" />
           )}
@@ -443,10 +442,10 @@ export function ProgramCard({ program, lang, dict, index = 0 }: { program: Publi
 /* ---------- Sponsors ---------- */
 
 function SponsorLogo({ sponsor }: { sponsor: PublicSponsor }) {
-  const img = mediaUrl(sponsor.logo_id);
+  const img = mediaImage(sponsor.logo_id, 384);
   const inner = img ? (
     // eslint-disable-next-line @next/next/no-img-element -- logos of unknown aspect ratio
-    <img src={img} alt={sponsor.name} loading="lazy" className="max-h-12 w-auto max-w-40 object-contain brightness-0 opacity-60 dark:invert transition duration-300 hover:opacity-100" />
+    <img src={img.src} srcSet={img.srcSet} sizes="160px" alt={sponsor.name} loading="lazy" className="max-h-12 w-auto max-w-40 object-contain brightness-0 opacity-60 dark:invert transition duration-300 hover:opacity-100" />
   ) : (
     <span className="display text-3xl text-white/45 transition hover:text-white">{sponsor.name}</span>
   );

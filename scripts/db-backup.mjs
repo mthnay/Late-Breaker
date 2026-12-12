@@ -25,7 +25,12 @@ const { env, dbname } = pgEnv();
 const code = await new Promise((resolve) => {
   const child = spawn(
     "pg_dump",
-    ["--format=custom", "--no-owner", "--no-acl", "--compress=6", "--file", partial, "--dbname", dbname],
+    [
+      "--format=custom", "--no-owner", "--no-acl", "--compress=6",
+      // Resized image copies are rebuilt on demand after a restore; no need to store them twice.
+      "--exclude-table-data=media_variants",
+      "--file", partial, "--dbname", dbname,
+    ],
     { env, stdio: ["ignore", "inherit", "inherit"] },
   );
   child.on("error", (err) => {

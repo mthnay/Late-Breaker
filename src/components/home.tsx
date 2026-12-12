@@ -7,7 +7,7 @@ import { getLiveSeries, type LiveSeries } from "@/lib/live";
 import { getEvents, getRecentPodiums, getTeamStats } from "@/lib/events";
 import { iconPath } from "@/lib/icons";
 import { load } from "@/lib/load";
-import { mediaUrl } from "@/lib/media";
+import { mediaImage } from "@/lib/media";
 import { getPosts } from "@/lib/posts";
 import { getActiveServices } from "@/lib/services";
 import { getSettings } from "@/lib/settings";
@@ -117,12 +117,12 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
 /** Optional hero photo from /admin/settings, behind the texture. */
 async function HeroImage() {
   const s = await load("hero", getSettings, null);
-  const img = mediaUrl(s?.hero_image || null);
+  const img = mediaImage(s?.hero_image || null);
   if (!img) return null;
   return (
     <div className="absolute inset-0 -z-20" aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed background */}
-      <img src={img} alt="" className="size-full object-cover opacity-45" fetchPriority="high" />
+      <img src={img.src} srcSet={img.srcSet} sizes="100vw" alt="" className="size-full object-cover opacity-45" fetchPriority="high" />
       <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-ink/20" />
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/40" />
     </div>

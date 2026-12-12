@@ -8,7 +8,7 @@ import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getTeamStats } from "@/lib/events";
 import { load } from "@/lib/load";
-import { mediaUrl } from "@/lib/media";
+import { mediaImage } from "@/lib/media";
 import { getSettings } from "@/lib/settings";
 import { getPackages, getSponsors, SPONSOR_TIERS, type PublicPackage } from "@/lib/sponsors";
 import { getMonthlyViews } from "@/lib/stats";
@@ -202,10 +202,10 @@ async function CurrentSponsors({ dict }: { dict: Dictionary }) {
                 <p className="eyebrow">{t.tiers[tier]}</p>
                 <ul className={`mt-6 grid gap-3 ${tier === "title" ? "sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"}`}>
                   {list.map((s, i) => {
-                    const logo = mediaUrl(s.logo_id);
+                    const logo = mediaImage(s.logo_id, 384);
                     const inner = logo ? (
                       // eslint-disable-next-line @next/next/no-img-element -- logos of unknown aspect ratio
-                      <img src={logo} alt={s.name} loading="lazy" className={`${tier === "title" ? "max-h-20" : "max-h-12"} w-auto max-w-48 object-contain opacity-60 brightness-0 transition duration-300 group-hover:opacity-100 dark:invert`} />
+                      <img src={logo.src} srcSet={logo.srcSet} sizes="192px" alt={s.name} loading="lazy" className={`${tier === "title" ? "max-h-20" : "max-h-12"} w-auto max-w-48 object-contain opacity-60 brightness-0 transition duration-300 group-hover:opacity-100 dark:invert`} />
                     ) : (
                       <span className="display text-2xl text-white/70">{s.name}</span>
                     );

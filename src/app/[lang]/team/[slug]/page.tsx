@@ -88,7 +88,7 @@ export default async function DriverPage({ params }: PageProps<"/[lang]/team/[sl
           </div>
           <div className="relative aspect-[4/5] w-full max-w-md justify-self-center lg:justify-self-end">
             {img ? (
-              <Image src={img} alt={`${driver.first_name} ${driver.last_name}`} fill unoptimized priority sizes="(min-width: 1024px) 40vw, 90vw" className="animate-rise object-cover" />
+              <Image src={img} alt={`${driver.first_name} ${driver.last_name}`} fill priority sizes="(min-width: 1024px) 40vw, 90vw" className="animate-rise object-cover" />
             ) : (
               <div className="grid size-full place-items-center bg-white/[0.03]">
                 <svg viewBox="0 0 24 24" className="size-40 text-white/10" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden>

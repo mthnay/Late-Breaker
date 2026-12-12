@@ -78,7 +78,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
         ) : img && (
           <div className="container-page max-w-6xl">
             <div className="relative -mt-2 aspect-[16/9] overflow-hidden" data-reveal="zoom">
-              <Image src={img} alt={post.title} fill unoptimized priority sizes="(min-width: 1280px) 1152px, 100vw" className="object-cover" />
+              <Image src={img} alt={post.title} fill priority sizes="(min-width: 1280px) 1152px, 100vw" className="object-cover" />
             </div>
           </div>
         )}

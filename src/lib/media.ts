@@ -38,3 +38,27 @@ export async function deleteMedia(id: string) {
 }
 
 export const mediaUrl = (id: string | null | undefined) => (id ? `/media/${id}` : null);
+
+/** Only the type of an image (no bytes): enough to choose a format for a resized copy. */
+export async function getMediaMime(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { rows } = await query<{ mime: string }>("SELECT mime FROM media WHERE id = $1", [id]);
+  return rows[0]?.mime ?? null;
+}
+
+/** Widths offered in srcset (must match IMAGE_WIDTHS in media-variants.ts). */
+const SRCSET_WIDTHS = [256, 384, 640, 828, 1080, 1280, 1920];
+
+/**
+ * src + srcSet for an uploaded image, so the browser downloads a size that fits the layout.
+ * `max` caps the largest copy offered (e.g. 640 for small cards).
+ */
+export function mediaImage(id: string | null | undefined, max = 1920) {
+  if (!id) return null;
+  const widths = SRCSET_WIDTHS.filter((w) => w <= max);
+  const top = widths[widths.length - 1];
+  return {
+    src: `/media/${id}?w=${top}`,
+    srcSet: widths.map((w) => `/media/${id}?w=${w} ${w}w`).join(", "),
+  };
+}

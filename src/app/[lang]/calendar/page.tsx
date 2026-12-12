@@ -170,7 +170,7 @@ function NextUp({ event, lang, dict, now }: { event: PublicEvent; lang: Locale; 
         <div className="relative min-h-[20rem] p-7 sm:p-10">
           {img ? (
             <>
-              <Image src={img} alt="" fill unoptimized sizes="(min-width: 1024px) 55vw, 100vw" className="-z-20 object-cover opacity-45" />
+              <Image src={img} alt="" fill sizes="(min-width: 1024px) 55vw, 100vw" className="-z-20 object-cover opacity-45" />
               <div className="absolute inset-0 -z-10 bg-gradient-to-r from-carbon-900 via-carbon-900/80 to-carbon-900/30" />
             </>
           ) : (

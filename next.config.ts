@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
+  // Uploaded images are resized and converted by /media/<id>?w=… (src/lib/media-variants.ts).
+  images: {
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    deviceSizes: [640, 828, 1080, 1280, 1920],
+    imageSizes: [256, 384],
+  },
   experimental: {
     // Project images are uploaded through a Server Action (resized in the browser first).
     serverActions: { bodySizeLimit: "5mb" },
