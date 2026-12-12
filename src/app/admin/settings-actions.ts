@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { LIVE_TAG } from "@/lib/live";
 import { sendTestEmail } from "@/lib/mailer";
 import { commitImage, discardImage, takeImage } from "@/lib/admin-form";
 import { SETTINGS_TAG, getSettingsFresh, saveSettings, setHeroImage } from "@/lib/settings";
@@ -60,4 +61,13 @@ export async function saveHeroImageAction(_prev: HeroImageState, formData: FormD
   await commitImage(previous, image.id);
   updateTag(SETTINGS_TAG);
   return { saved: true, imageId: image.id };
+}
+
+export type RefreshLiveState = { message?: string };
+
+/** Drops the cached F1 / MotoGP data and headlines; the next visit fetches them again. */
+export async function refreshLiveAction(): Promise<RefreshLiveState> {
+  await requireAdmin();
+  updateTag(LIVE_TAG);
+  return { message: "Önbellek temizlendi. Veriler bir sonraki ziyarette yeniden alınacak." };
 }

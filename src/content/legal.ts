@@ -186,6 +186,7 @@ function cookiesTr({ company }: Ctx): LegalDoc {
         items: [
           "Tema (açık/koyu) ve saat dilimi (Türkiye saati / kendi saatiniz) tercihiniz, yalnızca siz değiştirdiğinizde tarayıcınızın yerel depolamasında tutulur ve sunucuya gönderilmez.",
           "Haberlerdeki videolar, siz oynat düğmesine basana kadar yüklenmez; YouTube videoları gizlilik odaklı youtube-nocookie.com adresinden açılır.",
+          "F1 · MotoGP sayfasındaki takvim, puan durumu ve haber başlıkları dış kaynaklardan sitenin sunucusu tarafından alınır; tarayıcınız bu kaynaklara bağlanmaz ve onlara hiçbir ziyaretçi bilgisi gönderilmez. Bir haber başlığına tıkladığınızda ilgili yayıncının sitesine geçersiniz.",
         ],
       },
       {
@@ -215,6 +216,7 @@ function cookiesEn({ company }: Ctx): LegalDoc {
         items: [
           "Your theme (light/dark) and time zone (Turkey time / your own) choices are kept in your browser's local storage only when you change them, and are never sent to the server.",
           "Videos in news posts are not loaded until you press play; YouTube videos open from the privacy-enhanced youtube-nocookie.com.",
+          "Calendars, standings and headlines on the F1 · MotoGP page are fetched by the site's server; your browser does not connect to those sources and no visitor data is sent to them. Clicking a headline takes you to the publisher's site.",
         ],
       },
       {

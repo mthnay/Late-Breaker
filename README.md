@@ -8,6 +8,7 @@ Motosiklet ve otomobil yarış takımı, akademi / pist günleri ve organizasyon
 - **Yarış hafta sonu**: her etkinliğe seans programı (antrenman, sıralama, sprint, ısınma, yarış), pist bilgisi (uzunluk, viraj, tur) ve yayın bilgisi eklenir. Takvim sezon sezon gösterilir: tur numaraları, sezon ilerlemesi, canlı / sıradaki / tamamlandı durumları, kazanan ve sıradaki yarış için geri sayım. Saatler Türkiye saati ya da ziyaretçinin kendi saatiyle gösterilebilir.
 - **Takvime ekle / abone ol**: her etkinlik `.ics` dosyası ve Google Takvim bağlantısıyla eklenebilir; `/tr/calendar/feed.ics` (ve `/en/...`) tüm sezonu seans saatleriyle veren, telefon takvimlerinin abone olabileceği akıştır.
 - **Puan durumu**: lidere puan farkı ve yarış yarış puan tablosu.
+- **F1 · MotoGP** (`/tr/world`): dünya şampiyonalarının canlı takvimi, seans saatleri, geri sayım, pilot/takım puan durumu (MotoGP için Moto2 ve Moto3 dahil), son yarışın ilk 10'u ve dünyadan haber başlıkları. Veriler internetten otomatik alınır, 15 dakikada bir arka planda yenilenir; kaynak çökerse son alınan kopya 3 güne kadar gösterilmeye devam eder. "Takip Ettiklerimiz" kartlarında sporcunun güncel şampiyona sırası ve puanı görünür. Ayrıntılar için aşağıdaki "Canlı veriler" bölümüne bakın.
 - **Arama** (`/tr/search`): haberler, etkinlikler, sporcular, takip edilen sporcular ve programlar arasında.
 - **Bülten**: alt kısımdaki formla açık rızayla abone olunur; adresler panelde (Bülten) listelenir ve her abonenin kişisel çıkış bağlantısıyla CSV olarak indirilir. Gönderimi kendi e-posta aracınızla yaparsınız.
 - Haberlere YouTube/Vimeo videosu eklenebilir (oynat düğmesine basılana kadar yüklenmez); haber ve etkinlik sayfalarında paylaşım düğmeleri ve gezinti yolu (breadcrumb) vardır.
@@ -177,6 +178,19 @@ npm run dev                   # http://localhost:3000
 | `POST /api/contact` | İletişim formu: `{ name, email, phone?, company?, service, details?, message, consent, locale? }` |
 
 `/api/contact` alanları doğrular (hatalı alanlar `422` ile döner), konunun (yayındaki bir program ya da `sponsorship`, `press`, `other`) geçerli olup olmadığını kontrol eder, aynı IP'den 10 dakikada en fazla 5 istek kabul eder (`429`), bot tuzağı içerir ve talebi `contact_requests` tablosuna yazar. Yanıt gönderildikten sonra SMTP ayarlıysa size bildirim e-postası atar (e-postayı yanıtlamak doğrudan müşteriye gider) ve `CONTACT_WEBHOOK_URL` tanımlıysa bir kopyasını oraya gönderir.
+
+## Canlı veriler
+
+| Veri | Kaynak | Not |
+| --- | --- | --- |
+| F1 takvim, puan, sonuç | [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) (`api.jolpi.ca`, Ergast'ın devamı) | Açık, ücretsiz; adil kullanım sınırı var. |
+| MotoGP takvim, puan, sonuç | `api.motogp.pulselive.com` (motogp.com'un kullandığı servis) | **Resmî olmayan**, belgelenmemiş bir servistir; biçimi haber vermeden değişebilir. Bozulursa sayfa "veri alınamıyor" uyarısı gösterir, sitenin geri kalanı etkilenmez. |
+| Haber başlıkları | RSS: TR için tr.motorsport.com, EN için Autosport, Crash.net, The Race | Panel → Ayarlar → "Canlı veriler" bölümünden her dil için kendi RSS adreslerinizi (en fazla 10) yazabilirsiniz. Telif nedeniyle yalnızca başlık, tarih ve kaynağa bağlantı gösterilir. |
+
+- İstekleri ziyaretçinin tarayıcısı değil sunucu yapar; ziyaretçi bilgisi dış kaynaklara gönderilmez. Sunucunun şu adreslere HTTPS (443) ile çıkabilmesi gerekir: `api.jolpi.ca`, `api.motogp.pulselive.com` ve kullandığınız RSS adresleri (varsayılanlar: `tr.motorsport.com`, `www.autosport.com`, `www.crash.net`, `www.the-race.com`). Plesk'te bir güvenlik duvarı giden bağlantıları kısıtlıyorsa bunları izinli listeye ekleyin.
+- Panel → Ayarlar → "Canlı verileri şimdi yenile" önbelleği temizler; veriler bir sonraki ziyarette yeniden alınır.
+- Sunucu bir HTTP proxy arkasındaysa Node.js'in yerleşik `fetch`'i proxy'yi kendiliğinden kullanmaz: `HTTPS_PROXY` ile birlikte `NODE_USE_ENV_PROXY=1` tanımlayın (Node 22.21+).
+- Site Formula 1, FIA, MotoGP ya da Dorna ile bağlantılı değildir; sayfada bu yönde bir uyarı bulunur.
 
 ## Güvenlik notları
 

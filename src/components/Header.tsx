@@ -57,6 +57,7 @@ function HeaderView({
     { href: `/${lang}/results`, label: nav.results },
     { href: `/${lang}/team`, label: nav.team },
     { href: `/${lang}/athletes`, label: nav.athletes },
+    { href: `/${lang}/world`, label: nav.world },
     { href: `/${lang}/academy`, label: nav.academy },
     { href: `/${lang}/news`, label: nav.news },
     { href: `/${lang}/contact`, label: nav.contact },
@@ -86,21 +87,21 @@ function HeaderView({
           <Logo />
         </Link>
 
-        <nav className="hidden items-center lg:flex" aria-label="Main">
+        <nav className="hidden items-center xl:flex" aria-label="Main">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? "page" : undefined}
-              className="group relative px-4 py-2 font-display text-[15px] font-bold tracking-[0.12em] text-white/70 uppercase italic transition hover:text-white aria-[current=page]:text-white"
+              className="group relative px-3 py-2 font-display text-[15px] font-bold tracking-[0.1em] whitespace-nowrap text-white/70 uppercase 2xl:px-4 italic transition hover:text-white aria-[current=page]:text-white"
             >
               {l.label}
-              <span className="absolute inset-x-4 -bottom-0.5 h-0.5 origin-left scale-x-0 -skew-x-12 bg-brand-600 transition-transform duration-300 group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
+              <span className="absolute inset-x-3 -bottom-0.5 2xl:inset-x-4 h-0.5 origin-left scale-x-0 -skew-x-12 bg-brand-600 transition-transform duration-300 group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" />
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-1 lg:gap-3">
+        <div className="flex items-center gap-1 xl:gap-3">
           <Link
             href={`/${lang}/search`}
             aria-label={nav.search}
@@ -116,7 +117,7 @@ function HeaderView({
           <ThemeToggle
             labels={{ light: nav.themeLight, dark: nav.themeDark }}
           />
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden items-center gap-3 xl:flex">
             <Link
               href={switchHref}
               hrefLang={other}
@@ -128,7 +129,7 @@ function HeaderView({
             </Link>
             <Link
               href={`/${lang}/contact`}
-              className="btn-race px-6 py-2.5 text-sm"
+              className="btn-race px-6 py-2.5 text-sm whitespace-nowrap"
             >
               {nav.cta}
             </Link>
@@ -136,7 +137,7 @@ function HeaderView({
 
           <button
             type="button"
-            className="grid size-11 place-items-center lg:hidden"
+            className="grid size-11 place-items-center xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? nav.close : nav.menu}
@@ -162,7 +163,7 @@ function HeaderView({
         id="mobile-nav"
         aria-label="Mobile"
         hidden={!open}
-        className="fixed inset-0 flex h-dvh flex-col bg-ink px-5 pt-24 pb-8 lg:hidden"
+        className="fixed inset-0 flex h-dvh flex-col bg-ink px-5 pt-24 pb-8 xl:hidden"
       >
         <div
           className="carbon pointer-events-none absolute inset-0 opacity-60"

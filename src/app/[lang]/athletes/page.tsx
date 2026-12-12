@@ -8,6 +8,7 @@ import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getAthletes, type PublicAthlete } from "@/lib/athletes";
 import { iconPath } from "@/lib/icons";
+import { findStanding, getLiveSeries, type LiveStandingMatch } from "@/lib/live";
 import { load } from "@/lib/load";
 import { formatDay } from "@/lib/time";
 
@@ -49,7 +50,8 @@ export default async function AthletesPage({ params }: PageProps<"/[lang]/athlet
 }
 
 async function List({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const athletes = await load("athletes", () => getAthletes(lang), []);
+  const [athletes, f1, motogp] = await Promise.all([load("athletes", () => getAthletes(lang), []), getLiveSeries("f1"), getLiveSeries("motogp")]);
+  const live = [f1.data, motogp.data];
   if (athletes.length === 0) {
     return (
       <div className="container-page py-14">
@@ -76,7 +78,7 @@ async function List({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               </h2>
               <ul className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                 {g.list.map((a, i) => (
-                  <AthleteCard key={a.slug} athlete={a} lang={lang} dict={dict} index={i} />
+                  <AthleteCard key={a.slug} athlete={a} lang={lang} dict={dict} index={i} standing={findStanding(a.name, live)} />
                 ))}
               </ul>
             </section>
@@ -86,7 +88,7 @@ async function List({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   );
 }
 
-function AthleteCard({ athlete: a, lang, dict, index }: { athlete: PublicAthlete; lang: Locale; dict: Dictionary; index: number }) {
+function AthleteCard({ athlete: a, lang, dict, index, standing }: { athlete: PublicAthlete; lang: Locale; dict: Dictionary; index: number; standing: LiveStandingMatch | null }) {
   const t = dict.athletes;
   const [first, ...rest] = a.name.split(" ");
   let host = "";
@@ -124,6 +126,30 @@ function AthleteCard({ athlete: a, lang, dict, index }: { athlete: PublicAthlete
           </div>
         )}
       </dl>
+      {standing && (
+        <Link
+          href={`/${lang}/world${standing.id === "motogp" ? "?s=motogp" : ""}`}
+          className="relative mt-5 flex items-center gap-3 bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/10 transition hover:ring-brand-600/60"
+        >
+          <span className="relative flex size-2 shrink-0" aria-hidden>
+            <span className="absolute inset-0 animate-ping rounded-full bg-brand-500/70" />
+            <span className="relative size-2 rounded-full bg-brand-500" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10px] font-bold tracking-[0.18em] text-white/45 uppercase">
+              {dict.live.athleteLive} · {standing.series} {standing.season}
+            </span>
+            <span className="font-display text-lg font-bold italic">
+              P{standing.pos}
+              <span className="text-white/40">/{standing.total}</span>
+              <span className="ml-3 text-white/75 tabular-nums">
+                {standing.points} {dict.live.points.toLowerCase()}
+              </span>
+            </span>
+          </span>
+          <span className="text-white/40" aria-hidden>→</span>
+        </Link>
+      )}
       {a.note && <p className="relative mt-4 text-white/65">{a.note}</p>}
       {(host || a.checked_on) && (
         <p className="relative mt-auto flex flex-wrap gap-x-3 gap-y-1 border-t border-white/[0.07] pt-4 text-xs text-white/40">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RefreshLiveButton from "@/components/admin/RefreshLiveButton";
 import HeroImageForm from "@/components/admin/HeroImageForm";
 import SettingsForm from "@/components/admin/SettingsForm";
 import TestEmailButton from "@/components/admin/TestEmailButton";
@@ -39,6 +40,17 @@ export default async function SettingsPage() {
         )}
         <div className="mt-4">
           <TestEmailButton />
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+        <h2 className="font-semibold">Canlı veriler (F1 · MotoGP)</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          Takvim, puan durumu ve haber başlıkları dış kaynaklardan alınır ve en fazla 15 dakika önbellekte tutulur. Hemen güncellemek için
+          önbelleği temizleyin.
+        </p>
+        <div className="mt-4">
+          <RefreshLiveButton />
         </div>
       </section>
     </>

@@ -44,6 +44,8 @@ const FORMATS: Record<string, Intl.DateTimeFormatOptions> = {
   weekday: { weekday: "short" },
   day: { weekday: "long", day: "numeric", month: "long" },
   dayTime: { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" },
+  date: { day: "numeric", month: "short" },
+  dateTime: { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" },
 };
 
 /** A date/time shown in Turkey time or, if the visitor chose so, in their own time zone. */

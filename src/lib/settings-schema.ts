@@ -31,6 +31,25 @@ export const SETTING_GROUPS = [
       { key: "notify_email", label: "Yeni talep bildirimi gidecek e-posta", type: "email", help: "Boşsa bildirim gönderilmez. SMTP ayarları sunucu ortam değişkenlerinden gelir." },
     ],
   },
+  {
+    title: "Canlı veriler (F1 · MotoGP sayfası)",
+    fields: [
+      {
+        key: "feeds_tr",
+        label: "Haber akışları (TR)",
+        type: "textarea",
+        placeholder: "https://tr.motorsport.com/rss/f1/news/",
+        help: "Her satıra bir RSS adresi. Boş bırakılırsa motorsport.com Türkiye F1 ve MotoGP akışları kullanılır. Sitede yalnızca başlık, tarih ve kaynağa bağlantı gösterilir.",
+      },
+      {
+        key: "feeds_en",
+        label: "Haber akışları (EN)",
+        type: "textarea",
+        placeholder: "https://www.autosport.com/rss/f1/news/",
+        help: "Boş bırakılırsa Autosport, Crash.net ve The Race akışları kullanılır.",
+      },
+    ],
+  },
 ] as const satisfies readonly {
   title: string;
   fields: readonly { key: string; label: string; type: SettingType; placeholder?: string; help?: string }[];
@@ -51,10 +70,14 @@ export function validateSettings(values: Settings): Partial<Record<SettingKey, s
   const errors: Partial<Record<SettingKey, string>> = {};
   for (const { key, type } of SETTING_FIELDS) {
     const v = values[key];
-    if (v.length > 500) errors[key] = "En fazla 500 karakter.";
+    const max = key.startsWith("feeds_") ? 2000 : 500;
+    if (v.length > max) errors[key] = `En fazla ${max} karakter.`;
     else if (!v) continue;
     else if (type === "email" && !EMAIL_RE.test(v)) errors[key] = "Geçerli bir e-posta girin.";
     else if (type === "url" && !/^https:\/\/[^\s]+\.[^\s]+$/.test(v)) errors[key] = "https:// ile başlayan bir adres girin.";
+    else if (key.startsWith("feeds_") && v.split(/\r?\n/).some((l) => l.trim() && !/^https?:\/\/[^\s]+\.[^\s]+$/.test(l.trim())))
+      errors[key] = "Her satıra http(s):// ile başlayan bir adres yazın.";
+    else if (key.startsWith("feeds_") && v.split(/\r?\n/).filter((l) => l.trim()).length > 10) errors[key] = "En fazla 10 kaynak ekleyin.";
     else if (type === "tel" && !/^\+?[0-9 ()-]{7,20}$/.test(v)) errors[key] = "Geçerli bir numara girin.";
   }
   return errors;
