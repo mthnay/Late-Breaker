@@ -98,6 +98,25 @@ Yeni kodu yükledikten sonra: **NPM install** → `npm run db:migrate` → `npm 
 
 ---
 
+## Render'a kurulum
+
+Depodaki `render.yaml`, bir Node web servisi ve bir PostgreSQL veritabanı tanımlar. Görseller veritabanında saklandığı için Render'ın geçici diski sorun olmaz.
+
+1. Render → **New → Blueprint** → bu depoyu ve dalı seçin.
+2. İstenen değerleri girin: `NEXT_PUBLIC_SITE_URL` (ör. `https://late-breaker.onrender.com`, sonra kendi alan adınız) ve `NEXT_PUBLIC_CONTACT_EMAIL`. SMTP alanları isteğe bağlıdır. `SESSION_SECRET` otomatik üretilir.
+3. **Apply.** Komutlar şunlardır:
+   - Build: `npm ci --include=dev && npm run build`
+   - Start: `npm run db:migrate && npm start` (tablolar her açılışta kontrol edilir)
+4. **Örnek veri ve yönetici (bir kez).** Veritabanı sayfasından **External Database URL**'i kopyalayın ve kendi bilgisayarınızda proje klasöründe çalıştırın:
+   ```bash
+   DATABASE_URL="<External URL>?sslmode=require" npm run setup
+   DATABASE_URL="<External URL>?sslmode=require" npm run admin:create -- admin
+   ```
+   Ücretli planda bu komutları servisin **Shell** sekmesinde `DATABASE_URL=...` yazmadan da çalıştırabilirsiniz.
+5. **Alan adı:** Settings → Custom Domains. Ardından `NEXT_PUBLIC_SITE_URL`'i güncelleyip **Manual Deploy** yapın (`NEXT_PUBLIC_` değerleri build sırasında sayfalara gömülür).
+
+Ücretsiz planda servis 15 dakika boşta kalınca uyur (ilk açılış yaklaşık 1 dakika sürer) ve ücretsiz veritabanının süresi sınırlıdır. Gerçek yayın için ücretli plan önerilir; planı `render.yaml` içinden veya panelden değiştirebilirsiniz.
+
 ## Geliştirme ortamı
 
 ```bash
