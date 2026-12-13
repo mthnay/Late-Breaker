@@ -2,34 +2,26 @@ import Link from "next/link";
 import { Fragment, Suspense, type CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { getDrivers } from "@/lib/drivers";
 import { getLiveSeries, type LiveSeries } from "@/lib/live";
-import { getEvents, getRecentPodiums, getTeamStats } from "@/lib/events";
+import { getEvents, getRecentPodiums } from "@/lib/events";
 import { iconPath } from "@/lib/icons";
 import { load } from "@/lib/load";
 import { mediaImage } from "@/lib/media";
 import { getPosts } from "@/lib/posts";
-import { getActiveServices } from "@/lib/services";
 import { getSettings } from "@/lib/settings";
 import { getSponsors } from "@/lib/sponsors";
 import { formatDay, formatTime } from "@/lib/time";
 import { nextRace } from "./live";
 import { LocalTime } from "./weekend-client";
-import { CountUp, Countdown } from "./motion";
-import { Tachometer } from "./scenes";
+import { Countdown } from "./motion";
 import {
-  ArrowLink,
-  DriverCard,
-  EventCard,
   KindTag,
   Marquee,
   NewsCard,
-  ProgramCard,
   SectionHeading,
   SpeedLines,
   SponsorMarquee,
   TrackArt,
-  WipeText,
   flag,
 } from "./race";
 import { Arrow, FlagIcon, LiveDot } from "./icons";
@@ -94,13 +86,14 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
           </h1>
           <p className="mt-8 max-w-xl animate-rise text-lg leading-8 text-white/70 [animation-delay:360ms]">{h.subtitle}</p>
           <div className="mt-10 flex animate-rise flex-wrap gap-4 [animation-delay:480ms]">
-            <Link href={`/${lang}/academy`} className="btn-race">
+            <Link href={`/${lang}/f1`} className="btn-race">
               {h.primary}
             </Link>
-            <Link href={`/${lang}/calendar`} className="btn-line">
+            <Link href={`/${lang}/f1/weekend`} className="btn-line">
               {h.secondary}
             </Link>
           </div>
+          <p className="mt-6 animate-rise text-xs text-white/40 [animation-delay:540ms]">{h.note}</p>
         </div>
         <div className="animate-rise [animation-delay:600ms]">{children}</div>
       </div>
@@ -130,7 +123,67 @@ async function HeroImage() {
   );
 }
 
-/** Next event with live countdown, shown in the hero. */
+/**
+ * The hero's right side: the next Formula 1 Grand Prix with a countdown to its race (or to the start of
+ * its weekend). Without F1 data it falls back to the site's own next event.
+ */
+export async function HeroNextPanel({ lang, dict }: P) {
+  const { data, now } = await getLiveSeries("f1");
+  const race = data ? nextRace(data, now) : null;
+  const t = dict.live;
+  const h = dict.hero;
+  // Between seasons (no calendar for next year yet): the new world champion instead of a countdown.
+  const [champ] = data?.drivers ?? [];
+  if (!race && data && champ) {
+    return (
+      <Link href={`/${lang}/f1`} className="group relative block bg-ink/85 p-6 ring-1 ring-white/10 transition hover:ring-white/25 sm:p-8">
+        <span className="absolute -top-px left-0 h-1 w-24 bg-gold" aria-hidden />
+        <p className="text-xs font-bold tracking-[0.25em] text-white/60 uppercase">
+          {data.standingsSeason} · {t.seasonOver}
+        </p>
+        <p className="mt-5 text-[11px] font-bold tracking-[0.2em] text-gold uppercase">🏆 {t.champion}</p>
+        <h2 lang="en" className="display mt-2 text-4xl group-hover:text-brand-400 sm:text-5xl">
+          {champ.name} {flag(champ.country)}
+        </h2>
+        <p className="mt-2 text-sm text-white/60">
+          {champ.team} · <span className="font-display font-bold text-white italic">{champ.points}</span> {t.points.toLowerCase()}
+          {champ.wins != null && ` · ${champ.wins} ${t.wins.toLowerCase()}`}
+        </p>
+        <p className="mt-6 border-t border-white/10 pt-4 text-sm text-white/50">{t.nextSeasonTba}</p>
+      </Link>
+    );
+  }
+  if (!race) return <NextEventPanel lang={lang} dict={dict} />;
+  const main = race.sessions.find((s) => s.key === "race") ?? race.sessions[0];
+  const underway = new Date(race.start).getTime() <= now;
+  return (
+    <Link href={`/${lang}/f1/weekend`} className="group relative block bg-ink/85 p-6 ring-1 ring-white/10 transition hover:ring-white/25 sm:p-8">
+      <span className="absolute -top-px left-0 h-1 w-24 bg-brand-600" aria-hidden />
+      <p className="flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-white/60 uppercase">
+        <LiveDot className="size-2" />
+        {underway ? h.liveGp : h.nextGp}
+        <span className="text-white/35">
+          · {t.round} {race.round}
+        </span>
+      </p>
+      <h2 lang="en" className="display mt-4 text-4xl group-hover:text-brand-400 sm:text-5xl">
+        {flag(race.country)} {race.name}
+      </h2>
+      <p className="mt-2 text-sm text-white/60">
+        <LocalTime iso={race.start} lang={lang} format="date" /> – <LocalTime iso={race.end} lang={lang} format="date" />
+        {" · "}
+        {[race.circuit, race.place].filter(Boolean).join(", ")}
+      </p>
+      {main && (
+        <div className="mt-6">
+          <Countdown to={main.start} labels={dict.countdown} />
+        </div>
+      )}
+    </Link>
+  );
+}
+
+/** Next event with live countdown, shown in the hero when there is no F1 data. */
 export async function NextEventPanel({ lang, dict }: P) {
   const { upcoming } = await load("next-event", () => getEvents(lang), { all: [], now: 0, upcoming: [], past: [] });
   const next = upcoming[0];
@@ -157,6 +210,39 @@ export async function NextEventPanel({ lang, dict }: P) {
       <div className="mt-6">
         <Countdown to={new Date(next.starts_at).toISOString()} labels={dict.countdown} />
       </div>
+    </div>
+  );
+}
+
+/* ---------- F1 results ticker: podiums of the latest Grands Prix ---------- */
+
+export async function F1ResultsTicker({ lang, dict }: P) {
+  const { data } = await getLiveSeries("f1");
+  const done = (data?.races ?? []).filter((r) => r.winner).slice(-4).reverse();
+  if (done.length === 0) return <ResultsTicker lang={lang} dict={dict} />;
+  return (
+    <div className="relative z-10 flex items-stretch border-y border-white/[0.06] bg-carbon-900">
+      <p className="flex shrink-0 items-center gap-2 bg-brand-600 px-5 text-snow font-display text-sm font-bold tracking-[0.2em] uppercase italic">
+        <FlagIcon /> <span className="hidden sm:inline">{dict.home.resultsTicker}</span>
+      </p>
+      <Marquee duration={Math.max(30, done.length * 12)} className="flex-1">
+        <ul className="flex items-center">
+          {done.map((r) => (
+            <li key={r.id} className="flex items-center gap-5 px-8 py-4 text-sm whitespace-nowrap">
+              <Link href={`/${lang}/f1`} lang="en" className="font-display text-base font-bold tracking-wide uppercase italic hover:text-brand-400">
+                {flag(r.country)} {r.name}
+              </Link>
+              {[r.winner, ...r.podium].map((name, i) => (
+                <span key={`${i}-${name}`} className="flex items-center gap-1.5">
+                  <span className={`font-display font-bold italic ${["text-gold", "text-silver", "text-bronze"][i]}`}>P{i + 1}</span>
+                  <span lang="en" className={i === 0 ? "font-semibold text-white" : "text-white/65"}>{name}</span>
+                </span>
+              ))}
+              <span className="h-4 w-px bg-white/15" aria-hidden />
+            </li>
+          ))}
+        </ul>
+      </Marquee>
     </div>
   );
 }
@@ -196,8 +282,8 @@ export async function ResultsTicker({ lang, dict }: P) {
 
 /* ---------- What we do ---------- */
 
-const PILLAR_ICONS = ["trophy", "flag", "helmet", "camera"];
-const PILLAR_LINKS = ["team", "calendar", "academy", "news"];
+const PILLAR_ICONS = ["stopwatch", "flag", "helmet", "camera"];
+const PILLAR_LINKS = ["f1/weekend", "f1", "f1/drivers", "news"];
 
 export function Pillars({ lang, dict }: P) {
   return (
@@ -229,64 +315,6 @@ export function Pillars({ lang, dict }: P) {
 }
 
 /* ---------- Stats ---------- */
-
-export async function Stats({ dict }: { dict: Dictionary }) {
-  const stats = await load("stats", getTeamStats, null);
-  if (!stats) return null;
-  const items = [
-    [stats.drivers, dict.stats.drivers],
-    [stats.races, dict.stats.races],
-    [stats.podiums, dict.stats.podiums],
-    [stats.wins, dict.stats.wins],
-  ] as const;
-  // Only show figures that exist; a brand-new site shows nothing rather than zeros.
-  const shown = items.filter(([n]) => n > 0);
-  if (shown.length < 2) return null;
-  return (
-    <section data-scroll className="relative isolate overflow-hidden border-y border-white/[0.06] bg-carbon-900 py-20">
-      <SpeedLines count={4} />
-      <div className="container-page lg:grid lg:grid-cols-[1fr_20rem] lg:items-center lg:gap-16">
-        <div>
-          <p className="eyebrow" data-reveal>
-            {dict.stats.title}
-          </p>
-          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-10">
-            {shown.map(([n, label], i) => (
-              <div key={label} data-reveal style={{ "--delay": `${i * 100}ms` } as CSSProperties} className="border-l-2 border-brand-600 pl-4 sm:pl-6">
-                <dd className="display text-6xl sm:text-7xl xl:text-8xl">
-                  <CountUp value={n} />
-                </dd>
-                <dt className="mt-2 text-sm font-semibold tracking-[0.2em] text-white/50 uppercase">{label}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <Tachometer className="mx-auto mt-14 hidden w-full max-w-xs text-white/50 sm:block lg:mt-0 lg:max-w-none" />
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Upcoming events ---------- */
-
-export async function UpcomingEvents({ lang, dict }: P) {
-  const { upcoming } = await load("upcoming", () => getEvents(lang), { all: [], now: 0, upcoming: [], past: [] });
-  // The first one is already featured in the hero.
-  const list = upcoming.slice(1, 4);
-  if (list.length === 0) return null;
-  return (
-    <section className="bg-ink py-24">
-      <div className="container-page">
-        <SectionHeading eyebrow={dict.home.calendarEyebrow} title={dict.home.calendarTitle} action={{ href: `/${lang}/calendar`, label: dict.home.calendarAll }} />
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {list.map((e, i) => (
-            <EventCard key={e.slug} event={e} lang={lang} dict={dict} index={i} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 /* ---------- World championships: next F1 and MotoGP race ---------- */
 
@@ -370,52 +398,45 @@ function WorldNextCard({ series, now, lang, dict, index }: { series: LiveSeries;
 
 /* ---------- Team ---------- */
 
-export async function TeamSection({ lang, dict }: P) {
-  const drivers = await load("team", () => getDrivers(lang), []);
-  if (drivers.length === 0) return null;
+/* ---------- F1 standings: top of the drivers' and constructors' tables ---------- */
+
+export async function F1Standings({ lang, dict }: P) {
+  const { data } = await getLiveSeries("f1");
+  if (!data || data.drivers.length === 0) return null;
+  const t = dict.live;
+  const h = dict.home.f1;
+  const tables = [
+    { title: t.drivers, rows: data.drivers.slice(0, 5), driver: true },
+    { title: t.constructors, rows: data.teams.slice(0, 5), driver: false },
+  ].filter((x) => x.rows.length > 0);
   return (
     <section className="relative overflow-hidden bg-carbon-950 py-24">
       <p data-scroll className="scene-parallax display text-outline pointer-events-none absolute top-10 left-0 text-[18vw] whitespace-nowrap opacity-60 select-none" aria-hidden>
-        {dict.nav.team}
+        {h.standingsWord}
       </p>
       <div className="container-page relative">
-        <SectionHeading eyebrow={dict.home.teamEyebrow} title={dict.home.teamTitle} action={{ href: `/${lang}/team`, label: dict.home.teamAll }} />
-        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {drivers.slice(0, 4).map((d, i) => (
-            <DriverCard key={d.slug} driver={d} lang={lang} dict={dict} index={i} />
+        <SectionHeading eyebrow={`${data.standingsSeason} · ${h.standings}`} title={h.standingsTitle} action={{ href: `/${lang}/f1`, label: t.allData }} />
+        <div className={`mt-12 grid gap-6 ${tables.length > 1 ? "lg:grid-cols-2" : ""}`}>
+          {tables.map((tb, ti) => (
+            <div key={tb.title} data-reveal style={{ "--delay": `${ti * 90}ms` } as CSSProperties} className="bg-carbon-900 ring-1 ring-white/10">
+              <p className="border-b border-white/10 px-6 py-4 font-display text-sm font-bold tracking-[0.16em] text-white/60 uppercase italic">{tb.title}</p>
+              <ol>
+                {tb.rows.map((r, i) => (
+                  <li key={r.name} className="flex items-center gap-4 border-b border-white/[0.06] px-6 py-3.5 last:border-0">
+                    <span className={`w-7 font-display text-xl font-bold italic ${["text-gold", "text-silver", "text-bronze"][i] ?? "text-white/40"}`}>{r.pos}</span>
+                    <span className="min-w-0 flex-1">
+                      <span lang="en" className="block truncate font-semibold text-white">
+                        {r.name} {tb.driver && flag(r.country)}
+                      </span>
+                      {tb.driver && r.team && <span className="block truncate text-xs text-white/50">{r.team}</span>}
+                    </span>
+                    <span className="font-display text-xl font-bold text-white italic">{r.points}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Academy ---------- */
-
-export async function AcademySection({ lang, dict }: P) {
-  const programs = await load("programs", () => getActiveServices(lang), []);
-  const h = dict.home;
-  return (
-    <section className="relative isolate overflow-hidden bg-ink py-24">
-      <div className="absolute right-0 bottom-0 -z-10 size-[56rem] translate-x-1/3 translate-y-1/3 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brand-600)_15%,transparent),transparent)]" aria-hidden />
-      <div className="container-page grid gap-12 lg:grid-cols-[1fr_2fr]">
-        <div data-reveal="left" className="lg:sticky lg:top-[calc(var(--header-offset)+3rem)] lg:self-start lg:transition-[top] lg:duration-500">
-          <p className="eyebrow">{h.academyEyebrow}</p>
-          <h2 className="display mt-3 text-5xl sm:text-6xl">
-            <WipeText>{h.academyTitle}</WipeText>
-          </h2>
-          <p className="mt-6 text-lg leading-8 text-white/60">{h.academyText}</p>
-          <div className="mt-8">
-            <ArrowLink href={`/${lang}/academy`}>{h.academyCta}</ArrowLink>
-          </div>
-        </div>
-        {programs.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2">
-            {programs.slice(0, 4).map((p, i) => (
-              <ProgramCard key={p.slug} program={p} lang={lang} dict={dict} index={i} />
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );

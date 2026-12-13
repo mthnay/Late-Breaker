@@ -4,16 +4,13 @@ import { Suspense } from "react";
 import { AdSlot } from "@/components/ads";
 import { OnThisDayBox } from "@/components/on-this-day";
 import {
-  AcademySection,
+  F1ResultsTicker,
+  F1Standings,
   Hero,
+  HeroNextPanel,
   LatestNews,
-  NextEventPanel,
   Pillars,
-  ResultsTicker,
   SponsorsSection,
-  Stats,
-  TeamSection,
-  UpcomingEvents,
   WorldNext,
 } from "@/components/home";
 import OrganizationJsonLd from "@/components/OrganizationJsonLd";
@@ -41,11 +38,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <>
       <Hero {...p}>
         <Suspense fallback={null}>
-          <NextEventPanel {...p} />
+          <HeroNextPanel {...p} />
         </Suspense>
       </Hero>
       <Suspense fallback={null}>
-        <ResultsTicker {...p} />
+        <F1ResultsTicker {...p} />
       </Suspense>
       <Suspense fallback={null}>
         <Pillars {...p} />
@@ -54,13 +51,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <PitLane {...p} />
       </Suspense>
       <Suspense fallback={null}>
-        <Stats dict={dict} />
-      </Suspense>
-      <Suspense fallback={null}>
         <SkidDivider />
-      </Suspense>
-      <Suspense fallback={null}>
-        <UpcomingEvents {...p} />
       </Suspense>
       <Suspense fallback={null}>
         <WorldNext {...p} />
@@ -71,10 +62,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         </Suspense>
       </div>
       <Suspense fallback={null}>
-        <TeamSection {...p} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <AcademySection {...p} />
+        <F1Standings {...p} />
       </Suspense>
       <Suspense fallback={null}>
         <SkidDivider reverse />
@@ -87,7 +75,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <SponsorsSection {...p} />
       </Suspense>
       <Suspense fallback={null}>
-        <CtaBanner {...p} />
+        <CtaBanner
+          lang={lang}
+          dict={{ ...dict, cta: { title: dict.home.f1.ctaTitle, text: dict.home.f1.ctaText, button: dict.home.f1.ctaButton } }}
+          href="newsletter"
+        />
       </Suspense>
       <Suspense fallback={null}>
         <OrganizationJsonLd description={dict.meta.description} />

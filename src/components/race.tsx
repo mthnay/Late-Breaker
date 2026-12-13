@@ -479,7 +479,7 @@ export function SponsorMarquee({ sponsors }: { sponsors: PublicSponsor[] }) {
 
 /* ---------- Call to action ---------- */
 
-export function CtaBanner({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+export function CtaBanner({ lang, dict, href = "contact" }: { lang: Locale; dict: Dictionary; href?: string }) {
   return (
     <section className="relative isolate overflow-hidden force-dark bg-brand-600 text-white">
       <div className="checker absolute inset-y-0 right-0 -z-10 w-1/3 text-black/15 [mask-image:linear-gradient(90deg,transparent,black)]" aria-hidden />
@@ -490,7 +490,7 @@ export function CtaBanner({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <p className="mt-4 max-w-xl text-lg text-white/85">{dict.cta.text}</p>
         </div>
         <Link
-          href={`/${lang}/contact`}
+          href={`/${lang}/${href}`}
           className="btn-race shrink-0 bg-ink px-9 py-4 text-lg hover:bg-white hover:text-ink"
         >
           {dict.cta.button}

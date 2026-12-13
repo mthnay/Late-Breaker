@@ -50,12 +50,13 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
   const n = dict.nav;
   const link = "transition hover:text-white";
   const pages: [string, string][] = [
+    ["f1", n.world],
+    ["f1/weekend", n.weekend],
     ["calendar", n.calendar],
     ["results", n.results],
     ["team", n.team],
     ...(MOTO_ENABLED ? ([["riders", n.riders]] as [string, string][]) : []),
     ["athletes", n.athletes],
-    ["f1", n.world],
     ["series", n.series],
     ["turkiye", dict.turkish.title],
     ["gallery", n.gallery],

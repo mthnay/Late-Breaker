@@ -10,7 +10,8 @@ export const contentType = "image/png";
 /** Social share image (WhatsApp, LinkedIn, X...) for every page that does not set its own. */
 export default async function OpenGraphImage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: raw } = await params;
-  const dict = await getDictionary(hasLocale(raw) ? raw : defaultLocale);
+  const lang = hasLocale(raw) ? raw : defaultLocale;
+  const dict = await getDictionary(lang);
 
   return new ImageResponse(
     (
@@ -49,12 +50,11 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ lan
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 26, color: "#ff5b4d", letterSpacing: 6, textTransform: "uppercase", fontWeight: 700 }}>
-            {dict.hero.eyebrow}
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 120, fontWeight: 800, fontStyle: "italic", lineHeight: 0.95, textTransform: "uppercase", letterSpacing: -3 }}>
-            <span>{dict.hero.titleTop}</span>
-            <span>{dict.hero.titleBottom}</span>
+          {/* Upper case in the page's language (Turkish i → İ), not with CSS, which would use English rules. */}
+          <div style={{ fontSize: 26, color: "#ff5b4d", letterSpacing: 6, fontWeight: 700 }}>{dict.hero.eyebrow.toLocaleUpperCase(lang)}</div>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 120, fontWeight: 800, fontStyle: "italic", lineHeight: 0.95, letterSpacing: -3 }}>
+            <span>{dict.hero.titleTop.toLocaleUpperCase(lang)}</span>
+            <span>{dict.hero.titleBottom.toLocaleUpperCase(lang)}</span>
           </div>
         </div>
       </div>

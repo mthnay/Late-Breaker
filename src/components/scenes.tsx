@@ -90,7 +90,7 @@ export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         <div className="scene-pit-copy container-page">
           <h2 className="display text-6xl sm:text-8xl">{t.title}</h2>
           <p className="mt-4 max-w-md text-lg text-white/65">{t.text}</p>
-          <Link href={`/${lang}/calendar`} className="btn-line mt-6 px-6 py-3 text-sm">
+          <Link href={`/${lang}/f1/circuits`} className="btn-line mt-6 px-6 py-3 text-sm">
             {t.cta} <Arrow />
           </Link>
         </div>

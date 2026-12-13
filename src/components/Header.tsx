@@ -78,19 +78,22 @@ function HeaderView({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // F1 first; the team's own pages (calendar, results, team, academy) stay in the footer.
   const links = [
-    { href: `/${lang}/calendar`, label: nav.calendar },
-    { href: `/${lang}/results`, label: nav.results },
-    { href: `/${lang}/team`, label: nav.team },
-    ...(MOTO_ENABLED ? [{ href: `/${lang}/riders`, label: nav.riders }] : []),
     { href: `/${lang}/f1`, label: nav.world },
-    { href: `/${lang}/series`, label: nav.series },
-    { href: `/${lang}/academy`, label: nav.academy },
+    { href: `/${lang}/f1/weekend`, label: nav.weekend },
+    { href: `/${lang}/f1/drivers`, label: nav.drivers },
+    { href: `/${lang}/f1/circuits`, label: nav.circuits },
     { href: `/${lang}/news`, label: nav.news },
-    { href: `/${lang}/contact`, label: nav.contact },
+    { href: `/${lang}/series`, label: nav.series },
+    ...(MOTO_ENABLED ? [{ href: `/${lang}/riders`, label: nav.riders }] : []),
+    { href: `/${lang}/team`, label: nav.team },
   ];
-  const isActive = (href: string) =>
-    pathname !== null && pathname.startsWith(href);
+  // The most specific link wins, so /f1/weekend lights up "Race week" and not "F1" as well.
+  const isActive = (href: string) => {
+    if (pathname === null || !(pathname === href || pathname.startsWith(`${href}/`))) return false;
+    return !links.some((l) => l.href.length > href.length && (pathname === l.href || pathname.startsWith(`${l.href}/`)));
+  };
 
   const rememberLocale = () => {
     document.cookie = `${LOCALE_COOKIE}=${other}; path=/; max-age=31536000; samesite=lax`;
@@ -150,9 +153,8 @@ function HeaderView({
             >
               {nav.switchLanguage}
             </Link>
-            {/* A route handler picks the event at request time: plain <a>, no client-side prefetch. */}
-            <a
-              href={`/${lang}/register`}
+                        <a
+              href={`/${lang}/newsletter`}
               className="btn-race px-6 py-2.5 text-sm whitespace-nowrap"
             >
               {nav.cta}
@@ -226,7 +228,7 @@ function HeaderView({
             {nav.switchLanguageLabel}
           </Link>
           <a
-            href={`/${lang}/register`}
+            href={`/${lang}/newsletter`}
             onClick={() => setOpen(false)}
             className="btn-race"
           >
