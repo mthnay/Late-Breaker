@@ -1222,6 +1222,13 @@ html.intro-go .start-lights-pod span {
   --color-brand-100: color-mix(in oklab, var(--team-accent) 18%, white);
   --color-brand-50: color-mix(in oklab, var(--team-accent) 8%, white);
 }
+/* The livery's second colour on the section labels: Red Bull yellow, Ferrari yellow, Aston Martin lime… */
+:root.site[data-team] .eyebrow {
+  color: var(--team-second, var(--color-brand-500));
+}
+:root.site[data-team] .eyebrow::before {
+  background-color: var(--team-second, var(--color-brand-600));
+}
 
 /* ---------- Winking eye (way into the gossip corner) ---------- */
 .wink-lid {

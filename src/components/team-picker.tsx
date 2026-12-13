@@ -44,18 +44,20 @@ export function applyTeam(id: string | null) {
     root.dataset.team = t.id;
     root.style.setProperty("--team-accent", t.accent);
     root.style.setProperty("--team-deep", t.deep);
+    root.style.setProperty("--team-second", t.second);
   } else {
     delete root.dataset.team;
     root.style.removeProperty("--team-accent");
     root.style.removeProperty("--team-deep");
+    root.style.removeProperty("--team-second");
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 /** Inline script for <head>: applies a saved team before the first paint (no flash of the default red). */
 export const TEAM_SCRIPT = `try{var t=localStorage.getItem(${JSON.stringify(TEAM_STORAGE_KEY)}),m=${JSON.stringify(
-  Object.fromEntries(PICKABLE_TEAMS.map((x) => [x.id, [x.accent, x.deep]])),
-)}[t];if(m){var d=document.documentElement;d.dataset.team=t;d.style.setProperty("--team-accent",m[0]);d.style.setProperty("--team-deep",m[1])}}catch(e){}`;
+  Object.fromEntries(PICKABLE_TEAMS.map((x) => [x.id, [x.accent, x.deep, x.second]])),
+)}[t];if(m){var d=document.documentElement;d.dataset.team=t;d.style.setProperty("--team-accent",m[0]);d.style.setProperty("--team-deep",m[1]);d.style.setProperty("--team-second",m[2])}}catch(e){}`;
 
 export type TeamPickerLabels = { title: string; text: string; skip: string; reset: string; close: string; note: string };
 
