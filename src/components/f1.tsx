@@ -12,6 +12,7 @@ import { Arrow } from "./icons";
 import { Headlines } from "./live";
 import { VideoFacade } from "./weekend-client";
 import { WinkLink } from "./corner";
+import { SeriesSwitcher } from "./series";
 import { TeamPickerButton } from "./team-picker";
 
 /* Server components for the F1 section: sub-navigation, the drivers grid and a driver's profile. */
@@ -48,15 +49,17 @@ export function F1Nav({ lang, dict, active }: { lang: Locale; dict: Dictionary; 
     ["paper", dict.paper.tab, `/${lang}/f1/paper`],
   ];
   return (
+    <>
+    <SeriesSwitcher lang={lang} dict={dict} active="f1" />
     <div className="container-page pt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Formula 1" className="flex flex-wrap gap-2">
+        <nav aria-label="Formula 1" className="-mx-5 flex max-w-[calc(100%+2.5rem)] gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
           {tabs.map(([key, label, href]) => (
             <Link
               key={key}
               href={href}
               aria-current={active === key ? "page" : undefined}
-              className="border border-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] text-white/60 uppercase transition hover:border-white/30 hover:text-white aria-[current=page]:border-brand-600 aria-[current=page]:bg-brand-600 aria-[current=page]:text-white"
+              className="shrink-0 border border-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] whitespace-nowrap text-white/60 uppercase transition hover:border-white/30 hover:text-white aria-[current=page]:border-brand-600 aria-[current=page]:bg-brand-600 aria-[current=page]:text-white"
             >
               {label}
             </Link>
@@ -74,6 +77,7 @@ export function F1Nav({ lang, dict, active }: { lang: Locale; dict: Dictionary; 
         </div>
       </div>
     </div>
+    </>
   );
 }
 

@@ -105,3 +105,18 @@ describe("which F1 driver are you", () => {
     }
   });
 });
+
+describe("series of an athlete", () => {
+  it("finds the series from free text", async () => {
+    const { seriesOf } = await import("@/content/series");
+    expect(seriesOf("Türkiye Ralli Şampiyonası")?.slug).toBe("rally");
+    expect(seriesOf("WRC2")?.slug).toBe("rally");
+    expect(seriesOf("FIA WRC")?.slug).toBe("rally");
+    expect(seriesOf("Moto2")?.slug).toBe("moto2");
+    expect(seriesOf("MotoGP")?.slug).toBe("motogp");
+    expect(seriesOf("WorldSSP · Supersport")?.slug).toBe("worldsbk");
+    expect(seriesOf("Formula 1")?.slug).toBe("f1");
+    expect(seriesOf("F1 Academy")?.slug).toBe("f1");
+    expect(seriesOf("Formula 4")).toBeUndefined();
+  });
+});

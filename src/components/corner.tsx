@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Video } from "@/lib/video";
 
@@ -195,5 +196,34 @@ export function ClickToPlay({
         {fill(labels.open)}
       </a>
     </div>
+  );
+}
+
+/** The paper-seller kid at the foot of every page: a click spills his papers, then opens the weekly paper. */
+export function PaperPeek({ href, label, hint, children }: { href: string; label: string; hint: string; children: ReactNode }) {
+  const router = useRouter();
+  const [spill, setSpill] = useState(false);
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      data-paper-peek
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        e.preventDefault();
+        setSpill(true);
+        window.setTimeout(() => router.push(href), 750);
+      }}
+      className={`paper-peek group relative block w-20 sm:w-28 ${spill ? "is-spilling" : ""}`}
+    >
+      <span className="paper-peek-hint pointer-events-none absolute -top-7 right-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-black opacity-0 shadow transition group-hover:opacity-100 group-focus-visible:opacity-100">
+        {hint}
+      </span>
+      {children}
+      {spill &&
+        [0, 1, 2, 3, 4, 5].map((i) => (
+          <span key={i} className="paper-sheet-fly absolute top-1/3 left-1/3 block h-7 w-9 border border-black/30 bg-[#f4efe1]" style={{ "--i": i } as React.CSSProperties} aria-hidden />
+        ))}
+    </Link>
   );
 }

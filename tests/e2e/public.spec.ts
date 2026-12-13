@@ -24,6 +24,10 @@ const PAGES = [
   "/en/f1/gossip",
   "/tr/f1/play",
   "/en/f1/paper",
+  "/tr/series",
+  "/tr/series/rally",
+  "/en/series/motogp",
+  "/tr/turkiye",
   "/tr/search?q=pist",
   "/tr/privacy",
   "/tr/cookies",
@@ -224,6 +228,18 @@ test("start lights: pressing before the lights go out is a jump start", async ({
   await expect(page.locator('[data-light="on"]').first()).toBeVisible({ timeout: 3_000 });
   await pad.dispatchEvent("pointerdown");
   await expect(page.locator("#reaction-status")).toContainText("Kalkış ihlali");
+});
+
+test("series bar: switching to a coming-soon series and back to F1", async ({ page }) => {
+  await page.goto("/tr/series");
+  const bar = page.locator('nav[aria-label="Seriler"]:visible');
+  await bar.getByRole("link", { name: /WRC/ }).click();
+  await expect(page).toHaveURL(/\/tr\/series\/rally$/);
+  await expect(page.locator("[data-coming-soon]")).toBeVisible();
+  await page.locator('nav[aria-label="Seriler"]:visible').getByRole("link", { name: "F1", exact: true }).click();
+  await expect(page).toHaveURL(/\/tr\/f1$/, { timeout: 30_000 });
+  expect((await page.goto("/tr/series/f1"))?.url()).toMatch(/\/tr\/f1$/);
+  expect((await page.goto("/tr/series/nope"))?.status()).toBe(404);
 });
 
 test("motorcycle pages are hidden while motorcycles are off", async ({ page, request }) => {

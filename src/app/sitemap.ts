@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
+import { SERIES } from "@/content/series";
 import { locales } from "@/i18n/config";
 import { getDriverSlugs } from "@/lib/drivers";
 import { getEventSlugs } from "@/lib/events";
@@ -8,7 +9,7 @@ import { getAlbumSlugs } from "@/lib/gallery";
 import { getPostSlugs } from "@/lib/posts";
 import { site } from "@/lib/site";
 
-const STATIC_PAGES = ["", "/calendar", "/results", "/team", ...(MOTO_ENABLED ? ["/riders"] : []), "/athletes", "/f1", "/f1/weekend", "/f1/drivers", "/f1/circuits", "/f1/videos", "/f1/play", "/f1/paper", "/partners", "/gallery", "/academy", "/news", "/contact", "/privacy", "/cookies"];
+const STATIC_PAGES = ["", "/calendar", "/results", "/team", ...(MOTO_ENABLED ? ["/riders"] : []), "/athletes", "/f1", "/f1/weekend", "/f1/drivers", "/f1/circuits", "/f1/videos", "/f1/play", "/f1/paper", "/series", ...SERIES.filter((s) => !s.live).map((s) => `/series/${s.slug}`), "/turkiye", "/partners", "/gallery", "/academy", "/news", "/contact", "/privacy", "/cookies"];
 
 /** /sitemap.xml: every page in both languages, with hreflang alternates. Built per request (content comes from the DB). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

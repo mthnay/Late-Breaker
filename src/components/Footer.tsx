@@ -9,6 +9,7 @@ import Logo from "./Logo";
 import NewsletterForm from "./NewsletterForm";
 import { MOTO_ENABLED } from "@/lib/features";
 import { WinkLink } from "./corner";
+import { PaperPeekSlot } from "./paper";
 import { TeamPickerButton } from "./team-picker";
 
 async function currentYear() {
@@ -55,6 +56,8 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
     ...(MOTO_ENABLED ? ([["riders", n.riders]] as [string, string][]) : []),
     ["athletes", n.athletes],
     ["f1", n.world],
+    ["series", n.series],
+    ["turkiye", dict.turkish.title],
     ["gallery", n.gallery],
     ["partners", n.partners],
     ["academy", n.academy],
@@ -122,6 +125,13 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
         <Suspense fallback={null}>
           <FooterContact title={f.contactTitle} />
         </Suspense>
+      </div>
+      <div className="container-page relative z-10 flex h-0 justify-end">
+        <div className="absolute right-5 bottom-0 sm:right-8">
+          <Suspense fallback={null}>
+            <PaperPeekSlot lang={lang} dict={dict} />
+          </Suspense>
+        </div>
       </div>
       <div className="relative border-t border-white/[0.06]">
         <div className="container-page flex items-center justify-between gap-4 py-6">

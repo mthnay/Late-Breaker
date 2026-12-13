@@ -1305,3 +1305,31 @@ html.intro-go .start-lights-pod span {
     scale: 1.08;
   }
 }
+
+/* ---------- Paper-seller kid at the foot of the page ---------- */
+.paper-peek {
+  transform-origin: 50% 100%;
+  transition: transform 0.3s ease;
+}
+.paper-peek:hover,
+.paper-peek:focus-visible {
+  transform: translateY(-4px) rotate(-2deg);
+}
+.paper-sheet-fly {
+  --dx: calc((var(--i) - 2.5) * 34px);
+  animation: paper-fly 0.75s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+@keyframes paper-fly {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.6), -70px) rotate(calc(var(--i) * 40deg));
+  }
+  100% {
+    transform: translate(var(--dx), 60px) rotate(calc(var(--i) * 75deg));
+    opacity: 0;
+  }
+}
