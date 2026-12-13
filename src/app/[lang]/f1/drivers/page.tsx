@@ -9,7 +9,7 @@ import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getF1Notes, noteFor, type F1NoteRow } from "@/lib/f1-notes";
 import { load, requestNow } from "@/lib/load";
-import { cachedF1Grid, cachedF1SeasonResults, type F1ResultRow } from "@/lib/live/f1-drivers";
+import { cachedF1Grid } from "@/lib/live/f1-drivers";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/f1/drivers">): Promise<Metadata> {
   const { lang } = await params;
@@ -39,12 +39,7 @@ function Navs({ lang, dict }: { lang: Locale; dict: Dictionary }) {
 }
 
 async function Drivers({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const [grid, results, notes] = await Promise.all([
-    load("f1:grid", cachedF1Grid, null),
-    // The races are a bonus: without them every scene still shows the driver.
-    load("f1:season-results", cachedF1SeasonResults, {} as Record<string, F1ResultRow[]>),
-    load("f1:notes", getF1Notes, new Map<string, F1NoteRow>()),
-  ]);
+  const [grid, notes] = await Promise.all([load("f1:grid", cachedF1Grid, null), load("f1:notes", getF1Notes, new Map<string, F1NoteRow>())]);
   if (!grid || !grid.drivers.length) {
     return (
       <>
@@ -56,7 +51,7 @@ async function Drivers({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       </>
     );
   }
-  const list = grid.drivers.map((driver) => ({ driver, note: noteFor(notes.get(driver.id), lang), races: results[driver.id] ?? [] }));
+  const list = grid.drivers.map((driver) => ({ driver, note: noteFor(notes.get(driver.id), lang) }));
   return (
     <>
       <DriverReel list={list} season={grid.season} lang={lang} dict={dict} now={await requestNow()} nav={<Navs lang={lang} dict={dict} />} />

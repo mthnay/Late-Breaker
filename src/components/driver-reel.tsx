@@ -1,10 +1,11 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { ageAt, nationalityCode, teamColor } from "@/lib/f1-teams";
 import type { F1DriverNote } from "@/lib/f1-notes";
-import type { F1GridDriver, F1ResultRow } from "@/lib/live/f1-drivers";
+import { load } from "@/lib/load";
+import { cachedF1SeasonResults, type F1GridDriver, type F1ResultRow } from "@/lib/live/f1-drivers";
 import { Arrow } from "./icons";
 import { flag } from "./race";
 import { countryName, fill } from "./f1";
@@ -17,7 +18,7 @@ import { countryName, fill } from "./f1";
  * The motion is pure CSS (scroll-driven animations on `.reel-scene`, see globals.css): no JavaScript.
  */
 
-export type ReelDriver = { driver: F1GridDriver; note: F1DriverNote | null; races: F1ResultRow[] };
+export type ReelDriver = { driver: F1GridDriver; note: F1DriverNote | null };
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const shortRace = (name: string) => name.replace(/\s+Grand Prix$/i, "").replace(/^Grand Prix (of )?/i, "");
@@ -132,14 +133,10 @@ function JumpStrip({ list, dict }: { list: ReelDriver[]; dict: Dictionary }) {
 
 function Scene({ item, index, season, lang, dict, now }: { item: ReelDriver; index: number; season: number; lang: Locale; dict: Dictionary; now: number }) {
   const t = dict.f1;
-  const { driver: d, note, races } = item;
+  const { driver: d, note } = item;
   const flip = index % 2 === 1;
   const cc = nationalityCode(d.nationality);
   const age = ageAt(d.dob, now);
-  const podiums = races.filter((r) => r.pos !== null && r.pos <= 3).length;
-  const classified = races.filter((r) => r.pos !== null).map((r) => r.pos!);
-  const best = classified.length ? Math.min(...classified) : null;
-  const recent = races.slice(-6).reverse();
   const bio =
     note?.bio.split(/\n\s*\n/)[0] ||
     (d.pos !== null ? fill(t.reelAutoBio, { team: d.teamName || "F1", season, pos: d.pos, points: d.points }) : fill(t.reelAutoBioNew, { team: d.teamName || "F1", season }));
@@ -147,7 +144,7 @@ function Scene({ item, index, season, lang, dict, now }: { item: ReelDriver; ind
     [t.seasonPos, d.pos !== null ? `P${d.pos}` : "–"],
     [t.points, d.points],
     [t.wins, d.wins],
-    [t.podiums, podiums],
+    [t.number, d.number !== null ? `#${d.number}` : "–"],
   ];
 
   return (
@@ -207,31 +204,10 @@ function Scene({ item, index, season, lang, dict, now }: { item: ReelDriver; ind
           </dl>
 
           <div data-reveal style={vars({ "--delay": "240ms" })} className="mt-7 max-w-xl">
-            <p className="flex items-baseline justify-between gap-3 text-[11px] font-bold tracking-[0.18em] text-white/45 uppercase">
-              <span>{fill(t.reelRaces, { season })}</span>
-              {races.length > 0 && (
-                <span className="tracking-normal normal-case">
-                  {fill(t.reelRaceCount, { n: races.length })}
-                  {best !== null && ` · ${fill(t.reelBest, { pos: best })}`}
-                </span>
-              )}
-            </p>
-            {recent.length ? (
-              <ol className="mt-3 divide-y divide-white/[0.06] border-y border-white/[0.06]">
-                {recent.map((r) => (
-                  <li key={r.round} className="flex items-center gap-3 py-2 text-sm">
-                    <span className="w-7 shrink-0 text-xs text-white/35 tabular-nums">R{r.round}</span>
-                    <span lang="en" className="min-w-0 flex-1 truncate text-white/80">
-                      {shortRace(r.name)}
-                    </span>
-                    {r.points > 0 && <span className="text-xs text-white/40 tabular-nums">+{r.points}</span>}
-                    <ResultChip row={r} />
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="mt-3 text-sm text-white/45">{t.reelNoRaces}</p>
-            )}
+            {/* The season's races stream in after the scene: the page never waits on them. */}
+            <Suspense fallback={<RacesSkeleton title={fill(t.reelRaces, { season })} />}>
+              <SeasonRaces id={d.id} season={season} dict={dict} />
+            </Suspense>
           </div>
 
           <div data-reveal style={vars({ "--delay": "300ms" })} className="mt-7">
@@ -247,6 +223,59 @@ function Scene({ item, index, season, lang, dict, now }: { item: ReelDriver; ind
         </div>
       </div>
     </section>
+  );
+}
+
+const noResults: Record<string, F1ResultRow[]> = {};
+
+async function SeasonRaces({ id, season, dict }: { id: string; season: number; dict: Dictionary }) {
+  const t = dict.f1;
+  const races = (await load("f1:season-results", cachedF1SeasonResults, noResults))[id] ?? [];
+  const podiums = races.filter((r) => r.pos !== null && r.pos <= 3).length;
+  const classified = races.filter((r) => r.pos !== null).map((r) => r.pos!);
+  const best = classified.length ? Math.min(...classified) : null;
+  const recent = races.slice(-6).reverse();
+  return (
+    <>
+      <p className="flex items-baseline justify-between gap-3 text-[11px] font-bold tracking-[0.18em] text-white/45 uppercase">
+        <span>{fill(t.reelRaces, { season })}</span>
+        {races.length > 0 && (
+          <span className="tracking-normal normal-case">
+            {fill(t.reelRaceCount, { n: races.length })} · {podiums} {t.podiums.toLowerCase()}
+            {best !== null && ` · ${fill(t.reelBest, { pos: best })}`}
+          </span>
+        )}
+      </p>
+      {recent.length ? (
+        <ol className="mt-3 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+          {recent.map((r) => (
+            <li key={r.round} className="flex items-center gap-3 py-2 text-sm">
+              <span className="w-7 shrink-0 text-xs text-white/35 tabular-nums">R{r.round}</span>
+              <span lang="en" className="min-w-0 flex-1 truncate text-white/80">
+                {shortRace(r.name)}
+              </span>
+              {r.points > 0 && <span className="text-xs text-white/40 tabular-nums">+{r.points}</span>}
+              <ResultChip row={r} />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="mt-3 text-sm text-white/45">{t.reelNoRaces}</p>
+      )}
+    </>
+  );
+}
+
+function RacesSkeleton({ title }: { title: string }) {
+  return (
+    <>
+      <p className="text-[11px] font-bold tracking-[0.18em] text-white/45 uppercase">{title}</p>
+      <div className="mt-3 space-y-px" aria-hidden>
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="h-9 animate-pulse bg-white/[0.04]" />
+        ))}
+      </div>
+    </>
   );
 }
 
