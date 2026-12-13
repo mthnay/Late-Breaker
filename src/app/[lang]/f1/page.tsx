@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Attribution, Headlines, LastRace, LiveSection, NextRaceCard, RaceGrid, SeasonOverCard, SeriesTabs, StandingsTable, nextRace } from "@/components/live";
 import { F1Nav } from "@/components/f1";
+import { OnThisDayBox } from "@/components/on-this-day";
 import { EmptyState, PageHero } from "@/components/race";
 import { SeriesNav } from "@/components/weekend";
 import { TimeZoneSwitch } from "@/components/weekend-client";
@@ -32,6 +33,11 @@ export default async function F1Page({ params, searchParams }: PageProps<"/[lang
         <Suspense fallback={<Skeleton />}>
           <SeriesData lang={lang} dict={dict} searchParams={searchParams} />
         </Suspense>
+        <div className="mt-16">
+          <Suspense fallback={<div className="h-64 animate-pulse bg-white/[0.04]" aria-hidden />}>
+            <OnThisDayBox lang={lang} dict={dict} />
+          </Suspense>
+        </div>
         <AdSlot placement="world" lang={lang} dict={dict} className="mt-14" />
         <LiveSection eyebrow={dict.live.eyebrow} title={dict.live.headlines}>
           <Suspense fallback={<div className="h-64 animate-pulse bg-white/[0.04]" aria-hidden />}>

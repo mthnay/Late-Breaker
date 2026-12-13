@@ -20,6 +20,8 @@ const PAGES = [
   "/tr/f1/drivers",
   "/tr/f1/circuits",
   "/tr/f1/circuits/istanbul",
+  "/tr/f1/videos",
+  "/en/f1/gossip",
   "/tr/search?q=pist",
   "/tr/privacy",
   "/tr/cookies",
@@ -53,7 +55,9 @@ test.describe("public pages", () => {
 });
 
 test.describe("machine-readable files", () => {
-  test("robots.txt keeps the panel and private links out", async ({ request }) => {
+  test("robots.txt keeps the panel and private links out", async ({
+    request,
+  }) => {
     const body = await (await request.get("/robots.txt")).text();
     expect(body).toContain("Disallow: /admin");
     expect(body).toContain("/tr/registration/");
@@ -78,27 +82,41 @@ test.describe("machine-readable files", () => {
   });
 
   test("page view endpoint ignores bots and junk", async ({ request }) => {
-    const bot = await request.post("/api/view", { data: { path: "/tr" }, headers: { "user-agent": "Googlebot/2.1" } });
+    const bot = await request.post("/api/view", {
+      data: { path: "/tr" },
+      headers: { "user-agent": "Googlebot/2.1" },
+    });
     expect(bot.status()).toBe(204);
-    const junk = await request.post("/api/view", { data: "x".repeat(3000), headers: { "content-type": "text/plain" } });
+    const junk = await request.post("/api/view", {
+      data: "x".repeat(3000),
+      headers: { "content-type": "text/plain" },
+    });
     expect([400, 413]).toContain(junk.status());
   });
 });
 
 test.describe("contact form", () => {
-  test("shows errors for an empty form, then accepts a valid one", async ({ page }) => {
+  test("shows errors for an empty form, then accepts a valid one", async ({
+    page,
+  }) => {
     await page.goto("/tr/contact");
-    const form = page.locator("main form").filter({ has: page.locator('textarea[name="message"]') });
+    const form = page
+      .locator("main form")
+      .filter({ has: page.locator('textarea[name="message"]') });
     await form.locator('button[type="submit"]').click();
     await expect(form.locator('[aria-invalid="true"]').first()).toBeVisible();
 
     await form.locator('input[name="name"]').fill("Test Kişi");
     await form.locator('input[name="email"]').fill("test@example.com");
     await form.locator('select[name="service"]').selectOption({ index: 1 });
-    await form.locator('textarea[name="message"]').fill("Otomatik test mesajı, lütfen dikkate almayın.");
+    await form
+      .locator('textarea[name="message"]')
+      .fill("Otomatik test mesajı, lütfen dikkate almayın.");
     await form.locator('input[name="consent"]').check();
     await form.locator('button[type="submit"]').click();
-    await expect(page.getByRole("status").filter({ hasText: "Teşekkürler" })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Teşekkürler" }),
+    ).toBeVisible();
   });
 });
 
@@ -110,7 +128,10 @@ test.describe("navigation", () => {
     await expect(page).toHaveURL(/\/en\/calendar$/);
   });
 
-  test("mobile menu opens, closes with Escape and closes on navigation", async ({ page, isMobile }) => {
+  test("mobile menu opens, closes with Escape and closes on navigation", async ({
+    page,
+    isMobile,
+  }) => {
     test.skip(!isMobile, "the menu button is for small screens");
     await page.goto("/tr");
     const button = page.locator('button[aria-controls="mobile-nav"]');
@@ -128,14 +149,18 @@ test.describe("navigation", () => {
     await expect(menu).toBeHidden();
   });
 
-  test("back-to-top button appears after scrolling and takes you up", async ({ page }) => {
+  test("back-to-top button appears after scrolling and takes you up", async ({
+    page,
+  }) => {
     await page.goto("/tr");
     const top = page.locator('button[aria-label="Başa dön"]');
     await expect(top).toHaveAttribute("aria-hidden", "true");
     await page.evaluate(() => scrollTo(0, innerHeight * 2));
     await expect(top).not.toHaveAttribute("aria-hidden", "true");
     await top.click();
-    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBeLessThan(5);
+    await expect
+      .poll(() => page.evaluate(() => scrollY), { timeout: 5000 })
+      .toBeLessThan(5);
   });
 });
 
@@ -144,22 +169,35 @@ test("the old /world address moves to /f1", async ({ page }) => {
   await expect(page).toHaveURL(/\/tr\/f1$/);
 });
 
-test("F1: a driver card opens the profile (skipped when the F1 data is unavailable)", async ({ page }) => {
+test("F1: a driver card opens the profile (skipped when the F1 data is unavailable)", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await page.goto("/tr/f1/drivers");
   const card = page.locator('main a[href^="/tr/f1/drivers/"]').first();
   // The grid streams in after the page shell: wait for it or for the "source unavailable" notice.
-  await expect(card.or(page.getByText("Veri kaynağına şu an ulaşılamıyor"))).toBeVisible({ timeout: 30_000 });
-  test.skip((await card.count()) === 0, "no drivers listed (F1 data service not reachable)");
+  await expect(
+    card.or(page.getByText("Veri kaynağına şu an ulaşılamıyor")),
+  ).toBeVisible({ timeout: 30_000 });
+  test.skip(
+    (await card.count()) === 0,
+    "no drivers listed (F1 data service not reachable)",
+  );
   await card.click();
-  await expect(page.locator("main h1:visible")).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator("main h1:visible")).toBeVisible({
+    timeout: 90_000,
+  });
   await expect(page.locator("main:visible")).toContainText("Galibiyet");
 });
 
-test("F1 circuit: era buttons filter the winners (skipped when the F1 data is unavailable)", async ({ page }) => {
+test("F1 circuit: era buttons filter the winners (skipped when the F1 data is unavailable)", async ({
+  page,
+}) => {
   await page.goto("/tr/f1/circuits/monza");
   const pre = page.getByRole("button", { name: /2000 öncesi/ });
-  await expect(pre.or(page.getByText("Veri kaynağına şu an ulaşılamıyor"))).toBeVisible({ timeout: 60_000 });
+  await expect(
+    pre.or(page.getByText("Veri kaynağına şu an ulaşılamıyor")),
+  ).toBeVisible({ timeout: 60_000 });
   test.skip((await pre.count()) === 0, "F1 data service not reachable");
   const rows = page.locator("main table tbody tr");
   const all = await rows.count();
@@ -171,7 +209,49 @@ test("F1 circuit: era buttons filter the winners (skipped when the F1 data is un
   await expect(rows.first().locator("td").first()).toHaveText(/^19\d\d$/);
 });
 
-test("motorcycle pages are hidden while motorcycles are off", async ({ page, request }) => {
+test("gossip corner: the winking eye leads to a disclaimer that hides the items until accepted", async ({
+  page,
+}) => {
+  await page.goto("/tr/f1");
+  await page.getByRole("link", { name: "Dedikodu köşesi" }).first().click();
+  await expect(page).toHaveURL(/\/tr\/f1\/gossip$/);
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await expect(page.locator("[data-gossip-list]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Anladım, göster" }).click();
+  await expect(page.locator("[data-gossip-list]")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("[data-gossip-list]")).toBeVisible();
+  expect(
+    await page.locator('meta[name="robots"]').getAttribute("content"),
+  ).toContain("noindex");
+});
+
+test("ad slots without an ad show the sponsorship placeholder", async ({
+  page,
+}) => {
+  await page.goto("/tr/news");
+  const slot = page.locator("[data-ad-placeholder]").first();
+  await expect(slot).toBeVisible();
+  await expect(slot).toHaveAttribute(
+    "href",
+    /\/tr\/contact\?topic=sponsorship/,
+  );
+});
+
+test("team picker recolours the site and can be cleared", async ({ page }) => {
+  await page.goto("/tr/f1");
+  await page.evaluate(() => localStorage.setItem("lb-team", "ferrari"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-team", "ferrari");
+  await page.evaluate(() => localStorage.setItem("lb-team", "none"));
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveAttribute("data-team", /.+/);
+});
+
+test("motorcycle pages are hidden while motorcycles are off", async ({
+  page,
+  request,
+}) => {
   test.skip(MOTO_ENABLED, "motorcycles are on");
   expect((await page.goto("/tr/riders"))?.status()).toBe(404);
   expect((await request.get("/api/riders/marc-marquez")).status()).toBe(404);
@@ -181,23 +261,32 @@ test("motorcycle pages are hidden while motorcycles are off", async ({ page, req
   await expect(page.locator('a[href="/tr/f1?s=motogp"]')).toHaveCount(0);
 });
 
-test("riders: a card opens the profile popup (skipped when the MotoGP data is unavailable)", async ({ page }) => {
+test("riders: a card opens the profile popup (skipped when the MotoGP data is unavailable)", async ({
+  page,
+}) => {
   test.skip(!MOTO_ENABLED, "motorcycles are off");
   await page.goto("/tr/riders");
   const card = page.locator('button[aria-haspopup="dialog"]').first();
-  test.skip((await card.count()) === 0, "no riders listed (MotoGP data service not reachable)");
+  test.skip(
+    (await card.count()) === 0,
+    "no riders listed (MotoGP data service not reachable)",
+  );
   await card.click();
   const dialog = page.locator("dialog[open]");
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("#rider-dialog-title")).not.toBeEmpty();
   await expect(page).toHaveURL(/#[a-z0-9-]+$/);
   // Bio, career track and season chart, or a clear "not available" message.
-  await expect(dialog.getByText(/Biyografi|şu an alınamadı/).first()).toBeVisible({ timeout: 15_000 });
+  await expect(
+    dialog.getByText(/Biyografi|şu an alınamadı/).first(),
+  ).toBeVisible({ timeout: 15_000 });
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
 });
 
-test("ad click endpoint never opens arbitrary addresses", async ({ request }) => {
+test("ad click endpoint never opens arbitrary addresses", async ({
+  request,
+}) => {
   const res = await request.get("/api/ad/999999", { maxRedirects: 0 });
   expect(res.status()).toBe(302);
   expect(new URL(res.headers().location!, "http://x").pathname).toBe("/");

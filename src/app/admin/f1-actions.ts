@@ -2,7 +2,8 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { checkLength, commitImage, discardImage, takeImage, text, URL_RE } from "@/lib/admin-form";
+import { checked, checkLength, commitImage, discardImage, takeImage, text, URL_RE } from "@/lib/admin-form";
+import { CORNER_TAG, gossip, gossipGet, videoGet, videos, type GossipInput, type VideoInput } from "@/lib/corner";
 import { requireAdmin } from "@/lib/auth";
 import {
   F1_CIRCUIT_RE,
@@ -110,4 +111,71 @@ export async function saveF1CircuitNoteAction(_prev: ContentFormState, fd: FormD
   }
   updateTag(F1_NOTES_TAG);
   redirect("/admin/f1-circuits");
+}
+
+/* ---------- Gossip corner and videos ---------- */
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function saveGossipAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  if (id && !(await gossipGet(id))) return { errors: { form: "Kayıt bulunamadı." } };
+  const input: GossipInput = {
+    title_tr: text(fd, "title_tr"),
+    title_en: text(fd, "title_en"),
+    body_tr: text(fd, "body_tr"),
+    body_en: text(fd, "body_en"),
+    source_name: text(fd, "source_name"),
+    source_url: text(fd, "source_url"),
+    published_on: text(fd, "published_on"),
+    is_active: checked(fd, "is_active"),
+  };
+  const values = { ...input, id };
+  const errors: Record<string, string | undefined> = {};
+  checkLength(errors, input, ["title_tr"], 3, 200);
+  checkLength(errors, input, ["title_en", "source_name"], 0, 200);
+  checkLength(errors, input, ["body_tr", "body_en"], 0, 3000);
+  // A rumour always names where it came from.
+  if (!URL_RE.test(input.source_url)) errors.source_url = "Söylentinin kaynağını http(s):// ile başlayan bir adresle yazın.";
+  if (!DAY_RE.test(input.published_on)) errors.published_on = "Geçerli bir tarih seçin.";
+  if (Object.values(errors).some(Boolean)) return { errors, values };
+  try {
+    if (id) await gossip.update(id, input);
+    else await gossip.create(input);
+  } catch (err) {
+    console.error("[admin] save gossip failed", err);
+    return { errors: { form: "Kaydedilemedi. Lütfen tekrar deneyin." }, values };
+  }
+  updateTag(CORNER_TAG);
+  redirect("/admin/gossip");
+}
+
+export async function saveVideoAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  if (id && !(await videoGet(id))) return { errors: { form: "Kayıt bulunamadı." } };
+  const input: VideoInput = {
+    url: text(fd, "url"),
+    title_tr: text(fd, "title_tr"),
+    title_en: text(fd, "title_en"),
+    published_on: text(fd, "published_on"),
+    is_active: checked(fd, "is_active"),
+  };
+  const values = { ...input, id };
+  const errors: Record<string, string | undefined> = {};
+  if (!parseVideo(input.url)) errors.url = "YouTube (video ya da Shorts), Vimeo ya da Instagram (gönderi / Reels) bağlantısı girin.";
+  checkLength(errors, input, ["title_tr"], 2, 200);
+  checkLength(errors, input, ["title_en"], 0, 200);
+  if (!DAY_RE.test(input.published_on)) errors.published_on = "Geçerli bir tarih seçin.";
+  if (Object.values(errors).some(Boolean)) return { errors, values };
+  try {
+    if (id) await videos.update(id, input);
+    else await videos.create(input);
+  } catch (err) {
+    console.error("[admin] save video failed", err);
+    return { errors: { form: "Kaydedilemedi. Lütfen tekrar deneyin." }, values };
+  }
+  updateTag(CORNER_TAG);
+  redirect("/admin/videos");
 }

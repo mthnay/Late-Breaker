@@ -4,7 +4,10 @@ import { MOTO_ENABLED } from "../../src/lib/features";
 const USER = process.env.E2E_ADMIN_USER;
 const PASSWORD = process.env.E2E_ADMIN_PASSWORD;
 
-test.skip(!USER || !PASSWORD, "set E2E_ADMIN_USER and E2E_ADMIN_PASSWORD to run the panel tests");
+test.skip(
+  !USER || !PASSWORD,
+  "set E2E_ADMIN_USER and E2E_ADMIN_PASSWORD to run the panel tests",
+);
 
 async function signIn(page: Page, user: string, password: string) {
   await page.goto("/admin/login");
@@ -18,12 +21,41 @@ test("wrong password is refused", async ({ page }) => {
   await expect(page.locator('p[role="alert"]')).toContainText("hatalı");
 });
 
-test("panel pages open for an admin, editors are limited", async ({ page, browser }) => {
+test("panel pages open for an admin, editors are limited", async ({
+  page,
+  browser,
+}) => {
   await signIn(page, USER!, PASSWORD!);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator("main h1")).toContainText("Merhaba");
-  await expect(page.locator("main", { hasText: "Merhaba" })).toContainText("Yeni talep");
-  for (const path of ["/admin/requests", ...(MOTO_ENABLED ? ["/admin/riders", "/admin/riders/new"] : []), "/admin/ads", "/admin/ads/new", "/admin/f1-drivers", "/admin/f1-circuits", "/admin/f1-circuits/istanbul", "/admin/events", "/admin/news", "/admin/news/new", "/admin/news/new?blank=1", "/admin/news/templates", "/admin/news/templates/new", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
+  await expect(page.locator("main", { hasText: "Merhaba" })).toContainText(
+    "Yeni talep",
+  );
+  for (const path of [
+    "/admin/requests",
+    ...(MOTO_ENABLED ? ["/admin/riders", "/admin/riders/new"] : []),
+    "/admin/ads",
+    "/admin/ads/new",
+    "/admin/f1-drivers",
+    "/admin/f1-circuits",
+    "/admin/f1-circuits/istanbul",
+    "/admin/gossip",
+    "/admin/gossip/new",
+    "/admin/videos",
+    "/admin/videos/new",
+    "/admin/events",
+    "/admin/news",
+    "/admin/news/new",
+    "/admin/news/new?blank=1",
+    "/admin/news/templates",
+    "/admin/news/templates/new",
+    "/admin/gallery",
+    "/admin/stats",
+    "/admin/registrations",
+    "/admin/settings",
+    "/admin/users",
+    "/admin/account",
+  ]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("main h1")).toBeVisible();
@@ -33,7 +65,11 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
   const name = `e2e.editor.${Date.now() % 100000}`;
   await page.goto("/admin/users");
   await page.fill('main input[name="username"]', name);
-  await page.locator("main form").first().locator('select[name="role"]').selectOption("editor");
+  await page
+    .locator("main form")
+    .first()
+    .locator('select[name="role"]')
+    .selectOption("editor");
   await page.click('main button:has-text("Kullanıcı ekle")');
   const temp = (await page.locator("main code").first().textContent())!.trim();
 
@@ -58,11 +94,17 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
 
   page.on("dialog", (d) => d.accept());
   await page.goto("/admin/users");
-  await page.locator("main li", { hasText: name }).getByRole("button", { name: "Sil" }).click();
+  await page
+    .locator("main li", { hasText: name })
+    .getByRole("button", { name: "Sil" })
+    .click();
   await expect(page.locator("main li", { hasText: name })).toHaveCount(0);
 });
 
-test("newsroom: an editor sends a post for review, an admin approves it", async ({ page, browser }) => {
+test("newsroom: an editor sends a post for review, an admin approves it", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(90_000);
   const v = (sel: string) => `${sel} >> visible=true`;
   await signIn(page, USER!, PASSWORD!);
@@ -70,7 +112,11 @@ test("newsroom: an editor sends a post for review, an admin approves it", async 
   const name = `e2e.writer.${Date.now() % 100000}`;
   await page.goto("/admin/users");
   await page.fill('main input[name="username"]', name);
-  await page.locator("main form").first().locator('select[name="role"]').selectOption("editor");
+  await page
+    .locator("main form")
+    .first()
+    .locator('select[name="role"]')
+    .selectOption("editor");
   await page.click('main button:has-text("Kullanıcı ekle")');
   const temp = (await page.locator("main code").first().textContent())!.trim();
 
@@ -87,12 +133,27 @@ test("newsroom: an editor sends a post for review, an admin approves it", async 
 
   const title = `E2E haber ${Date.now() % 100000}: sporcumuz podyumda`;
   await editor.fill(v('input[name="title_tr"]'), title);
-  await editor.fill(v('textarea[name="excerpt_tr"]'), "Hafta sonu yapılan yarışta sporcumuz ikinci sırayı alarak sezonun en iyi sonucunu elde etti.");
-  await editor.fill(v('textarea[name="body_tr"]'), "Zorlu bir yarış oldu.\n\n## Sonuç\n- 2. sıra");
+  await editor.fill(
+    v('textarea[name="excerpt_tr"]'),
+    "Hafta sonu yapılan yarışta sporcumuz ikinci sırayı alarak sezonun en iyi sonucunu elde etti.",
+  );
+  await editor.fill(
+    v('textarea[name="body_tr"]'),
+    "Zorlu bir yarış oldu.\n\n## Sonuç\n- 2. sıra",
+  );
   await editor.click(v('button[role="tab"]:has-text("English")'));
-  await editor.fill(v('input[name="title_en"]'), `E2E post: our rider on the podium`);
-  await editor.fill(v('textarea[name="excerpt_en"]'), "Our rider finished second this weekend, the best result of the season so far for the team.");
-  await editor.fill(v('textarea[name="body_en"]'), "A tough race.\n\n## Result\n- P2");
+  await editor.fill(
+    v('input[name="title_en"]'),
+    `E2E post: our rider on the podium`,
+  );
+  await editor.fill(
+    v('textarea[name="excerpt_en"]'),
+    "Our rider finished second this weekend, the best result of the season so far for the team.",
+  );
+  await editor.fill(
+    v('textarea[name="body_en"]'),
+    "A tough race.\n\n## Result\n- P2",
+  );
   await expect(editor.locator(v('button[value="submit"]'))).toBeEnabled();
   await editor.click(v('button[value="submit"]'));
   await editor.waitForURL(/saved=submit/);
@@ -126,19 +187,29 @@ test("newsroom: an editor sends a post for review, an admin approves it", async 
   await page.click(v('button:has-text("Haberi sil")'));
   await page.waitForURL(/\/admin\/news$/);
   await page.goto("/admin/users");
-  await page.locator("main li", { hasText: name }).getByRole("button", { name: "Sil" }).click();
+  await page
+    .locator("main li", { hasText: name })
+    .getByRole("button", { name: "Sil" })
+    .click();
   await expect(page.locator("main li", { hasText: name })).toHaveCount(0);
 });
 
-test("F1 driver notes: save and reset (skipped when the F1 data is unavailable)", async ({ page }) => {
+test("F1 driver notes: save and reset (skipped when the F1 data is unavailable)", async ({
+  page,
+}) => {
   await signIn(page, USER!, PASSWORD!);
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto("/admin/f1-drivers");
   const first = page.locator('main a[href^="/admin/f1-drivers/"]').first();
   await page.locator("main h1").waitFor();
-  test.skip((await first.count()) === 0, "no F1 drivers listed (data service not reachable)");
+  test.skip(
+    (await first.count()) === 0,
+    "no F1 drivers listed (data service not reachable)",
+  );
   const href = (await first.getAttribute("href"))!;
-  const row = page.locator("main li", { has: page.locator(`a[href="${href}"]`) }).first();
+  const row = page
+    .locator("main li", { has: page.locator(`a[href="${href}"]`) })
+    .first();
   page.on("dialog", (d) => d.accept());
   // Start clean in case an earlier run left a note.
   if (await row.locator('button:has-text("Sıfırla")').count()) {

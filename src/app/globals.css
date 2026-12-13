@@ -1216,3 +1216,39 @@ html.intro-go .start-lights-pod span {
     scale: 2.6;
   }
 }
+
+/* ---------- "My team": the visitor's team colours replace the site red (set by TEAM_SCRIPT in the layout) ---------- */
+:root.site[data-team] {
+  --color-brand-700: color-mix(in oklab, var(--team-deep) 82%, black);
+  --color-brand-600: var(--team-deep);
+  --color-brand-500: var(--team-accent);
+  --color-brand-400: color-mix(in oklab, var(--team-accent) 78%, white);
+  --color-brand-100: color-mix(in oklab, var(--team-accent) 18%, white);
+  --color-brand-50: color-mix(in oklab, var(--team-accent) 8%, white);
+}
+
+/* ---------- Winking eye (way into the gossip corner) ---------- */
+.wink-lid {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wink-lid {
+    animation: wink 6s ease-in-out infinite;
+  }
+  .wink-link:hover .wink-lid {
+    animation-duration: 1.2s;
+  }
+}
+@keyframes wink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(0);
+  }
+  92%,
+  95% {
+    transform: scaleY(1);
+  }
+}

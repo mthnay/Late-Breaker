@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdSlot } from "@/components/ads";
+import { OnThisDayBox } from "@/components/on-this-day";
 import {
   AcademySection,
   Hero,
@@ -64,6 +65,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Suspense fallback={null}>
         <WorldNext {...p} />
       </Suspense>
+      <div className="container-page py-10">
+        <Suspense fallback={null}>
+          <OnThisDayBox lang={lang} dict={dict} limit={4} />
+        </Suspense>
+      </div>
       <Suspense fallback={null}>
         <TeamSection {...p} />
       </Suspense>

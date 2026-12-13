@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import Header, { HeaderFallback } from "@/components/Header";
 import { BackToTop, PointerEffects, ScrollScenes, StartLights } from "@/components/motion";
 import PageViewBeacon from "@/components/PageViewBeacon";
+import { TEAM_SCRIPT, TeamPicker } from "@/components/team-picker";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/lib/site";
@@ -63,10 +64,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = await getDictionary(lang);
 
   return (
-    // suppressHydrationWarning: the intro script adds a class to <html> before React hydrates.
+    // suppressHydrationWarning: the intro and team scripts change <html> before React hydrates.
     <html lang={lang} className={`site ${body.variable} ${display.variable} h-full bg-ink antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: TEAM_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-ink text-white">
         <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />
@@ -85,6 +87,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </Suspense>
         <PointerEffects />
         <StartLights />
+        <TeamPicker labels={dict.teamPicker} />
       </body>
     </html>
   );

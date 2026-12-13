@@ -7,6 +7,8 @@ import { site } from "@/lib/site";
 import { SocialLinks } from "./ContactInfo";
 import Logo from "./Logo";
 import NewsletterForm from "./NewsletterForm";
+import { WinkLink } from "./corner";
+import { TeamPickerButton } from "./team-picker";
 import { MOTO_ENABLED } from "@/lib/features";
 
 async function currentYear() {
@@ -22,14 +24,20 @@ async function FooterContact({ title }: { title: string }) {
       <ul className="mt-5 space-y-2">
         {s.contact_email && (
           <li>
-            <a href={`mailto:${s.contact_email}`} className="break-all hover:text-white">
+            <a
+              href={`mailto:${s.contact_email}`}
+              className="break-all hover:text-white"
+            >
               {s.contact_email}
             </a>
           </li>
         )}
         {s.phone && (
           <li>
-            <a href={`tel:${s.phone.replace(/[^+0-9]/g, "")}`} className="hover:text-white">
+            <a
+              href={`tel:${s.phone.replace(/[^+0-9]/g, "")}`}
+              className="hover:text-white"
+            >
               {s.phone}
             </a>
           </li>
@@ -42,7 +50,13 @@ async function FooterContact({ title }: { title: string }) {
   );
 }
 
-export default async function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+export default async function Footer({
+  lang,
+  dict,
+}: {
+  lang: Locale;
+  dict: Dictionary;
+}) {
   const f = dict.footer;
   const n = dict.nav;
   const link = "transition hover:text-white";
@@ -61,18 +75,29 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
   ];
 
   return (
-    <footer data-scroll="enter" className="relative overflow-hidden border-t border-white/[0.06] bg-carbon-950 text-sm text-white/55">
+    <footer
+      data-scroll="enter"
+      className="relative overflow-hidden border-t border-white/[0.06] bg-carbon-950 text-sm text-white/55"
+    >
       {/* Giant outlined name; fills with red as the footer comes into view */}
-      <p aria-hidden className="display text-outline pointer-events-none absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 text-[22vw] whitespace-nowrap select-none">
+      <p
+        aria-hidden
+        className="display text-outline pointer-events-none absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 text-[22vw] whitespace-nowrap select-none"
+      >
         Late Breaker
       </p>
-      <p aria-hidden className="footer-fill display pointer-events-none absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 text-[22vw] whitespace-nowrap text-brand-600/20 select-none">
+      <p
+        aria-hidden
+        className="footer-fill display pointer-events-none absolute -bottom-[0.18em] left-1/2 -translate-x-1/2 text-[22vw] whitespace-nowrap text-brand-600/20 select-none"
+      >
         Late Breaker
       </p>
       <div className="h-1.5 w-full checker text-white/10" aria-hidden />
       <div className="container-page relative grid items-center gap-8 border-b border-white/[0.06] py-12 lg:grid-cols-[1fr_minmax(0,32rem)]">
         <div>
-          <h2 className="display text-4xl text-white sm:text-5xl">{dict.newsletter.title}</h2>
+          <h2 className="display text-4xl text-white sm:text-5xl">
+            {dict.newsletter.title}
+          </h2>
           <p className="mt-3 max-w-xl leading-6">{dict.newsletter.text}</p>
         </div>
         <NewsletterForm lang={lang} t={dict.newsletter} />
@@ -81,6 +106,9 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
         <div>
           <Logo />
           <p className="mt-5 max-w-xs leading-6">{f.tagline}</p>
+          <TeamPickerButton className="mt-6 inline-flex items-center gap-2 border border-white/10 px-4 py-2 text-xs font-bold tracking-[0.16em] text-white/60 uppercase transition hover:border-white/30 hover:text-white">
+            {dict.teamPicker.button}
+          </TeamPickerButton>
         </div>
         <nav aria-label={f.pages}>
           <h2 className="eyebrow">{f.pages}</h2>
@@ -119,9 +147,16 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
         </Suspense>
       </div>
       <div className="relative border-t border-white/[0.06]">
-        <p className="container-page py-6 text-xs tracking-wide">
-          © {await currentYear()} {site.name}. {f.rights}
-        </p>
+        <div className="container-page flex items-center justify-between gap-4 py-6">
+          <p className="text-xs tracking-wide">
+            © {await currentYear()} {site.name}. {f.rights}
+          </p>
+          <WinkLink
+            href={`/${lang}/f1/gossip`}
+            label={dict.gossip.label}
+            className="text-white/30 transition hover:text-amber-300"
+          />
+        </div>
       </div>
     </footer>
   );

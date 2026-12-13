@@ -49,3 +49,24 @@ export function ageAt(dob: string | null, now: number) {
   if (today.getUTCMonth() + 1 < m || (today.getUTCMonth() + 1 === m && today.getUTCDate() < d)) age--;
   return age;
 }
+
+/**
+ * Teams a visitor can pick as "their" team (the current grid). `deep` is the livery colour darkened
+ * until white text on it has at least 4.5:1 contrast (buttons, badges); `accent` is the bright one.
+ * `words` find the team in headlines.
+ */
+export const PICKABLE_TEAMS: { id: string; name: string; accent: string; deep: string; words: string[] }[] = [
+  { id: "alpine", name: "Alpine", accent: "#0093CC", deep: "#007EAF", words: ["alpine"] },
+  { id: "aston_martin", name: "Aston Martin", accent: "#229971", deep: "#1D8663", words: ["aston martin"] },
+  { id: "audi", name: "Audi", accent: "#E10600", deep: "#E10600", words: ["audi"] },
+  { id: "cadillac", name: "Cadillac", accent: "#B5B5B8", deep: "#737375", words: ["cadillac"] },
+  { id: "ferrari", name: "Ferrari", accent: "#E8002D", deep: "#E8002D", words: ["ferrari"] },
+  { id: "haas", name: "Haas", accent: "#B6BABD", deep: "#747778", words: ["haas"] },
+  { id: "mclaren", name: "McLaren", accent: "#FF8000", deep: "#B75C00", words: ["mclaren"] },
+  { id: "mercedes", name: "Mercedes", accent: "#27F4D2", deep: "#158371", words: ["mercedes"] },
+  { id: "rb", name: "Racing Bulls", accent: "#6692FF", deep: "#4F71C6", words: ["racing bulls", "vcarb"] },
+  { id: "red_bull", name: "Red Bull", accent: "#3671C6", deep: "#3671C6", words: ["red bull"] },
+  { id: "williams", name: "Williams", accent: "#64C4FF", deep: "#3D799E", words: ["williams"] },
+];
+
+export const TEAM_STORAGE_KEY = "lb-team";
