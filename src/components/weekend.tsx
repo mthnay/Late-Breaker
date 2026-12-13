@@ -11,11 +11,12 @@ const iso = (d: Date | string) => new Date(d).toISOString();
 
 /* ---------- Series sub-navigation (Calendar · Standings · Team · Followed) ---------- */
 
-export function SeriesNav({ lang, dict, active }: { lang: Locale; dict: Dictionary; active: "calendar" | "results" | "team" | "athletes" | "world" }) {
+export function SeriesNav({ lang, dict, active }: { lang: Locale; dict: Dictionary; active: "calendar" | "results" | "team" | "riders" | "athletes" | "world" }) {
   const tabs = [
     ["calendar", dict.nav.calendar],
     ["results", dict.weekend.standings],
     ["team", dict.nav.team],
+    ["riders", dict.nav.riders],
     ["athletes", dict.nav.athletes],
     ["world", dict.nav.world],
   ] as const;

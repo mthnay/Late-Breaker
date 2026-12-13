@@ -34,6 +34,7 @@ import {
 } from "@/lib/events";
 import { GALLERY_TAG, addPhoto, albums, removePhoto, updatePhotos, type AlbumInput } from "@/lib/gallery";
 import { saveImage } from "@/lib/media";
+import { RIDERS_TAG, getRiderByMotoGPId, motoGPRiderInfo, riders, type RiderInput } from "@/lib/riders";
 import { POSTS_TAG, isPostCategory, posts, type PostInput } from "@/lib/posts";
 import { SPONSORS_TAG, isSponsorTier, packages, sponsors, type PackageInput, type SponsorInput } from "@/lib/sponsors";
 import { fromLocalInput } from "@/lib/time";
@@ -483,6 +484,98 @@ export async function saveAthleteAction(_prev: ContentFormState, fd: FormData): 
   redirect("/admin/athletes");
 }
 
+/* ---------- Riders page (MotoGP riders' photo/bio + riders added by hand) ---------- */
+
+export async function saveRiderAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  const motogpRaw = text(fd, "motogp_id");
+  const motogpId = motogpRaw ? Number(motogpRaw) : null;
+  const existing = id ? await riders.get(id) : motogpId !== null ? await getRiderByMotoGPId(motogpId) : null;
+  if (id && !existing) return { errors: { form: "Sporcu bulunamadı." } };
+  // A MotoGP rider's name, team and numbers come from the API; only the extras are saved here.
+  const api = motogpId !== null ? await motoGPRiderInfo(motogpId) : null;
+  if (motogpId !== null && !api && !existing) return { errors: { form: "Bu sporcu MotoGP listesinde bulunamadı." } };
+
+  const numberRaw = text(fd, "number");
+  const input: RiderInput = api || (existing && existing.motogp_id !== null)
+    ? {
+        slug: api?.slug ?? existing!.slug,
+        motogp_id: motogpId ?? existing!.motogp_id,
+        name: api?.name ?? existing!.name,
+        nationality: api?.nationality ?? existing!.nationality,
+        series: api?.series ?? existing!.series,
+        team_name: api?.team ?? existing!.team_name,
+        number: api?.number ?? existing!.number,
+        birth_date: null,
+        birth_place: "",
+        photo_id: existing?.photo_id ?? null,
+        photo_credit: text(fd, "photo_credit"),
+        bio_tr: text(fd, "bio_tr"),
+        bio_en: text(fd, "bio_en"),
+        wins: "",
+        seasons: "",
+        is_active: checked(fd, "is_active"),
+        sort_order: int(fd, "sort_order"),
+      }
+    : {
+        slug: text(fd, "slug").toLowerCase(),
+        motogp_id: null,
+        name: text(fd, "name"),
+        nationality: text(fd, "nationality").toUpperCase(),
+        series: text(fd, "series"),
+        team_name: text(fd, "team_name"),
+        number: numberRaw ? Number(numberRaw) : null,
+        birth_date: text(fd, "birth_date") || null,
+        birth_place: text(fd, "birth_place"),
+        photo_id: existing?.photo_id ?? null,
+        photo_credit: text(fd, "photo_credit"),
+        bio_tr: text(fd, "bio_tr"),
+        bio_en: text(fd, "bio_en"),
+        wins: text(fd, "wins"),
+        seasons: text(fd, "seasons"),
+        is_active: checked(fd, "is_active"),
+        sort_order: int(fd, "sort_order"),
+      };
+  const values = { ...input, id: existing?.id ?? id };
+
+  const errors: Errors = {};
+  if (input.motogp_id === null) {
+    checkSlug(errors, input.slug);
+    checkLength(errors, input, ["name"], 2, 80);
+    checkLength(errors, input, ["series", "team_name", "birth_place"], 0, 100);
+    checkLength(errors, input, ["wins", "seasons"], 0, 20000);
+    if (input.number !== null && (!Number.isInteger(input.number) || input.number < 0 || input.number > 999)) {
+      errors.number = "0–999 arası bir numara girin.";
+    }
+    if (input.nationality && !/^[A-Z]{2}$/.test(input.nationality)) errors.nationality = "İki harfli ülke kodu girin (ör. TR).";
+    if (input.birth_date && !/^\d{4}-\d{2}-\d{2}$/.test(input.birth_date)) errors.birth_date = "Geçerli bir tarih seçin.";
+  }
+  checkLength(errors, input, ["photo_credit"], 0, 160);
+  checkLength(errors, input, ["bio_tr", "bio_en"], 0, 5000);
+  if (hasErrors(errors)) return { errors, values };
+
+  const image = await takeImage(fd, "image", input.photo_id);
+  if ("error" in image) return { errors: { image: image.error }, values };
+  const previous = input.photo_id;
+  input.photo_id = image.id;
+  if (input.photo_id && !input.photo_credit) {
+    await discardImage(previous, input.photo_id);
+    return { errors: { photo_credit: "Fotoğrafın kaynağını / sahibini yazın." }, values: { ...values, photo_id: previous } };
+  }
+
+  try {
+    if (existing) await riders.update(existing.id, input);
+    else await riders.create(input);
+  } catch (err) {
+    await discardImage(previous, input.photo_id);
+    return saveFailed(err, "rider", values);
+  }
+  await commitImage(previous, input.photo_id);
+  updateTag(RIDERS_TAG);
+  redirect("/admin/riders");
+}
+
 /* ---------- Gallery ---------- */
 
 export async function saveAlbumAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
@@ -587,6 +680,7 @@ const ENTITIES = {
   sponsors: { repo: sponsors, tag: SPONSORS_TAG, path: "/admin/sponsors" },
   packages: { repo: packages, tag: SPONSORS_TAG, path: "/admin/sponsors" },
   athletes: { repo: athletes, tag: ATHLETES_TAG, path: "/admin/athletes" },
+  riders: { repo: riders, tag: RIDERS_TAG, path: "/admin/riders" },
   albums: { repo: albums, tag: GALLERY_TAG, path: "/admin/gallery" },
 } as const;
 

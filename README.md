@@ -100,6 +100,7 @@ Panel adresi: `https://alanadiniz.com/admin`
 6. **Kaydırma animasyonları:** Ana sayfada sayfa kaydıkça motosiklet ve araba sahneye girip çıkar, tekerlekler döner, lastik izi çizilir, ikonlar kendini çizer ve fotoğraflar yakınlaşarak yerine oturur. Hareketi azaltma ayarı açık olan cihazlarda animasyon yerine sabit bir düzen gösterilir.
 6. **Açık / koyu tema:** Site, ziyaretçinin cihaz ayarına göre açık ya da koyu açılır. Üst menüdeki güneş/ay düğmesiyle tema değiştirilebilir ve seçim tarayıcıda hatırlanır. Yönetim paneli her zaman açık temadadır.
 6. **Takip edilen sporcular:** `/athletes` sayfasında Türkiye'den ve dünyadan takip ettiğiniz sporcular listelenir. Bu sayfa takım kadrosundan ayrıdır ve "takımımızın üyesi değildir" notuyla gösterilir. Telif nedeniyle fotoğraf yoktur; her kayıtta bilginin kaynağı ve kontrol tarihi yer alır. `npm run db:seed` 12 Aralık 2026'da doğrulanmış 11 sporcuyu ekler. Kadrolar her sezon değiştiği için bilgileri sezon başında kontrol edip güncelleyin.
+6. **Sporcular:** `/riders` sayfasında MotoGP ve Moto2'nin güncel kadrosu otomatik listelenir (Türkiye ayrı bölümde, dünya seriye göre süzülebilir). Bir sporcuya tıklayınca biyografi, kariyerin dönüm noktalarının çizilen bir pist üzerinde sırayla belirdiği "Kariyer yolu" ve yıllara göre galibiyet/podyum grafiği açılır (grafik tablo olarak da gösterilebilir). Panel → Sporcular'dan bir MotoGP sporcusuna fotoğraf ve biyografi ekleyebilir, sırasını değiştirebilir ya da gizleyebilirsiniz; biyografi boşsa istatistiklerden kısa bir biyografi otomatik yazılır. Diğer serilerden sporcuları (ör. WorldSBK, Türkiye şampiyonası) "Sporcu ekle" ile elle girin: kazandığı yarışları `YIL | Pist | Seri | Yarış adı`, sezonları `YIL | Seri | galibiyet | podyum | sıra` satırlarıyla yazın. **Fotoğraflar:** MotoGP servisinin fotoğrafları kullanılmaz; yalnızca kullanma hakkınız olan (lisanslı, izinli ya da kendi çektiğiniz) fotoğrafları yükleyin. Fotoğraf kaynağı alanı zorunludur ve fotoğrafın üzerinde gösterilir.
 6. **Online kayıt:** Ayarlar → "Kayıt ve ödeme" bölümüne hesap sahibi, banka, IBAN ve ödeme süresini (gün) girin. Sonra etkinliği açıp "Online kayıt" bölümünden kaydı açın; ücret (boş = ücretsiz), kontenjan ve son kayıt tarihini yazın. Ücretli kayıt IBAN girilmeden açılamaz.
 6. **Sponsorluk sayfası:** Sponsorlar sayfasının altından paketleri ekleyin (bir tanesini "öne çıkan" yapabilirsiniz). Ayarlar → "Sponsorluk sayfası" bölümüne medya kiti bağlantısını ve erişim rakamlarını `45K | Instagram takipçisi | Instagram followers` biçiminde satır satır yazın.
 6. **Galeri:** Galeri → Yeni albüm; kaydettikten sonra fotoğrafları seçip yükleyin, açıklama, sıra ve kapak fotoğrafını belirleyin. Yalnızca hakkı size ait fotoğrafları yükleyin.
@@ -179,6 +180,7 @@ npm run dev                   # http://localhost:3000
 | `services` | Akademi programları (TR/EN başlık, özet, içerik, fiyat etiketi, ikon, sıra) |
 | `sponsors` | Sponsorlar (seviye, logo, bağlantı, sıra) |
 | `athletes` | Takip edilen sporcular, takım dışı (seri, takım, not, kaynak, kontrol tarihi) |
+| `riders` | Sporcular sayfası: MotoGP sporcularına eklenen fotoğraf, fotoğraf kaynağı, biyografi, sıra ve gizleme (`motogp_id` dolu) ile elle eklenen sporcular (yarış ve sezon satırlarıyla) |
 | `media` | Yüklenen görseller (veritabanında saklanır; yedeklemeye dahildir, yeniden yüklemede kaybolmaz) |
 | `media_variants` | Görsellerin küçültülmüş AVIF/WebP kopyaları (ilk istekte üretilir; yedeğe alınmaz, gerekince yeniden üretilir) |
 | `site_settings` | Panelden düzenlenen site ayarları |
@@ -196,6 +198,7 @@ npm run dev                   # http://localhost:3000
 | `POST /api/cron` | Saatlik işleri hemen çalıştırır (`Authorization: Bearer <CRON_SECRET>`; ayrıntı: Online kayıt) |
 | `GET /tr/register` | Kaydı açık en yakın etkinliğin formuna yönlendirir |
 | `GET /api/health` | Uygulama ve veritabanı durumu (veritabanına ulaşılamazsa `503`); erişim takibi için |
+| `GET /api/riders/<kısa-ad>?lang=tr\|en` | Bir sporcunun biyografisi, dönüm noktaları ve sezonları (Sporcular sayfasındaki açılır pencere için) |
 | `GET /api/services?lang=tr\|en` | Yayındaki programlar (JSON) |
 | `GET /media/<id>` | Yüklenen görsel, olduğu gibi (kalıcı önbellekli) |
 | `GET /media/<id>?w=640` | Aynı görsel en fazla 640 px genişlikte; tarayıcı destekliyorsa AVIF ya da WebP. İzin verilen genişlikler: 256, 384, 640, 828, 1080, 1280, 1920 |
@@ -209,6 +212,7 @@ npm run dev                   # http://localhost:3000
 | Veri | Kaynak | Not |
 | --- | --- | --- |
 | F1 takvim, puan, sonuç | [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) (`api.jolpi.ca`, Ergast'ın devamı) | Açık, ücretsiz; adil kullanım sınırı var. |
+| MotoGP / Moto2 sporcuları, sezon istatistikleri, kariyer dönüm noktaları | `api.motogp.pulselive.com` | Sporcular sayfası için; 6 saatte bir yenilenir. Servisin sporcu fotoğrafları ve biyografi metinleri kullanılmaz. |
 | MotoGP takvim, puan, sonuç | `api.motogp.pulselive.com` (motogp.com'un kullandığı servis) | **Resmî olmayan**, belgelenmemiş bir servistir; biçimi haber vermeden değişebilir. Bozulursa sayfa "veri alınamıyor" uyarısı gösterir, sitenin geri kalanı etkilenmez. |
 | Haber başlıkları | RSS: TR için tr.motorsport.com, EN için Autosport, Crash.net, The Race | Panel → Ayarlar → "Canlı veriler" bölümünden her dil için kendi RSS adreslerinizi (en fazla 10) yazabilirsiniz. Telif nedeniyle yalnızca başlık, tarih ve kaynağa bağlantı gösterilir. |
 

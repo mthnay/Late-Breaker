@@ -10,6 +10,7 @@ const LINKS: { href: string; label: string; roles?: Role[] }[] = [
   { href: "/admin/registrations", label: "Kayıtlar", roles: ["admin"] },
   { href: "/admin/events", label: "Takvim & sonuçlar" },
   { href: "/admin/team", label: "Takım" },
+  { href: "/admin/riders", label: "Sporcular" },
   { href: "/admin/athletes", label: "Takip edilen sporcular" },
   { href: "/admin/news", label: "Haberler" },
   { href: "/admin/services", label: "Programlar" },

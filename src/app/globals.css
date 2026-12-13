@@ -56,6 +56,9 @@
   --color-bronze: #d08a4c;
   /* Always white, in both themes */
   --color-snow: #ffffff;
+  /* Rider charts (re-set per theme under .site) */
+  --color-chart-win: #ff2d1a;
+  --color-chart-podium: #6c98ff;
 
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   --animate-speed: speed 1.2s linear infinite;
@@ -141,6 +144,9 @@ html {
   --texture-light: light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.025));
   --texture-dark: light-dark(rgb(0 0 0 / 0.015), rgb(0 0 0 / 0.35));
   --outline-stroke: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.22));
+  /* Rider charts: wins / other podiums (checked for colour-blind separation and contrast in both themes) */
+  --color-chart-win: light-dark(#e10600, #ff2d1a);
+  --color-chart-podium: light-dark(#2f6bd8, #6c98ff);
 }
 /* Keeps a block in dark colours in both themes (e.g. the red call-to-action band).
    The tokens are set again here: the build turns light-dark() into variables resolved on <html>. */
@@ -153,6 +159,8 @@ html {
   --color-carbon-800: #15151c;
   --color-brand-400: #ff5b4d;
   --color-brand-500: #ff2d1a;
+  --color-chart-win: #ff2d1a;
+  --color-chart-podium: #6c98ff;
   --mt-35: 48%;
   --mt-40: 50%;
   --mt-45: 52%;
@@ -776,5 +784,85 @@ html.intro-go .start-lights-pod span {
   from {
     opacity: 0;
     transform: scale(0.985);
+  }
+}
+
+/* ---------- Riders popup ---------- */
+
+.rider-dialog {
+  opacity: 0;
+  translate: 0 2.5rem;
+  scale: 0.97;
+  transition:
+    opacity 0.35s ease,
+    translate 0.45s cubic-bezier(0.2, 0.9, 0.2, 1),
+    scale 0.45s cubic-bezier(0.2, 0.9, 0.2, 1),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    @starting-style {
+      opacity: 0;
+      translate: 0 2.5rem;
+      scale: 0.97;
+    }
+  }
+  &::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background 0.35s ease,
+      backdrop-filter 0.35s ease,
+      overlay 0.45s allow-discrete,
+      display 0.45s allow-discrete;
+  }
+  &[open]::backdrop {
+    background: rgb(0 0 0 / 0.72);
+    backdrop-filter: blur(6px);
+    @starting-style {
+      background: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes marker-pop {
+  0% {
+    scale: 0;
+    opacity: 0;
+  }
+  70% {
+    scale: 1.25;
+    opacity: 1;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.rider-bar {
+  transform-origin: bottom;
+  animation: bar-grow 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+.rider-marker {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: marker-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rider-dialog,
+  .rider-dialog::backdrop {
+    transition: none;
+  }
+  .rider-bar,
+  .rider-marker {
+    animation: none;
   }
 }

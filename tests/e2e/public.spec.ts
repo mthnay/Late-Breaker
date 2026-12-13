@@ -6,6 +6,8 @@ const PAGES = [
   "/tr/calendar",
   "/tr/results",
   "/tr/team",
+  "/tr/riders",
+  "/en/riders",
   "/tr/athletes",
   "/tr/news",
   "/tr/academy",
@@ -101,4 +103,19 @@ test.describe("navigation", () => {
     await page.locator('header a[hreflang="en"]').first().click();
     await expect(page).toHaveURL(/\/en\/calendar$/);
   });
+});
+
+test("riders: a card opens the profile popup (skipped when the MotoGP data is unavailable)", async ({ page }) => {
+  await page.goto("/tr/riders");
+  const card = page.locator('button[aria-haspopup="dialog"]').first();
+  test.skip((await card.count()) === 0, "no riders listed (MotoGP data service not reachable)");
+  await card.click();
+  const dialog = page.locator("dialog[open]");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("#rider-dialog-title")).not.toBeEmpty();
+  await expect(page).toHaveURL(/#[a-z0-9-]+$/);
+  // Bio, career track and season chart, or a clear "not available" message.
+  await expect(dialog.getByText(/Biyografi|şu an alınamadı/).first()).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
 });

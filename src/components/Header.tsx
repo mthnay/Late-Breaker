@@ -56,7 +56,7 @@ function HeaderView({
     { href: `/${lang}/calendar`, label: nav.calendar },
     { href: `/${lang}/results`, label: nav.results },
     { href: `/${lang}/team`, label: nav.team },
-    { href: `/${lang}/athletes`, label: nav.athletes },
+    { href: `/${lang}/riders`, label: nav.riders },
     { href: `/${lang}/world`, label: nav.world },
     { href: `/${lang}/academy`, label: nav.academy },
     { href: `/${lang}/news`, label: nav.news },
