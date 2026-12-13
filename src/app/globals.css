@@ -1406,3 +1406,38 @@ html.intro-go .start-lights-pod span {
 .reel-title {
   translate: 0 calc((var(--rp) - 0.5) * 60px);
 }
+
+/* ---------- Team car livery (components/team-car.tsx): the red paint takes the picked team's colour ---------- */
+.car-livery {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+:root.site[data-team] .car-livery,
+.car-livery[data-always] {
+  display: block;
+}
+.car-livery > span {
+  position: absolute;
+  inset: 0;
+  mask: url("/scenes/car-livery-1494.webp") 0 0 / 100% 100% no-repeat;
+}
+.car-livery-paint {
+  background-color: var(--car-paint, var(--team-accent, #e10600));
+  transition: background-color 0.45s ease;
+}
+.car-livery-shade {
+  background: url("/scenes/car-livery-1494.webp") 0 0 / 100% 100% no-repeat;
+  mix-blend-mode: hard-light;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root.site[data-team] .car-livery {
+    animation: car-livery-in 0.6s ease both;
+  }
+}
+@keyframes car-livery-in {
+  from {
+    opacity: 0;
+  }
+}

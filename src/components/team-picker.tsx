@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { PICKABLE_TEAMS, TEAM_STORAGE_KEY } from "@/lib/f1-teams";
+import { TeamCar } from "./team-car";
 
 /*
  * "My team": the visitor picks an F1 team once; the site takes on its colours and puts its news first.
@@ -62,6 +63,9 @@ export type TeamPickerLabels = { title: string; text: string; skip: string; rese
 export function TeamPicker({ labels }: { labels: TeamPickerLabels }) {
   const ref = useRef<HTMLDialogElement>(null);
   const mine = useMyTeam();
+  // The team under the pointer (or keyboard focus): the car in the dialog wears its colours as a preview.
+  const [hover, setHover] = useState<string | null>(null);
+  const preview = PICKABLE_TEAMS.find((t) => t.id === hover);
 
   useEffect(() => {
     const open = () => ref.current?.showModal();
@@ -101,12 +105,15 @@ export function TeamPicker({ labels }: { labels: TeamPickerLabels }) {
           </button>
         </div>
         <p className="mt-2 text-white/65">{labels.text}</p>
-        <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <TeamCar className="mx-auto mt-5 w-full max-w-md" paint={preview?.accent} />
+        <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3" onMouseLeave={() => setHover(null)} onBlur={() => setHover(null)}>
           {PICKABLE_TEAMS.map((t) => (
             <li key={t.id}>
               <button
                 type="button"
                 onClick={() => choose(t.id)}
+                onMouseEnter={() => setHover(t.id)}
+                onFocus={() => setHover(t.id)}
                 aria-pressed={mine === t.id}
                 style={{ "--c": t.accent } as React.CSSProperties}
                 className="flex w-full items-center gap-3 border border-white/10 px-3 py-3 text-left text-sm font-semibold transition hover:border-(--c) aria-pressed:border-(--c) aria-pressed:bg-white/[0.06]"

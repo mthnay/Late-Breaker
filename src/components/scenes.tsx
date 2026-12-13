@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { SpeedLines } from "./race";
+import { TeamCar } from "./team-car";
 import { Arrow } from "./icons";
 import { load } from "@/lib/load";
 import { mediaImage } from "@/lib/media";
@@ -41,50 +42,6 @@ function Wheel({ cx, cy, r }: { cx: number; cy: number; r: number }) {
       ))}
       <circle cx={cx} cy={cy} r={r * 0.14} fill="var(--color-brand-600)" />
     </g>
-  );
-}
-
-/**
- * The team car: a photo with the background removed. The wheels are separate round layers
- * over the photo's own wheels, so they turn with --spin like the drawn bike's.
- * Wheel boxes are percentages of the photo (1494 × 344), centred on each hub.
- */
-const CAR_WHEELS = [
-  { src: "/scenes/car-wheel-rear.webp", left: "5.756%", top: "45.058%", width: "11.78%" },
-  { src: "/scenes/car-wheel-front.webp", left: "71.821%", top: "44.767%", width: "12.048%" },
-];
-
-export function TeamCar({ className = "" }: { className?: string }) {
-  return (
-    <div className={`scene-pit-car-photo relative ${className}`}>
-      <span className="scene-pit-ground absolute inset-x-[3%] -bottom-[4%] h-[12%]" aria-hidden />
-      {/* eslint-disable-next-line @next/next/no-img-element -- small static cut-out with its own srcset */}
-      <img
-        src="/scenes/car-1494.webp"
-        srcSet="/scenes/car-760.webp 760w, /scenes/car-1494.webp 1494w"
-        sizes="(min-width: 1020px) 980px, 96vw"
-        width={1494}
-        height={344}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="relative block h-auto w-full"
-      />
-      {CAR_WHEELS.map((w) => (
-        // eslint-disable-next-line @next/next/no-img-element -- static wheel layer
-        <img
-          key={w.src}
-          src={w.src}
-          alt=""
-          width={180}
-          height={180}
-          loading="lazy"
-          decoding="async"
-          className="scene-photo-wheel absolute h-auto"
-          style={{ left: w.left, top: w.top, width: w.width }}
-        />
-      ))}
-    </div>
   );
 }
 
