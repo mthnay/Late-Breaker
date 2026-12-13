@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { logFromSession } from "@/lib/activity";
 import { LIVE_TAG } from "@/lib/live";
 import { sendTestEmail } from "@/lib/mailer";
 import { commitImage, discardImage, takeImage } from "@/lib/admin-form";
@@ -31,6 +32,7 @@ export async function saveSettingsAction(_prev: SettingsFormState, formData: For
     return { values, errors: { form: "Kaydedilemedi. Lütfen tekrar deneyin." } };
   }
   updateTag(SETTINGS_TAG);
+  await logFromSession("Site ayarlarını kaydetti");
   return { values, saved: true };
 }
 
@@ -72,5 +74,6 @@ export type RefreshLiveState = { message?: string };
 export async function refreshLiveAction(): Promise<RefreshLiveState> {
   await requireAdmin("admin");
   updateTag(LIVE_TAG);
+  await logFromSession("Canlı veri önbelleğini temizledi");
   return { message: "Önbellek temizlendi. Veriler bir sonraki ziyarette yeniden alınacak." };
 }

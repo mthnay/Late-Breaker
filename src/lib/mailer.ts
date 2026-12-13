@@ -25,7 +25,7 @@ function getTransport() {
 }
 
 /** Sends one message through the configured SMTP server (callers check smtpConfigured() first). */
-export async function sendMail(opts: { to: string; subject: string; text: string; html: string; replyTo?: { name: string; address: string } }) {
+export async function sendMail(opts: { to: string; subject: string; text: string; html: string; replyTo?: { name: string; address: string }; headers?: Record<string, string> }) {
   await getTransport().sendMail({ from: process.env.SMTP_FROM, ...opts });
 }
 

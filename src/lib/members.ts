@@ -418,3 +418,37 @@ export async function marketingAudience(kind: MarketingKind) {
   );
   return rows;
 }
+
+/* ---------- Admin: one member ---------- */
+
+export async function getMemberById(id: number): Promise<(Member & { lastLoginAt: Date | null }) | null> {
+  if (!Number.isInteger(id)) return null;
+  const { rows } = await query<MemberRow & { last_login_at: Date | null }>("SELECT * FROM members WHERE id = $1", [id]);
+  return rows[0] ? { ...toMember(rows[0]), lastLoginAt: rows[0].last_login_at } : null;
+}
+
+export async function consentHistory(memberId: number) {
+  const { rows } = await query<{ id: number; kind: string; granted: boolean; source: string; created_at: Date }>(
+    "SELECT id, kind, granted, source, created_at FROM member_consents WHERE member_id = $1 ORDER BY created_at DESC, id DESC",
+    [memberId],
+  );
+  return rows;
+}
+
+/** Marks the address as verified (e.g. the member proved it another way). */
+export async function adminVerify(m: Member) {
+  await withTransaction(async (q) => {
+    await q("UPDATE members SET email_verified_at = coalesce(email_verified_at, now()), updated_at = now() WHERE id = $1", [m.id]);
+    await syncNewsletter(m.id, q);
+  });
+}
+
+/** A fresh verification link for this member (null when already verified). */
+export async function adminVerifyToken(m: Member) {
+  return m.verified ? null : issueToken(m.id, "verify");
+}
+
+/** Ends every session of the member (e.g. after a report of misuse). */
+export async function adminSignOut(m: Member) {
+  await query("UPDATE members SET session_version = session_version + 1 WHERE id = $1", [m.id]);
+}

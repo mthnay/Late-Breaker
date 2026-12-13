@@ -4,6 +4,7 @@ import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { completeTwoFactor, login, logout, requireAdmin, ticketUser } from "@/lib/auth";
+import { logFromSession } from "@/lib/activity";
 import { isFixedTopic, SLUG_RE } from "@/lib/contact";
 import { isServiceIcon } from "@/lib/icons";
 import { rateLimit } from "@/lib/rate-limit";
@@ -62,12 +63,14 @@ export async function setRequestStatusAction(formData: FormData) {
   const status = formData.get("status");
   if (!isRequestStatus(status)) return;
   await setRequestStatus(id, status);
+  await logFromSession("Talep durumunu değiştirdi", `#${id}`, status);
   refresh();
 }
 
 export async function deleteRequestAction(formData: FormData) {
   await requireAdmin("admin");
   await deleteRequest(String(formData.get("id")));
+  await logFromSession("Talebi sildi", `#${formData.get("id")}`);
   redirect("/admin/requests");
 }
 

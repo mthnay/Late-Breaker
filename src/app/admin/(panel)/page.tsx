@@ -57,7 +57,23 @@ export default async function DashboardPage() {
         </ul>
       )}
 
-      <dl className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="mt-6 flex flex-wrap gap-2 text-sm" aria-label="Hızlı işlemler">
+        {[
+          ["/admin/news/new", "+ Yeni haber"],
+          ["/admin/bulletins/new", "+ Üye bülteni sayısı"],
+          ...(isAdmin ? [["/admin/campaigns/new", "✉ E-posta gönder"]] : []),
+          ["/admin/events/new", "+ Etkinlik"],
+          ["/admin/search", "⌕ Panelde ara"],
+        ].map(([href, label]) => (
+          <li key={href}>
+            <Link href={href} className="block rounded-full bg-white px-4 py-2 font-medium ring-1 ring-slate-200 hover:bg-slate-50 hover:ring-slate-400">
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <dl className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         {isAdmin && <Tile href="/admin/requests" label="Yeni talep" value={counts.newRequests} note={counts.newRequests ? "yanıt bekliyor" : "bekleyen talep yok"} />}
         {isAdmin && (
           <Tile
@@ -80,6 +96,14 @@ export default async function DashboardPage() {
             label="Bülten abonesi"
             value={counts.subscribers}
             note={counts.unconfirmedSubscribers ? `${counts.unconfirmedSubscribers} kişi onay bekliyor` : "onaylı aboneler"}
+          />
+        )}
+        {isAdmin && (
+          <Tile
+            href="/admin/members"
+            label="Üye"
+            value={counts.members}
+            note={[`son 7 günde +${counts.membersWeek}`, counts.unverifiedMembers && `${counts.unverifiedMembers} doğrulanmadı`].filter(Boolean).join(" · ")}
           />
         )}
       </dl>

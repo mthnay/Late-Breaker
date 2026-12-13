@@ -18,6 +18,7 @@ import {
   USERNAME_RE,
 } from "@/lib/admin-users";
 import { isRole, passwordProblem, requireAdmin } from "@/lib/auth";
+import { logFromSession } from "@/lib/activity";
 import { rateLimit } from "@/lib/rate-limit";
 
 /* ---------- Own account: password and two-step sign-in ---------- */
@@ -91,6 +92,14 @@ function tempPassword() {
 async function audit(action: string, detail: string) {
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   console.info(`[admin-users] ${action} ${detail} ip=${ip}`);
+  const label: Record<string, string> = {
+    create: "Panel kullanıcısı ekledi",
+    role: "Kullanıcı rolünü değiştirdi",
+    "reset-password": "Kullanıcının şifresini sıfırladı",
+    "reset-2fa": "Kullanıcının iki adımlı doğrulamasını sıfırladı",
+    delete: "Panel kullanıcısını sildi",
+  };
+  await logFromSession(label[action] ?? action, detail.replace(/ by=\S+/, ""));
 }
 
 export async function createUserAction(_prev: UsersState, fd: FormData): Promise<UsersState> {

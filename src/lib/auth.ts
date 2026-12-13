@@ -185,6 +185,8 @@ export async function completeTwoFactor(ticket: string, code: string): Promise<"
 
 async function finishLogin(user: UserRow) {
   await query("UPDATE admin_users SET last_login_at = now() WHERE id = $1", [user.id]);
+  // Written here (not with logActivity) because the new session is not readable until the next request.
+  await query("INSERT INTO admin_activity (admin_id, username, action) VALUES ($1, $2, 'Panele giriş yaptı')", [user.id, user.username]).catch(() => {});
   await startSession(user);
 }
 

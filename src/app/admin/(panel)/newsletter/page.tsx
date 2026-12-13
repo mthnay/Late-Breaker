@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { requireAdmin } from "@/lib/auth";
+import { logFromSession } from "@/lib/activity";
 import { smtpConfigured } from "@/lib/mailer";
 import { CONFIRM_DAYS, deleteSubscriber, listSubscribers } from "@/lib/newsletter";
 
@@ -11,6 +12,7 @@ async function deleteSubscriberAction(fd: FormData) {
   "use server";
   await requireAdmin("admin");
   await deleteSubscriber(Number(fd.get("id")));
+  await logFromSession("Bülten abonesini sildi", `#${fd.get("id")}`);
   revalidatePath("/admin/newsletter");
 }
 

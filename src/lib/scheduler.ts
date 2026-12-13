@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * In-process timer for the hourly jobs (registration reminders, waitlist catch-up).
+ * In-process timer for the hourly jobs (registration reminders, waitlist catch-up, interrupted e-mail sends).
  * Started once per server from src/instrumentation.ts. Set JOBS_DISABLED=1 to turn it off,
  * for example when an external cron calls /api/cron instead (see README).
  */
@@ -10,7 +10,8 @@ const g = globalThis as unknown as { __lbScheduler?: NodeJS.Timeout };
 
 export async function runScheduledJobs() {
   const { runRegistrationJobs } = await import("./registration-jobs");
-  return { registrations: await runRegistrationJobs() };
+  const { resumeCampaigns } = await import("./campaigns");
+  return { registrations: await runRegistrationJobs(), campaigns: await resumeCampaigns() };
 }
 
 export function startScheduler() {

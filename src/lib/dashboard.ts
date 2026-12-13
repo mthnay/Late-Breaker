@@ -12,6 +12,9 @@ export type DashboardCounts = {
   unconfirmedSubscribers: number;
   viewsWeek: number;
   viewsPrevWeek: number;
+  members: number;
+  membersWeek: number;
+  unverifiedMembers: number;
 };
 
 const TZ = "Europe/Istanbul";
@@ -32,7 +35,10 @@ export async function getDashboardCounts(paymentDays: number): Promise<Dashboard
        (SELECT coalesce(sum(views), 0)::int FROM stats_pages
          WHERE day > (now() AT TIME ZONE '${TZ}')::date - 7) AS "viewsWeek",
        (SELECT coalesce(sum(views), 0)::int FROM stats_pages
-         WHERE day > (now() AT TIME ZONE '${TZ}')::date - 14 AND day <= (now() AT TIME ZONE '${TZ}')::date - 7) AS "viewsPrevWeek"`,
+         WHERE day > (now() AT TIME ZONE '${TZ}')::date - 14 AND day <= (now() AT TIME ZONE '${TZ}')::date - 7) AS "viewsPrevWeek",
+       (SELECT count(*)::int FROM members) AS members,
+       (SELECT count(*)::int FROM members WHERE created_at > now() - interval '7 days') AS "membersWeek",
+       (SELECT count(*)::int FROM members WHERE email_verified_at IS NULL) AS "unverifiedMembers"`,
     [paymentDays],
   );
   return rows[0];

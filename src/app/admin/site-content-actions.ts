@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { checked, checkLength, int, isUniqueViolation, text } from "@/lib/admin-form";
 import { requireAdmin } from "@/lib/auth";
+import { logFromSession } from "@/lib/activity";
 import { BULLETINS_TAG, bulletinsRepo, type BulletinInput } from "@/lib/bulletins";
 import { SLUG_RE } from "@/lib/contact";
 import { LEGAL_KINDS, type LegalKind } from "@/lib/legal-format";
@@ -163,6 +164,7 @@ export async function saveLegalAction(_prev: LegalFormState, fd: FormData): Prom
     return { errors: { form: "Kaydedilemedi. Lütfen tekrar deneyin." }, values };
   }
   updateTag(LEGAL_TAG);
+  await logFromSession("Yasal metni kaydetti", kind === "privacy" ? "Gizlilik / KVKK" : "Çerez politikası");
   return { saved: true, values };
 }
 

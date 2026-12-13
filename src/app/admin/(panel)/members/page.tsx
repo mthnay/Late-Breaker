@@ -1,22 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { revalidatePath } from "next/cache";
-import ConfirmButton from "@/components/admin/ConfirmButton";
 import { requireAdmin } from "@/lib/auth";
 import { smtpConfigured } from "@/lib/mailer";
-import { adminDeleteMember, listMembers, MARKETING, type MarketingKind } from "@/lib/members";
+import { listMembers, MARKETING, type MarketingKind } from "@/lib/members";
 
 export const metadata: Metadata = { title: "Üyeler" };
 
 const KIND_LABEL: Record<MarketingKind, string> = { newsletter: "Bülten", race_alerts: "Yarış hatırlatmaları", partners: "Sponsor fırsatları" };
 const COLUMN = { newsletter: "mkt_newsletter", race_alerts: "mkt_race_alerts", partners: "mkt_partners" } as const;
-
-async function deleteMemberAction(fd: FormData) {
-  "use server";
-  await requireAdmin("admin");
-  await adminDeleteMember(Number(fd.get("id")));
-  revalidatePath("/admin/members");
-}
 
 const fmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "Europe/Istanbul" });
 
@@ -65,7 +56,9 @@ export default async function AdminMembersPage() {
           <li key={m.id} className="flex flex-wrap items-center gap-4 p-4">
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">
-                {m.email}
+                <Link href={`/admin/members/${m.id}`} className="hover:underline">
+                  {m.email}
+                </Link>
                 {m.display_name && <span className="ml-2 font-normal text-slate-500">{m.display_name}</span>}
                 {!m.email_verified_at && (
                   <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">Doğrulanmadı</span>
@@ -79,12 +72,9 @@ export default async function AdminMembersPage() {
                 {MARKETING.filter((k) => m[COLUMN[k]]).map((k) => KIND_LABEL[k]).join(", ") || "yok"}
               </p>
             </div>
-            <form action={deleteMemberAction}>
-              <input type="hidden" name="id" value={m.id} />
-              <ConfirmButton message={`${m.email} hesabı ve tüm verileri kalıcı olarak silinsin mi?`} className="text-sm text-red-600 hover:text-red-800">
-                Sil
-              </ConfirmButton>
-            </form>
+            <Link href={`/admin/members/${m.id}`} className="text-sm font-medium text-brand-700 hover:underline">
+              Ayrıntılar →
+            </Link>
           </li>
         ))}
       </ul>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { requireAdmin } from "@/lib/auth";
+import { logFromSession } from "@/lib/activity";
 import { promoteWaitlist } from "@/lib/registration-jobs";
 import { sendRegistrationMail } from "@/lib/registration-mail";
 import {
@@ -31,6 +32,7 @@ async function setStatusAction(fd: FormData) {
   }
   // A cancellation frees a place: the next person on the waitlist gets it automatically.
   if (before) await promoteWaitlist(before.event_id);
+  if (before) await logFromSession("Kayıt durumunu değiştirdi", `#${id}`, String(status));
   revalidatePath("/admin/registrations");
 }
 
@@ -40,6 +42,7 @@ async function deleteAction(fd: FormData) {
   const reg = await getRegistration(Number(fd.get("id")));
   if (!reg) return;
   await deleteRegistration(reg.id);
+  await logFromSession("Kaydı sildi", `${reg.name} (${reg.code})`);
   await promoteWaitlist(reg.event_id);
   revalidatePath("/admin/registrations");
 }

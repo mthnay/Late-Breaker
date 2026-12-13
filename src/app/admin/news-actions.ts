@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { checked, commitImage, deleteAllMedia, discardImage, takeImage, text } from "@/lib/admin-form";
 import { requireAdmin, type Admin } from "@/lib/auth";
+import { logFromSession } from "@/lib/activity";
 import {
   addNote,
   createPost,
@@ -189,6 +190,8 @@ export async function reviewPostAction(fd: FormData) {
     });
   }
   updateTag(POSTS_TAG);
+  const label: Record<string, string> = { approve: "Haberi onaylayıp yayımladı", reject: "Haberi düzeltmeye geri gönderdi", unpublish: "Haberi yayından kaldırdı" };
+  if (label[decision]) await logFromSession(label[decision], post.title_tr);
   redirect(`/admin/news/${id}?saved=${decision}`);
 }
 
@@ -248,6 +251,7 @@ export async function deletePostAction(fd: FormData) {
   if (post.status === "published" && me.role !== "admin") redirect(`/admin/news/${post.id}?error=locked`);
   const { rows } = await query<{ image_id: string | null }>("DELETE FROM posts WHERE id = $1 RETURNING image_id", [post.id]);
   await deleteAllMedia(rows.map((r) => r.image_id).filter((x): x is string => !!x));
+  await logFromSession("Haberi sildi", post.title_tr);
   updateTag(POSTS_TAG);
   redirect("/admin/news");
 }
