@@ -58,7 +58,7 @@ export const COUNTRY: Record<string, string> = {
 const at = (m: Moment) => new Date(`${m.date}T${m.time ?? "12:00:00Z"}`).toISOString();
 const plus = (iso: string, minutes: number) => new Date(new Date(iso).getTime() + minutes * 60_000).toISOString();
 
-function toRace(r: JRace, winners: Map<string, string>): LiveRace {
+function toRace(r: JRace, finishers: Map<string, string>[]): LiveRace {
   const sessions: LiveSession[] = [];
   for (const [field, key, minutes] of SESSIONS) {
     const m = r[field] as Moment | undefined;
@@ -78,19 +78,26 @@ function toRace(r: JRace, winners: Map<string, string>): LiveRace {
     start: sessions[0].start,
     end: plus(race, 120),
     sessions,
-    winner: winners.get(r.round) ?? null,
+    winner: finishers[0]?.get(r.round) ?? null,
+    podium: finishers.slice(1).flatMap((m) => m.get(r.round) ?? []),
   };
 }
 
 const fullName = (d: JDriver) => `${d.givenName} ${d.familyName}`;
 
 async function season(year: string) {
-  const [schedule, winners] = await Promise.all([
+  // The driver finishing 1st, 2nd and 3rd in each round (round → name), for the calendar podium.
+  const finishers = (pos: number) =>
+    getJson<MR<{ RaceTable: { Races: (JRace & { Results: JResult[] })[] } }>>(`${API}/${year}/results/${pos}.json?limit=100`)
+      .then((d) => new Map(d.MRData.RaceTable.Races.flatMap((r) => (r.Results[0] ? [[r.round, fullName(r.Results[0].Driver)] as const] : []))))
+      .catch(() => new Map<string, string>());
+  const [schedule, ...podium] = await Promise.all([
     getJson<MR<{ RaceTable: { season: string; Races: JRace[] } }>>(`${API}/${year}.json?limit=100`),
-    getJson<MR<{ RaceTable: { Races: (JRace & { Results: JResult[] })[] } }>>(`${API}/${year}/results/1.json?limit=100`).catch(() => null),
+    finishers(1),
+    finishers(2),
+    finishers(3),
   ]);
-  const won = new Map((winners?.MRData.RaceTable.Races ?? []).map((r) => [r.round, fullName(r.Results[0].Driver)]));
-  return { season: Number(schedule.MRData.RaceTable.season), races: schedule.MRData.RaceTable.Races.map((r) => toRace(r, won)) };
+  return { season: Number(schedule.MRData.RaceTable.season), races: schedule.MRData.RaceTable.Races.map((r) => toRace(r, podium)) };
 }
 
 /** Current F1 season (calendar, standings, last race), refreshed every 15 minutes. */

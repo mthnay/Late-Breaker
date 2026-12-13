@@ -177,7 +177,14 @@ export function RaceGrid({ series, lang, dict, now }: { series: LiveSeries; lang
                 <LocalTime iso={r.start} lang={lang} format="date" /> – <LocalTime iso={r.end} lang={lang} format="date" />
               </span>
               {r.winner ? (
-                <span lang="en" className="truncate text-xs font-bold tracking-[0.12em] text-gold uppercase">🏆 {r.winner}</span>
+                <span lang="en" className="flex min-w-0 flex-col items-end gap-1 text-right">
+                  <span className="max-w-full truncate text-xs font-bold tracking-[0.12em] text-gold uppercase">🏆 {r.winner}</span>
+                  {r.podium.map((name, p) => (
+                    <span key={name} className="max-w-full truncate text-[11px] text-white/55">
+                      <span className="font-bold tabular-nums text-white/40">{p + 2}.</span> {name}
+                    </span>
+                  ))}
+                </span>
               ) : race && status !== "done" ? (
                 <span className="text-xs text-white/50">
                   {t.sessions.race} <LocalTime iso={race.start} lang={lang} />

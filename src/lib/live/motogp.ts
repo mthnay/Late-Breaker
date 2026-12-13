@@ -95,6 +95,7 @@ export async function cachedMotoGP(): Promise<LiveSeries> {
         end: toIso(e.date_end) ?? e.date_end,
         sessions,
         winner: null,
+        podium: [],
       };
     });
 

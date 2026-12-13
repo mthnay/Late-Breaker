@@ -21,6 +21,8 @@ export type LiveRace = {
   end: string;
   sessions: LiveSession[];
   winner: string | null;
+  /** Second and third place, once the race is over (F1 only; [] when unknown). */
+  podium: string[];
 };
 
 export type LiveStanding = { pos: number; name: string; team: string; points: number; wins: number | null; number: number | null; country: string };
