@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { SpeedLines } from "./race";
+import { Arrow } from "./icons";
 
 /*
  * Scroll-linked scenes. ScrollScenes (motion.tsx) writes each [data-scroll] element's
@@ -161,7 +162,7 @@ export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             <h2 className="display text-6xl sm:text-8xl">{c.title}</h2>
             <p className="mt-4 max-w-md text-lg text-white/65">{c.text}</p>
             <Link href={c.href} className="btn-line mt-6 px-6 py-3 text-sm">
-              {c.cta} →
+              {c.cta} <Arrow />
             </Link>
           </div>
         ))}

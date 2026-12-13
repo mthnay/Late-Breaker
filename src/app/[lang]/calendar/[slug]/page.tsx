@@ -47,6 +47,7 @@ import { getEventAlbum } from "@/lib/gallery";
 import { formatDay } from "@/lib/time";
 import { site } from "@/lib/site";
 import { formatRange } from "@/lib/time";
+import { Arrow } from "@/components/icons";
 
 export async function generateMetadata({
   params,
@@ -163,7 +164,7 @@ export default async function EventPage({
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-carbon-950 pt-32 pb-14 sm:pt-40">
+      <section className="relative isolate overflow-x-clip bg-carbon-950 pt-32 pb-14 sm:pt-40">
         {img ? (
           <>
             <Image
@@ -316,7 +317,7 @@ export default async function EventPage({
               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <h2 className="display text-5xl">{dict.gallery.eventPhotos}</h2>
                 <Link href={`/${lang}/gallery/${gallery.album.slug}`} className="font-display text-sm font-bold tracking-[0.15em] text-white/60 uppercase italic hover:text-white">
-                  {dict.gallery.viewAll} ({gallery.photos.length}) →
+                  {dict.gallery.viewAll} ({gallery.photos.length}) <Arrow />
                 </Link>
               </div>
               <Lightbox photos={toLightbox(gallery.photos)} labels={dict.gallery} alt={gallery.album.title} limit={8} />
@@ -429,7 +430,16 @@ export default async function EventPage({
                   className={`group bg-carbon-950 p-6 transition hover:bg-carbon-900 sm:p-8 ${i === 1 ? "sm:text-right" : ""}`}
                 >
                   <span className="text-xs font-bold tracking-[0.2em] text-white/45 uppercase">
-                    {i === 0 ? `← ${w.prev}` : `${w.nextRound} →`} ·{" "}
+                    {i === 0 ? (
+                      <>
+                        <Arrow dir="left" /> {w.prev}
+                      </>
+                    ) : (
+                      <>
+                        {w.nextRound} <Arrow />
+                      </>
+                    )}{" "}
+                    ·{" "}
                     <RoundTag event={e} dict={dict} />
                   </span>
                   <span className="display mt-2 block text-3xl transition group-hover:text-brand-400">

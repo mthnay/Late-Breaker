@@ -8,6 +8,7 @@ import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { SeriesNav } from "@/components/weekend";
 import { getEvents, getRoundPoints, getSeasons, getStandings, type RoundPoints, type StandingRow } from "@/lib/events";
 import { formatDay, seasonOf } from "@/lib/time";
+import { Arrow } from "@/components/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/results">): Promise<Metadata> {
   const { lang } = await params;
@@ -130,7 +131,7 @@ async function Standings({ lang, dict, searchParams }: { lang: Locale; dict: Dic
                     <span className="display mt-1 block text-3xl group-hover:text-brand-400">{e.title}</span>
                   </span>
                   <span className="font-display text-sm font-bold tracking-[0.15em] text-white/60 uppercase italic group-hover:text-white">
-                    {t.viewRace} →
+                    {t.viewRace} <Arrow />
                   </span>
                 </Link>
               </li>

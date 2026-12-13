@@ -8,6 +8,7 @@ import { Countdown } from "./motion";
 import { EmptyState, TrackArt, flag } from "./race";
 import { StatusBadge } from "./weekend";
 import { LocalTime, Timetable, type TimetableRow } from "./weekend-client";
+import { Arrow } from "./icons";
 
 /* Server components for the live F1 / MotoGP section (/[lang]/world). */
 
@@ -310,9 +311,7 @@ export function Headlines({ items, lang, dict, columns = 3 }: { items: Headline[
             </p>
             <a href={h.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block font-semibold leading-snug after:absolute after:inset-0 group-hover:text-brand-400">
               {h.title}
-              <span className="ml-1 text-white/35" aria-hidden>
-                ↗
-              </span>
+              <Arrow dir="external" className="ml-1 size-[0.8em] text-white/35" />
             </a>
           </li>
         ))}

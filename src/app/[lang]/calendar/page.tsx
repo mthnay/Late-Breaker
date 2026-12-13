@@ -13,6 +13,7 @@ import { eventEnd, eventStart, getEvents, isEventDiscipline, liveStatus, type Ev
 import { sessionName } from "@/lib/ics";
 import { mediaUrl } from "@/lib/media";
 import { formatRange, seasonOf } from "@/lib/time";
+import { Arrow, FlagIcon } from "@/components/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/calendar">): Promise<Metadata> {
   const { lang } = await params;
@@ -199,7 +200,7 @@ function NextUp({ event, lang, dict, now }: { event: PublicEvent; lang: Locale; 
             <Countdown to={iso(target)} labels={dict.countdown} />
           </div>
           <Link href={`/${lang}/calendar/${event.slug}`} className="btn-race mt-8">
-            {t.allSessions} →
+            {t.allSessions} <Arrow />
           </Link>
         </div>
         <div className="border-t border-white/10 bg-carbon-950/60 p-7 sm:p-10 lg:border-t-0 lg:border-l">
@@ -271,10 +272,10 @@ function SeasonRow({ event, lang, dict, index, status, isNext, now }: { event: P
               <span className="font-display text-lg font-bold uppercase italic">{event.winner.name}</span>
             </span>
           ) : event.result_count > 0 ? (
-            <span className="font-display text-sm font-bold tracking-[0.15em] text-gold uppercase italic">🏁 {dict.calendar.resultsAvailable}</span>
+            <span className="font-display text-sm font-bold tracking-[0.15em] text-gold uppercase italic"><FlagIcon className="mr-1.5 inline size-[1.15em] align-[-0.2em]" /> {dict.calendar.resultsAvailable}</span>
           ) : (
             <span className="font-display text-sm font-bold tracking-[0.15em] text-white/60 uppercase italic transition group-hover:text-white">
-              {dict.calendar.details} →
+              {dict.calendar.details} <Arrow />
             </span>
           )}
         </div>

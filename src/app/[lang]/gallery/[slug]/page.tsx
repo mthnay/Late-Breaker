@@ -11,6 +11,7 @@ import { getAlbum, getAlbums } from "@/lib/gallery";
 import { mediaUrl } from "@/lib/media";
 import { site } from "@/lib/site";
 import { formatDay } from "@/lib/time";
+import { Arrow } from "@/components/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/gallery/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -59,7 +60,7 @@ export default async function AlbumPage({ params }: PageProps<"/[lang]/gallery/[
             </span>
             {album.event_slug && (
               <Link href={`/${lang}/calendar/${album.event_slug}`} className="text-brand-400 hover:text-white">
-                {t.event}: {album.event_title} →
+                {t.event}: {album.event_title} <Arrow />
               </Link>
             )}
           </p>

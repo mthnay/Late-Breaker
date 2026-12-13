@@ -5,6 +5,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { liveStatus, type LiveStatus, type PublicEvent, type PublicSession } from "@/lib/events";
 import { googleCalendarUrl, sessionName } from "@/lib/ics";
 import { site } from "@/lib/site";
+import { Arrow, CalendarIcon, DownloadIcon } from "./icons";
 import { CopyButton, StatusBadge as StatusBadgeView, Timetable, type TimetableRow } from "./weekend-client";
 
 const iso = (d: Date | string) => new Date(d).toISOString();
@@ -21,7 +22,7 @@ export function SeriesNav({ lang, dict, active }: { lang: Locale; dict: Dictiona
     ["world", dict.nav.world],
   ] as const;
   return (
-    <nav aria-label={dict.nav.calendar} className="sticky top-16 z-30 border-b border-white/[0.07] bg-carbon-950/85 backdrop-blur-md">
+    <nav aria-label={dict.nav.calendar} className="sticky top-(--header-offset) z-30 border-b border-white/[0.07] bg-carbon-950/85 backdrop-blur-md transition-[top] duration-500">
       <div className="container-page flex gap-1 overflow-x-auto [scrollbar-width:none]">
         {tabs.map(([key, label]) => (
           <Link
@@ -140,13 +141,13 @@ export function TrackFacts({ event, lang, dict }: { event: PublicEvent; lang: Lo
 
 function Menu({ label, icon, children, align = "left" }: { label: string; icon: ReactNode; children: ReactNode; align?: "left" | "right" }) {
   return (
-    <details className="group/menu relative">
+    <details className="details-menu group/menu relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-display text-sm font-bold tracking-[0.14em] uppercase italic ring-1 ring-white/15 transition select-none hover:ring-white/40 group-open/menu:bg-white group-open/menu:text-ink [&::-webkit-details-marker]:hidden">
         {icon}
         {label}
-        <span className="text-xs transition group-open/menu:rotate-180" aria-hidden>
-          ▾
-        </span>
+        <svg viewBox="0 0 24 24" className="size-3.5 transition duration-300 group-open/menu:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden>
+          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </summary>
       <div className={`absolute top-full z-40 mt-2 w-80 max-w-[85vw] bg-carbon-800 p-2 shadow-2xl ring-1 ring-white/10 ${align === "right" ? "right-0" : "left-0"}`}>
         {children}
@@ -157,22 +158,17 @@ function Menu({ label, icon, children, align = "left" }: { label: string; icon: 
 
 const menuItem = "flex items-center gap-3 px-3 py-2.5 text-sm font-semibold transition hover:bg-white/[0.06]";
 
-const CalendarIcon = (
-  <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-    <rect x="3" y="5" width="18" height="16" rx="1" />
-    <path d="M3 10h18M8 3v4M16 3v4" strokeLinecap="round" />
-  </svg>
-);
+const calendarIcon = <CalendarIcon />;
 
 export function AddToCalendar({ event, lang, dict }: { event: PublicEvent; lang: Locale; dict: Dictionary }) {
   const t = dict.weekend;
   return (
-    <Menu label={t.addToCalendar} icon={CalendarIcon}>
+    <Menu label={t.addToCalendar} icon={calendarIcon}>
       <a href={`/${lang}/calendar/${event.slug}/event.ics`} className={menuItem} download>
-        <span aria-hidden>⬇</span> {t.ics}
+        <DownloadIcon /> {t.ics}
       </a>
       <a href={googleCalendarUrl(event, site.url, lang)} target="_blank" rel="noopener noreferrer" className={menuItem}>
-        <span aria-hidden>↗</span> {t.google}
+        <Arrow dir="external" className="size-4" /> {t.google}
       </a>
     </Menu>
   );
@@ -183,15 +179,15 @@ export function SubscribeMenu({ lang, dict }: { lang: Locale; dict: Dictionary }
   const https = `${site.url}/${lang}/calendar/feed.ics`;
   const webcal = https.replace(/^https?:/, "webcal:");
   return (
-    <Menu label={t.subscribe} icon={CalendarIcon} align="right">
+    <Menu label={t.subscribe} icon={calendarIcon} align="right">
       <p className="px-3 pt-2 pb-3 text-sm leading-6 text-white/60">{t.subscribeHint}</p>
       <a href={webcal} className={menuItem}>
-        <span aria-hidden>⬇</span> {t.ics}
+        <DownloadIcon /> {t.ics}
       </a>
       <a href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noopener noreferrer" className={menuItem}>
-        <span aria-hidden>↗</span> {t.google}
+        <Arrow dir="external" className="size-4" /> {t.google}
       </a>
-      <CopyButton value={https} label={`⧉ ${t.copyFeed}`} copiedLabel={t.copied} className={`${menuItem} w-full`} />
+      <CopyButton value={https} label={t.copyFeed} copiedLabel={t.copied} className={`${menuItem} w-full`} />
     </Menu>
   );
 }

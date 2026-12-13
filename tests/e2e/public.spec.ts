@@ -104,6 +104,34 @@ test.describe("navigation", () => {
     await page.locator('header a[hreflang="en"]').first().click();
     await expect(page).toHaveURL(/\/en\/calendar$/);
   });
+
+  test("mobile menu opens, closes with Escape and closes on navigation", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the menu button is for small screens");
+    await page.goto("/tr");
+    const button = page.locator('button[aria-controls="mobile-nav"]');
+    const menu = page.locator("#mobile-nav");
+    await expect(menu).toBeHidden();
+    await button.click();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(menu.getByRole("link", { name: /Haberler/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toBeHidden();
+    await button.click();
+    await menu.getByRole("link", { name: /Haberler/ }).click();
+    await expect(page).toHaveURL(/\/tr\/news$/);
+    await expect(menu).toBeHidden();
+  });
+
+  test("back-to-top button appears after scrolling and takes you up", async ({ page }) => {
+    await page.goto("/tr");
+    const top = page.locator('button[aria-label="Başa dön"]');
+    await expect(top).toHaveAttribute("aria-hidden", "true");
+    await page.evaluate(() => scrollTo(0, innerHeight * 2));
+    await expect(top).not.toHaveAttribute("aria-hidden", "true");
+    await top.click();
+    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5000 }).toBeLessThan(5);
+  });
 });
 
 test("riders: a card opens the profile popup (skipped when the MotoGP data is unavailable)", async ({ page }) => {

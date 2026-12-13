@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Arrow, CloseIcon } from "./icons";
 
 export type LightboxPhoto = { id: number; full: string; thumb: string; width: number; height: number; caption: string };
 type Labels = { open: string; close: string; prev: string; next: string };
@@ -8,9 +9,25 @@ type Labels = { open: string; close: string; prev: string; next: string };
 /** Masonry photo grid; a click opens a full-screen viewer with keyboard and swipe navigation. */
 export default function Lightbox({ photos, labels, alt, limit }: { photos: LightboxPhoto[]; labels: Labels; alt: string; limit?: number }) {
   const [index, setIndex] = useState<number | null>(null);
+  // Which way the photos move ("open", "next", "prev"), and whether the viewer is fading out.
+  const [dir, setDir] = useState<"open" | "next" | "prev">("open");
+  const [closing, setClosing] = useState(false);
   const shown = limit ? photos.slice(0, limit) : photos;
-  const close = useCallback(() => setIndex(null), []);
-  const step = useCallback((d: number) => setIndex((i) => (i === null ? i : (i + d + photos.length) % photos.length)), [photos.length]);
+  const close = useCallback(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setIndex(null);
+    setClosing(true);
+    setTimeout(() => {
+      setIndex(null);
+      setClosing(false);
+    }, 200);
+  }, []);
+  const step = useCallback(
+    (d: number) => {
+      setDir(d > 0 ? "next" : "prev");
+      setIndex((i) => (i === null ? i : (i + d + photos.length) % photos.length));
+    },
+    [photos.length],
+  );
   const closeRef = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const touch = useRef<number | null>(null);
@@ -46,6 +63,7 @@ export default function Lightbox({ photos, labels, alt, limit }: { photos: Light
               type="button"
               onClick={(e) => {
                 opener.current = e.currentTarget;
+                setDir("open");
                 setIndex(i);
               }}
               className="group relative block w-full overflow-hidden bg-carbon-800 outline-offset-2"
@@ -70,7 +88,8 @@ export default function Lightbox({ photos, labels, alt, limit }: { photos: Light
           role="dialog"
           aria-modal="true"
           aria-label={current.caption || alt}
-          className="force-dark fixed inset-0 z-[100] flex flex-col bg-black/95 text-white backdrop-blur-sm"
+          data-closing={closing ? "" : undefined}
+          className="lightbox force-dark fixed inset-0 z-[100] flex flex-col bg-black/95 text-white backdrop-blur-sm"
           onClick={(e) => e.target === e.currentTarget && close()}
           onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
@@ -84,20 +103,20 @@ export default function Lightbox({ photos, labels, alt, limit }: { photos: Light
             <span className="font-display font-bold tracking-[0.16em] text-white/60 tabular-nums italic">
               {index + 1} / {photos.length}
             </span>
-            <button ref={closeRef} type="button" onClick={close} className="grid size-11 place-items-center text-2xl text-white/80 ring-1 ring-white/20 transition hover:bg-white hover:text-black" aria-label={labels.close}>
-              ✕
+            <button ref={closeRef} type="button" onClick={close} className="grid size-11 place-items-center text-white/80 ring-1 ring-white/20 transition hover:bg-white hover:text-black" aria-label={labels.close}>
+              <CloseIcon />
             </button>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20" onClick={(e) => e.target === e.currentTarget && close()}>
             {/* eslint-disable-next-line @next/next/no-img-element -- full-size stored photo */}
-            <img key={current.id} src={current.full} alt={current.caption || `${alt} ${index + 1}`} className="max-h-full max-w-full animate-[fade-in_250ms_ease-out] object-contain" />
+            <img key={current.id} src={current.full} alt={current.caption || `${alt} ${index + 1}`} data-dir={dir} className="lightbox-img max-h-full max-w-full object-contain" />
             {photos.length > 1 && (
               <>
-                <button type="button" onClick={() => step(-1)} aria-label={labels.prev} className="absolute top-1/2 left-2 hidden size-12 -translate-y-1/2 place-items-center text-3xl ring-1 ring-white/20 transition hover:bg-white hover:text-black sm:grid">
-                  ‹
+                <button type="button" onClick={() => step(-1)} aria-label={labels.prev} className="absolute top-1/2 left-2 hidden size-12 -translate-y-1/2 place-items-center ring-1 ring-white/20 transition hover:bg-white hover:text-black sm:grid">
+                  <Arrow dir="left" className="size-5" />
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label={labels.next} className="absolute top-1/2 right-2 hidden size-12 -translate-y-1/2 place-items-center text-3xl ring-1 ring-white/20 transition hover:bg-white hover:text-black sm:grid">
-                  ›
+                <button type="button" onClick={() => step(1)} aria-label={labels.next} className="absolute top-1/2 right-2 hidden size-12 -translate-y-1/2 place-items-center ring-1 ring-white/20 transition hover:bg-white hover:text-black sm:grid">
+                  <Arrow className="size-5" />
                 </button>
               </>
             )}

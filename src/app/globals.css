@@ -866,3 +866,380 @@ html.intro-go .start-lights-pod span {
     animation: none;
   }
 }
+
+/* ---------- Animated icons (components/icons.tsx) ----------
+ * Each plays when the nearest link, button, summary or .group is hovered (mouse) or focused (keyboard). */
+.icon-arrow {
+  display: inline-grid;
+  flex-shrink: 0;
+  overflow: hidden;
+  vertical-align: -0.14em;
+  --ax: 1;
+  --ay: 0;
+}
+.icon-arrow-left {
+  --ax: -1;
+}
+.icon-arrow-up {
+  --ax: 0;
+  --ay: -1;
+}
+.icon-arrow-down {
+  --ax: 0;
+  --ay: 1;
+}
+.icon-arrow-external {
+  --ay: -1;
+}
+.icon-flag-cloth {
+  transform-box: view-box;
+  transform-origin: 5px 8px;
+}
+.icon-check path {
+  stroke-dasharray: 1;
+}
+.icon-close,
+.icon-copy-back,
+.icon-clock-hour,
+.icon-clock-minute {
+  transform-box: view-box;
+  transition:
+    rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.icon-close {
+  transform-origin: center;
+}
+.icon-clock-hour,
+.icon-clock-minute {
+  transform-origin: 12px 12px;
+}
+.icon-live-ring {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(a, button, summary, label, .group):is(:hover, :focus-visible) .icon-arrow > svg {
+    animation: arrow-loop 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  :where(a, button, summary, .group):is(:hover, :focus-visible) .icon-search {
+    animation: search-scan 0.7s ease-in-out;
+  }
+  :where(a, button, summary, .group):is(:hover, :focus-visible) .icon-calendar {
+    animation: icon-hop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  :where(a, button, summary, .group):is(:hover, :focus-visible) .icon-download-arrow {
+    animation: download-drop 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  :where(a, button, .group):is(:hover, :focus-visible) .icon-close {
+    rotate: 90deg;
+  }
+  :where(a, button, .group):is(:hover, :focus-visible) .icon-copy-back {
+    translate: -1.5px -1.5px;
+  }
+  :where(a, button, summary, label, .group):is(:hover, :focus-visible) .icon-clock-minute {
+    rotate: 360deg;
+    transition-duration: 0.9s;
+  }
+  :where(a, button, summary, label, .group):is(:hover, :focus-visible) .icon-clock-hour {
+    rotate: 30deg;
+    transition-duration: 0.9s;
+  }
+
+  /* The flag waves once when it appears (after its section is revealed) and again on hover. */
+  .icon-flag-cloth {
+    animation: flag-wave 1.3s 0.35s ease-in-out both;
+  }
+  [data-reveal]:not(.is-visible) .icon-flag-cloth {
+    animation-play-state: paused;
+  }
+  :where(a, button, .group):hover .icon-flag-cloth {
+    animation: flag-wave-again 1.1s ease-in-out;
+  }
+
+  .icon-check path {
+    stroke-dashoffset: 1;
+    animation: check-draw 0.45s 0.05s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  }
+
+  .icon-live-ring {
+    animation: ring-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Video posters: a ring pulses slowly out of the play button. */
+  .icon-play-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 2px solid var(--color-brand-500);
+    animation: ring-out 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes arrow-loop {
+  45% {
+    translate: calc(var(--ax) * 120%) calc(var(--ay) * 120%);
+    opacity: 0;
+  }
+  46% {
+    translate: calc(var(--ax) * -120%) calc(var(--ay) * -120%);
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes search-scan {
+  25% {
+    translate: 1.5px -1.5px;
+  }
+  50% {
+    translate: -1.5px -1.5px;
+  }
+  75% {
+    translate: -1.5px 1.5px;
+  }
+}
+@keyframes icon-hop {
+  40% {
+    translate: 0 -3px;
+    rotate: -6deg;
+  }
+}
+@keyframes download-drop {
+  45% {
+    translate: 0 7px;
+    opacity: 0;
+  }
+  46% {
+    translate: 0 -8px;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes flag-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: skewY(-9deg) scaleX(0.9);
+  }
+  45% {
+    transform: skewY(6deg) scaleX(0.96);
+  }
+  70% {
+    transform: skewY(-3deg) scaleX(0.98);
+  }
+}
+@keyframes flag-wave-again {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: skewY(-9deg) scaleX(0.9);
+  }
+  45% {
+    transform: skewY(6deg) scaleX(0.96);
+  }
+  70% {
+    transform: skewY(-3deg) scaleX(0.98);
+  }
+}
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ring-ping {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    scale: 2.8;
+  }
+}
+@keyframes ring-out {
+  0% {
+    opacity: 0.8;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+/* A message that pops in (form sent, link copied). */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pop-in {
+    animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+}
+
+/* ---------- Opening and closing ---------- */
+
+/* Mobile menu: opens as a circle growing from the menu button, closes back into it. */
+.mobile-nav {
+  --origin: calc(100% - 2.65rem) 2.5rem;
+  visibility: hidden;
+  clip-path: circle(0 at var(--origin));
+  transition:
+    clip-path 0.42s cubic-bezier(0.55, 0, 0.45, 1),
+    visibility 0s linear 0.42s;
+}
+.mobile-nav[data-open] {
+  visibility: visible;
+  clip-path: circle(145vmax at var(--origin));
+  transition:
+    clip-path 0.55s cubic-bezier(0.35, 0, 0.2, 1),
+    visibility 0s;
+}
+.mobile-nav:not([data-open]) li {
+  opacity: 0;
+  translate: 0 -12px;
+  transition:
+    opacity 0.2s,
+    translate 0.3s;
+}
+
+/* Open/close sections (details): the content slides open instead of jumping. Newer browsers only. */
+@media (prefers-reduced-motion: no-preference) {
+  :root.site {
+    interpolate-size: allow-keywords;
+  }
+  .site details:not(.details-menu)::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      content-visibility 0.45s allow-discrete;
+  }
+  .site details:not(.details-menu)[open]::details-content {
+    block-size: auto;
+  }
+  /* Drop-down menus (add to calendar, …) */
+  .details-menu[open] > :not(summary) {
+    animation: menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-origin: top;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.98;
+  }
+}
+
+/* Photo viewer */
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox {
+    animation: lightbox-in 0.3s ease-out;
+  }
+  .lightbox[data-closing] {
+    animation: lightbox-out 0.22s ease-in forwards;
+  }
+  .lightbox-img {
+    animation: photo-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .lightbox-img[data-dir="next"] {
+    --from: 48px;
+  }
+  .lightbox-img[data-dir="prev"] {
+    --from: -48px;
+  }
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes lightbox-out {
+  to {
+    opacity: 0;
+    scale: 1.02;
+  }
+}
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    translate: var(--from, 0) 0;
+    scale: 0.96;
+  }
+}
+
+/* ---------- More scroll motion ---------- */
+
+/* The header slides away while reading down the page and comes back on the way up. Sticky bars
+   below it follow (--header-offset). */
+:root {
+  --header-offset: 4rem;
+}
+:root[data-header-hidden] {
+  --header-offset: 0px;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Images unveil from the top like a curtain */
+  [data-reveal="clip"] {
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+    transition:
+      opacity 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+      clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1);
+    transition-delay: var(--delay, 0ms);
+  }
+  [data-reveal="clip"].is-visible {
+    clip-path: inset(0);
+  }
+  [data-reveal="clip"].reveal-now {
+    transition: none;
+  }
+
+  /* The red line before section eyebrows draws in with its section */
+  [data-reveal] .eyebrow::before {
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.7s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--delay, 0ms) + 0.15s);
+  }
+  [data-reveal].is-visible .eyebrow::before {
+    scale: 1 1;
+  }
+  [data-reveal].reveal-early .eyebrow::before {
+    transition: none;
+  }
+}
+
+/* Back to top: the ring fills with the page's scroll progress. */
+.back-to-top-ring {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--page-p, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav,
+  .mobile-nav[data-open],
+  .mobile-nav li {
+    transition: none;
+  }
+}

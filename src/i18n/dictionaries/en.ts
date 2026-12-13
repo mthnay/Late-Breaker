@@ -27,6 +27,7 @@ const en: Dictionary = {
     themeLight: "Switch to light theme",
     themeDark: "Switch to dark theme",
     search: "Search",
+    backToTop: "Back to top",
   },
   hero: {
     eyebrow: "Motorcycle · Car · Track",

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import "../globals.css";
 import Footer from "@/components/Footer";
 import Header, { HeaderFallback } from "@/components/Header";
-import { PointerEffects, ScrollScenes, StartLights } from "@/components/motion";
+import { BackToTop, PointerEffects, ScrollScenes, StartLights } from "@/components/motion";
 import PageViewBeacon from "@/components/PageViewBeacon";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -85,6 +85,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <Footer lang={lang} dict={dict} />
         </Suspense>
         <ScrollScenes />
+        <BackToTop label={dict.nav.backToTop} />
         <Suspense fallback={null}>
           <PageViewBeacon />
         </Suspense>

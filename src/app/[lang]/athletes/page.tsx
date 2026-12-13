@@ -11,6 +11,7 @@ import { iconPath } from "@/lib/icons";
 import { findStanding, getLiveSeries, type LiveStandingMatch } from "@/lib/live";
 import { load } from "@/lib/load";
 import { formatDay } from "@/lib/time";
+import { Arrow } from "@/components/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/athletes">): Promise<Metadata> {
   const { lang } = await params;
@@ -147,7 +148,7 @@ function AthleteCard({ athlete: a, lang, dict, index, standing }: { athlete: Pub
               </span>
             </span>
           </span>
-          <span className="text-white/40" aria-hidden>→</span>
+          <Arrow className="size-4 text-white/40" />
         </Link>
       )}
       {a.note && <p className="relative mt-4 text-white/65">{a.note}</p>}
@@ -155,7 +156,7 @@ function AthleteCard({ athlete: a, lang, dict, index, standing }: { athlete: Pub
         <p className="relative mt-auto flex flex-wrap gap-x-3 gap-y-1 border-t border-white/[0.07] pt-4 text-xs text-white/40">
           {host && (
             <Link href={a.source_url} target="_blank" rel="noopener noreferrer nofollow" className="underline-offset-4 hover:text-white hover:underline">
-              {t.source}: {host} ↗
+              {t.source}: {host} <Arrow dir="external" className="size-[0.9em]" />
             </Link>
           )}
           {a.checked_on && (

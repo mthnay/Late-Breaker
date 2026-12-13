@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { subscribeAction, type NewsletterState } from "@/app/newsletter-actions";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { CheckIcon } from "./icons";
 
 export default function NewsletterForm({ lang, t }: { lang: string; t: Dictionary["newsletter"] }) {
   const [state, action, pending] = useActionState<NewsletterState, FormData>(subscribeAction, {});
@@ -22,8 +23,10 @@ export default function NewsletterForm({ lang, t }: { lang: string; t: Dictionar
 
   if (state.status === "ok") {
     return (
-      <p role="status" className="flex items-center gap-3 font-display text-xl font-bold text-white uppercase italic">
-        <span className="grid size-9 place-items-center bg-brand-600 text-snow">✓</span>
+      <p role="status" className="pop-in flex items-center gap-3 font-display text-xl font-bold text-white uppercase italic">
+        <span className="grid size-9 place-items-center bg-brand-600 text-snow">
+          <CheckIcon className="size-5" />
+        </span>
         {t.ok}
       </p>
     );

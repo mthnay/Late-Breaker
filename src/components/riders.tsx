@@ -6,6 +6,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import type { RiderCard, RiderDetail } from "@/lib/riders";
 import { seasonsByYear, type RiderMilestone } from "@/lib/riders-format";
 import { CountUp } from "./motion";
+import { CloseIcon } from "./icons";
 
 type T = Dictionary["riders"];
 
@@ -311,9 +312,7 @@ function RiderDialog({ rider, lang, t, onClose }: { rider: RiderCard | null; lan
               className="absolute top-3 right-3 grid size-11 place-items-center bg-white/[0.06] text-white/70 ring-1 ring-white/10 transition hover:bg-brand-600 hover:text-snow"
             >
               <span className="sr-only">{t.close}</span>
-              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <CloseIcon />
             </button>
           </header>
 

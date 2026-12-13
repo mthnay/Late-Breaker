@@ -14,7 +14,7 @@ export default function RegistrationForm({ lang, eventId, waitlist, t, privacyLa
 
   if (state.status === "duplicate") {
     return (
-      <div role="status" className="relative overflow-hidden bg-carbon-800 p-8 ring-1 ring-white/10">
+      <div role="status" className="pop-in relative overflow-hidden bg-carbon-800 p-8 ring-1 ring-white/10">
         <div className="checker absolute inset-x-0 top-0 h-2 text-white/15" aria-hidden />
         <p className="text-lg font-semibold">✉ {t.duplicate}</p>
       </div>

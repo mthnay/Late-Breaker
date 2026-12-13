@@ -32,6 +32,7 @@ import {
   WipeText,
   flag,
 } from "./race";
+import { Arrow, FlagIcon, LiveDot } from "./icons";
 
 /* Sections of the home page. Each async section loads its own data and renders nothing when empty. */
 
@@ -138,7 +139,7 @@ export async function NextEventPanel({ lang, dict }: P) {
     <div className="relative bg-ink/70 p-6 ring-1 ring-white/10 backdrop-blur-md sm:p-8">
       <span className="absolute -top-px left-0 h-1 w-24 bg-brand-600" aria-hidden />
       <p className="flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-white/60 uppercase">
-        <span className="size-2 animate-pulse-dot rounded-full bg-brand-500" aria-hidden />
+        <LiveDot className="size-2" />
         {dict.countdown.title}
       </p>
       <div className="mt-4">
@@ -168,7 +169,7 @@ export async function ResultsTicker({ lang, dict }: P) {
   return (
     <div className="relative z-10 flex items-stretch border-y border-white/[0.06] bg-carbon-900">
       <p className="flex shrink-0 items-center gap-2 bg-brand-600 px-5 text-snow font-display text-sm font-bold tracking-[0.2em] uppercase italic">
-        🏁 <span className="hidden sm:inline">{dict.home.resultsTicker}</span>
+        <FlagIcon /> <span className="hidden sm:inline">{dict.home.resultsTicker}</span>
       </p>
       <Marquee duration={Math.max(30, groups.length * 12)} className="flex-1">
         <ul className="flex items-center">
@@ -361,7 +362,7 @@ function WorldNextCard({ series, now, lang, dict, index }: { series: LiveSeries;
         ) : (
           <span />
         )}
-        <span aria-hidden className="text-2xl text-brand-500 transition group-hover:translate-x-1">→</span>
+        <Arrow className="size-6 text-brand-500" />
       </div>
     </Link>
   );
@@ -398,7 +399,7 @@ export async function AcademySection({ lang, dict }: P) {
     <section className="relative isolate overflow-hidden bg-ink py-24">
       <div className="absolute right-0 bottom-0 -z-10 size-[40rem] translate-x-1/3 translate-y-1/3 rounded-full bg-brand-600/15 blur-[140px]" aria-hidden />
       <div className="container-page grid gap-12 lg:grid-cols-[1fr_2fr]">
-        <div data-reveal="left" className="lg:sticky lg:top-28 lg:self-start">
+        <div data-reveal="left" className="lg:sticky lg:top-[calc(var(--header-offset)+3rem)] lg:self-start lg:transition-[top] lg:duration-500">
           <p className="eyebrow">{h.academyEyebrow}</p>
           <h2 className="display mt-3 text-5xl sm:text-6xl">
             <WipeText>{h.academyTitle}</WipeText>
@@ -452,7 +453,7 @@ export async function SponsorsSection({ lang, dict }: P) {
       <div className="container-page mb-8 flex flex-wrap items-center justify-between gap-4">
         <p className="eyebrow">{dict.home.sponsorsTitle}</p>
         <Link href={`/${lang}/partners`} className="text-sm font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline">
-          {dict.home.sponsorsCta} →
+          {dict.home.sponsorsCta} <Arrow />
         </Link>
       </div>
       <SponsorMarquee sponsors={sponsors} />

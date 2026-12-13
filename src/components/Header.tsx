@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/tr";
+import { SearchIcon } from "./icons";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 
@@ -26,18 +27,35 @@ function HeaderView({
   pathname,
 }: HeaderProps & { pathname: string | null }) {
   const [open, setOpen] = useState(false);
+  // Stays true while the menu's closing animation runs, so the header keeps its solid background.
+  const [menuShown, setMenuShown] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [away, setAway] = useState(false);
   const other: Locale = lang === "tr" ? "en" : "tr";
   const switchHref =
     pathname?.replace(/^\/(tr|en)(?=\/|$)/, `/${other}`) || `/${other}`;
 
-  // Transparent over the hero, solid once the page scrolls.
+  // Transparent over the hero, solid once the page scrolls. While reading down the page it
+  // slides away; scrolling up brings it back.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (Math.abs(y - lastY) < 8) return;
+      setAway(y > lastY && y > 480);
+      lastY = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  // Never while the menu is open or closing: a translated header would trap the fixed menu inside it.
+  const hidden = away && !open && !menuShown;
+  useEffect(() => {
+    if (hidden) document.documentElement.dataset.headerHidden = "";
+    else delete document.documentElement.dataset.headerHidden;
+  }, [hidden]);
 
   // Close the mobile menu on navigation, and lock page scroll while it is open.
   const [seenPath, setSeenPath] = useState(pathname);
@@ -47,9 +65,17 @@ function HeaderView({
   }
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
+    const t = setTimeout(() => setMenuShown(open), open ? 0 : 450);
     return () => {
+      clearTimeout(t);
       document.documentElement.style.overflow = "";
     };
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   const links = [
@@ -71,9 +97,11 @@ function HeaderView({
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+      // Keyboard focus inside the header brings it back.
+      onFocusCapture={() => setAway(false)}
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${hidden ? "-translate-y-full" : ""} ${
         // No backdrop-filter while the menu is open: it would trap the fixed full-screen menu inside the header.
-        open
+        open || menuShown
           ? "bg-ink"
           : scrolled
             ? "bg-ink/90 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-xl"
@@ -109,10 +137,7 @@ function HeaderView({
             aria-current={isActive(`/${lang}/search`) ? "page" : undefined}
             className="grid size-11 place-items-center text-white/70 transition hover:text-white aria-[current=page]:text-brand-500"
           >
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-            </svg>
+            <SearchIcon />
           </Link>
           <ThemeToggle
             labels={{ light: nav.themeLight, dark: nav.themeDark }}
@@ -163,8 +188,9 @@ function HeaderView({
       <nav
         id="mobile-nav"
         aria-label="Mobile"
-        hidden={!open}
-        className="fixed inset-0 flex h-dvh flex-col bg-ink px-5 pt-24 pb-8 xl:hidden"
+        data-open={open ? "" : undefined}
+        inert={!open}
+        className="mobile-nav fixed inset-0 flex h-dvh flex-col bg-ink px-5 pt-24 pb-8 xl:hidden"
       >
         <div
           className="carbon pointer-events-none absolute inset-0 opacity-60"

@@ -6,6 +6,7 @@ import type { PublicAlbum, PublicPhoto } from "@/lib/gallery";
 import { mediaImage, mediaUrl } from "@/lib/media";
 import { formatDay } from "@/lib/time";
 import type { LightboxPhoto } from "./Lightbox";
+import { Arrow } from "./icons";
 
 export const toLightbox = (photos: PublicPhoto[]): LightboxPhoto[] =>
   photos.map((p) => ({ id: p.id, full: `${mediaUrl(p.media_id)}?w=1920`, thumb: `${mediaUrl(p.thumb_id ?? p.media_id)}?w=640`, width: p.width, height: p.height, caption: p.caption }));
@@ -13,7 +14,7 @@ export const toLightbox = (photos: PublicPhoto[]): LightboxPhoto[] =>
 export function AlbumCard({ album, lang, dict, index = 0, large = false }: { album: PublicAlbum; lang: Locale; dict: Dictionary; index?: number; large?: boolean }) {
   const big = album.cover ? (large ? mediaImage(album.cover.media_id) : mediaImage(album.cover.thumb_id ?? album.cover.media_id, 828)) : null;
   return (
-    <li data-reveal style={{ "--delay": `${Math.min(index, 6) * 70}ms` } as CSSProperties} className={`group relative isolate overflow-hidden bg-carbon-900 ${large ? "sm:col-span-2 sm:row-span-2" : ""}`}>
+    <li data-reveal="clip" style={{ "--delay": `${Math.min(index, 6) * 70}ms` } as CSSProperties} className={`group relative isolate overflow-hidden bg-carbon-900 ${large ? "sm:col-span-2 sm:row-span-2" : ""}`}>
       <div className={`relative ${large ? "aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-[28rem]" : "aspect-[4/3]"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- stored images */}
         {big && <img src={big.src} srcSet={big.srcSet} sizes={large ? "(min-width: 640px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />}
@@ -29,7 +30,7 @@ export function AlbumCard({ album, lang, dict, index = 0, large = false }: { alb
           </h3>
         </div>
         <span className="absolute top-4 right-4 grid size-10 place-items-center bg-brand-600 text-snow opacity-0 transition group-hover:opacity-100" aria-hidden>
-          ↗
+          <Arrow dir="external" className="size-4" />
         </span>
       </div>
     </li>

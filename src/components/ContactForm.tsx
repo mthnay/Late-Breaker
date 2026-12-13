@@ -5,6 +5,7 @@ import { Fragment, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/tr";
 import { FIXED_TOPICS, parseContact, type ContactErrors, type ContactField } from "@/lib/contact";
+import { FlagIcon } from "./icons";
 
 type Props = {
   lang: Locale;
@@ -71,9 +72,9 @@ export default function ContactForm({ lang, t, services, defaultTopic = "", defa
 
   if (status === "success") {
     return (
-      <div role="status" className="relative self-start overflow-hidden bg-carbon-800 p-10 ring-1 ring-white/10">
+      <div role="status" className="pop-in relative self-start overflow-hidden bg-carbon-800 p-10 ring-1 ring-white/10">
         <div className="checker absolute inset-x-0 top-0 h-3 text-white/15" aria-hidden />
-        <p className="display text-4xl">🏁</p>
+        <FlagIcon className="size-14 text-brand-500" />
         <p className="mt-4 text-xl font-semibold">{t.form.success}</p>
       </div>
     );

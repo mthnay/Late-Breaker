@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Arrow, LiveDot } from "./icons";
 
 /**
  * Scroll-linked scenes (Apple-style): writes the scroll progress of every [data-scroll]
@@ -203,7 +204,7 @@ export function Countdown({ to, labels, compact = false }: { to: string; labels:
   if (left === 0) {
     return (
       <p className="inline-flex items-center gap-2 font-display text-2xl font-bold tracking-wider text-brand-500 uppercase italic">
-        <span className="size-2.5 animate-pulse-dot rounded-full bg-brand-500" />
+        <LiveDot />
         {labels.live}
       </p>
     );
@@ -266,5 +267,42 @@ export function CountUp({ value, duration = 1600 }: { value: number; duration?: 
     <span ref={ref} className="tabular-nums">
       {shown}
     </span>
+  );
+}
+
+/**
+ * Round "back to top" button that appears once the visitor is more than a screen down.
+ * Its ring fills with the page's scroll progress (--page-p from ScrollScenes).
+ */
+export function BackToTop({ label }: { label: string }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShown(scrollY > innerHeight * 1.2);
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-hidden={!shown}
+      tabIndex={shown ? 0 : -1}
+      onClick={() => {
+        scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        // Keyboard users land at the top of the page too.
+        document.querySelector<HTMLElement>("header a")?.focus({ preventScroll: true });
+      }}
+      className={`group fixed right-4 bottom-4 z-40 grid size-12 place-items-center rounded-full bg-carbon-900/85 text-white shadow-xl ring-1 ring-white/10 backdrop-blur-md transition duration-300 hover:bg-brand-600 hover:text-snow sm:right-6 sm:bottom-6 ${
+        shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
+      }`}
+    >
+      <svg viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90" aria-hidden>
+        <circle cx="24" cy="24" r="22.5" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="2" />
+        <circle className="back-to-top-ring text-brand-500 group-hover:text-snow" cx="24" cy="24" r="22.5" fill="none" stroke="currentColor" strokeWidth="2" pathLength={1} />
+      </svg>
+      <Arrow dir="up" className="size-5" />
+    </button>
   );
 }

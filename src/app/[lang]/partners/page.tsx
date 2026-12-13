@@ -12,6 +12,7 @@ import { mediaImage } from "@/lib/media";
 import { getSettings } from "@/lib/settings";
 import { getPackages, getSponsors, SPONSOR_TIERS, type PublicPackage } from "@/lib/sponsors";
 import { getMonthlyViews } from "@/lib/stats";
+import { Arrow } from "@/components/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/partners">): Promise<Metadata> {
   const { lang } = await params;
@@ -83,7 +84,7 @@ async function MediaKit({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
     <div className="flex flex-wrap gap-3">
       <Link href={`/${lang}/contact?topic=sponsorship`} className="btn-race">
-        {dict.partners.ctaButton} →
+        {dict.partners.ctaButton} <Arrow />
       </Link>
       {settings.media_kit_url && (
         <a href={settings.media_kit_url} target="_blank" rel="noopener noreferrer" className="btn-line">
@@ -165,7 +166,7 @@ async function Packages({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             ))}
           </ul>
           <Link href={contact(p.name)} className={`mt-8 ${p.is_featured ? "btn-race" : "btn-line"} self-start`}>
-            {t.choose} →
+            {t.choose} <Arrow />
           </Link>
         </article>
       ))}
@@ -176,7 +177,7 @@ async function Packages({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <p className="mt-4 text-white/60">{t.customText}</p>
         </div>
         <Link href={contact()} className="btn-line mt-8 self-start">
-          {t.customButton} →
+          {t.customButton} <Arrow />
         </Link>
       </article>
     </div>

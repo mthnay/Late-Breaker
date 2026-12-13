@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { CheckIcon, ClockIcon, CopyIcon, PlayIcon } from "./icons";
 
 /* ---------- Time zone preference: track (Turkey) time or the visitor's own ---------- */
 
@@ -72,11 +73,8 @@ export function TimeZoneSwitch({ labels }: { labels: { trackTime: string; myTime
     ["local", zone && zone !== TRACK_TZ ? `${labels.myTime} · ${zone.split("/").pop()?.replace(/_/g, " ")}` : labels.myTime],
   ];
   return (
-    <div role="radiogroup" aria-label={labels.timeLabel} className="inline-flex items-center gap-1 bg-white/[0.04] p-1 ring-1 ring-white/10">
-      <svg viewBox="0 0 24 24" className="mx-1.5 size-4 text-white/40" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" strokeLinecap="round" />
-      </svg>
+    <div role="radiogroup" aria-label={labels.timeLabel} className="group inline-flex items-center gap-1 bg-white/[0.04] p-1 ring-1 ring-white/10">
+      <ClockIcon className="mx-1.5 size-4 text-white/40" />
       {options.map(([value, label]) => (
         <button
           key={value}
@@ -181,7 +179,15 @@ export function CopyButton({ value, label, copiedLabel, className = "" }: { valu
       className={className}
       aria-live="polite"
     >
-      {copied ? `✓ ${copiedLabel}` : label}
+      {copied ? (
+        <span key="done" className="pop-in inline-flex items-center gap-1.5">
+          <CheckIcon /> {copiedLabel}
+        </span>
+      ) : (
+        <span className="inline-flex items-center gap-1.5">
+          <CopyIcon /> {label}
+        </span>
+      )}
     </button>
   );
 }
@@ -245,10 +251,8 @@ export function VideoFacade({ embed, thumb, fallback = null, title, playLabel }:
             <img src={poster} alt="" onError={() => setPoster((p) => (p !== fallback ? fallback : null))} loading="lazy" className="absolute inset-0 size-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-90" />
           )}
           <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" aria-hidden />
-          <span className="relative grid size-20 place-items-center rounded-full bg-brand-600 text-snow shadow-[0_0_0_10px_rgb(225_6_0/0.25)] transition group-hover:scale-110">
-            <svg viewBox="0 0 24 24" className="ml-1 size-8" fill="currentColor" aria-hidden>
-              <path d="M8 5v14l11-7z" />
-            </svg>
+          <span className="icon-play-ring relative grid size-20 place-items-center rounded-full bg-brand-600 text-snow shadow-[0_0_0_10px_rgb(225_6_0/0.25)] transition group-hover:scale-110">
+            <PlayIcon />
           </span>
         </button>
       )}

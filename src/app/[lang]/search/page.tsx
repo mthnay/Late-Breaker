@@ -197,7 +197,7 @@ async function Results({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
       </p>
       <div className="mt-10 grid gap-14 lg:grid-cols-[14rem_1fr]">
         <nav className="hidden lg:block" aria-label={t.title}>
-          <ul className="sticky top-28 space-y-1">
+          <ul className="sticky top-[calc(var(--header-offset)+3rem)] space-y-1 transition-[top] duration-500">
             {groups.map((g) => (
               <li key={g.key}>
                 <a href={`#r-${g.key}`} className="flex justify-between px-3 py-2 text-sm font-semibold text-white/60 transition hover:bg-white/[0.05] hover:text-white">

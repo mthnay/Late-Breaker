@@ -11,6 +11,7 @@ import { getRegistrationByToken, type RegStatus } from "@/lib/registrations";
 import { getSettings } from "@/lib/settings";
 import { formatIban } from "@/lib/settings-schema";
 import { formatDay } from "@/lib/time";
+import { FlagIcon } from "@/components/icons";
 
 // Private page: never indexed, and the token in the URL is not sent on to other sites.
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -66,9 +67,11 @@ async function Details({
   return (
     <>
       {sp.new && (
-        <div role="status" className="relative mb-10 overflow-hidden bg-brand-600 p-6 text-snow sm:p-8">
+        <div role="status" className="pop-in relative mb-10 overflow-hidden bg-brand-600 p-6 text-snow sm:p-8">
           <div className="checker absolute inset-x-0 top-0 h-2 text-snow/25" aria-hidden />
-          <p className="display text-3xl sm:text-4xl">🏁 {t.received}</p>
+          <p className="display flex items-center gap-3 text-3xl sm:text-4xl">
+            <FlagIcon className="size-[1em] shrink-0" /> {t.received}
+          </p>
           <p className="mt-2 text-snow/85">{t.bookmark}</p>
         </div>
       )}
@@ -111,7 +114,7 @@ async function Details({
                 <div key={k} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
                   <dt className="w-36 shrink-0 text-xs font-semibold tracking-[0.16em] text-white/45 uppercase">{k}</dt>
                   <dd className={`min-w-0 flex-1 font-semibold ${copy ? "font-mono text-lg tracking-wide" : ""}`}>{v}</dd>
-                  {copy && <CopyButton value={v.replace(/\s+/g, "")} label={`⧉ ${t.copy}`} copiedLabel={t.copied} className="btn-line px-3 py-1.5 text-xs" />}
+                  {copy && <CopyButton value={v.replace(/\s+/g, "")} label={t.copy} copiedLabel={t.copied} className="btn-line px-3 py-1.5 text-xs" />}
                 </div>
               ))}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
@@ -120,7 +123,7 @@ async function Details({
                   <span className="font-mono text-lg font-semibold tracking-wide text-gold">{reg.code}</span>
                   <span className="block text-xs text-white/45">{t.referenceHint}</span>
                 </dd>
-                <CopyButton value={reg.code} label={`⧉ ${t.copy}`} copiedLabel={t.copied} className="btn-line px-3 py-1.5 text-xs" />
+                <CopyButton value={reg.code} label={t.copy} copiedLabel={t.copied} className="btn-line px-3 py-1.5 text-xs" />
               </div>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
                 <dt className="w-36 shrink-0 text-xs font-semibold tracking-[0.16em] text-white/45 uppercase">{t.payBy}</dt>

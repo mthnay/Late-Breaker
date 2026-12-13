@@ -25,6 +25,7 @@ const tr = {
     themeLight: "Açık temaya geç",
     themeDark: "Koyu temaya geç",
     search: "Ara",
+    backToTop: "Başa dön",
   },
   hero: {
     eyebrow: "Motosiklet · Otomobil · Pist",

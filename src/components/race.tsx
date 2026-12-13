@@ -11,6 +11,7 @@ import type { PublicPost } from "@/lib/posts";
 import type { PublicService } from "@/lib/services";
 import type { PublicSponsor } from "@/lib/sponsors";
 import { dateBadge, formatDay, formatRange, formatTime } from "@/lib/time";
+import { Arrow, FlagIcon } from "./icons";
 
 /* Shared building blocks for the public motorsport pages (server components). */
 
@@ -100,10 +101,8 @@ export function ArrowLink({ href, children }: { href: string; children: ReactNod
       className="group inline-flex items-center gap-3 font-display text-base font-bold tracking-[0.15em] text-white uppercase italic"
     >
       {children}
-      <span className="grid size-9 place-items-center bg-brand-600 text-snow transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden>
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5">
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
+      <span className="grid size-9 place-items-center bg-brand-600 text-snow" aria-hidden>
+        <Arrow className="size-4" strokeWidth={2.5} />
       </span>
     </Link>
   );
@@ -181,10 +180,10 @@ export function EventRow({ event, lang, dict, index = 0 }: { event: PublicEvent;
         </p>
       </div>
       {event.result_count > 0 ? (
-        <span className="relative font-display text-sm font-bold tracking-[0.15em] text-gold uppercase italic">🏁 {dict.calendar.resultsAvailable}</span>
+        <span className="relative font-display text-sm font-bold tracking-[0.15em] text-gold uppercase italic"><FlagIcon className="mr-1.5 inline size-[1.15em] align-[-0.2em]" /> {dict.calendar.resultsAvailable}</span>
       ) : (
         <span className="relative font-display text-sm font-bold tracking-[0.15em] text-white/60 uppercase italic transition group-hover:text-white">
-          {dict.calendar.details} →
+          {dict.calendar.details} <Arrow />
         </span>
       )}
     </article>
