@@ -406,6 +406,14 @@ body {
 .scene-pit-photo {
   filter: drop-shadow(0 22px 16px rgb(0 0 0 / 0.4));
 }
+/* The team car photo: wheel layers turn with the scene, a soft shadow grounds it */
+.scene-photo-wheel {
+  rotate: var(--spin, 0deg);
+}
+.scene-pit-ground {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.45), transparent);
+}
 .scene-pit-dashes {
   background: repeating-linear-gradient(90deg, var(--color-white) 0 70px, transparent 70px 160px);
   opacity: 0.18;
@@ -482,7 +490,8 @@ body {
     rotate: calc(var(--out) * -9deg);
   }
   /* A photo has no wheels to turn: a light road judder keeps it from looking pasted on */
-  .scene-pit-photo {
+  .scene-pit-photo,
+  .scene-pit-car-photo {
     translate: 0 calc(sin(var(--p, 0) * 2400deg) * 1.5px);
   }
   .scene-pit-car {

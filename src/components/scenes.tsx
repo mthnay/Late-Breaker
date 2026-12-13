@@ -76,35 +76,47 @@ export function Motorcycle({ className = "" }: { className?: string }) {
   );
 }
 
-/** GT race car, side view. */
-export function RaceCar({ className = "" }: { className?: string }) {
+/**
+ * The team car: a photo with the background removed. The wheels are separate round layers
+ * over the photo's own wheels, so they turn with --spin like the drawn bike's.
+ * Wheel boxes are percentages of the photo (1494 × 344), centred on each hub.
+ */
+const CAR_WHEELS = [
+  { src: "/scenes/car-wheel-rear.webp", left: "5.756%", top: "45.058%", width: "11.78%" },
+  { src: "/scenes/car-wheel-front.webp", left: "71.821%", top: "44.767%", width: "12.048%" },
+];
+
+export function TeamCar({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 560 210" className={className} aria-hidden>
-      <ellipse cx="282" cy="205" rx="260" ry="5" fill="black" opacity=".35" />
-      {/* Rear wing */}
-      <path d="M62 80 L70 80 L80 108 L70 108 Z" fill="#1c1c22" />
-      <path d="M8 66 L104 62 L104 74 L10 78 Z" fill="#1c1c22" />
-      {/* Body with wheel arches */}
-      <path
-        d="M16 152 L20 118 L64 104 L172 96 L238 62 L332 56 L394 80 L474 96 L532 112 L546 142 L524 162 L490 162 A50 50 0 0 0 390 162 L176 162 A50 50 0 0 0 76 162 L36 162 Z"
-        fill="var(--color-brand-600)"
+    <div className={`scene-pit-car-photo relative ${className}`}>
+      <span className="scene-pit-ground absolute inset-x-[3%] -bottom-[4%] h-[12%]" aria-hidden />
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static cut-out with its own srcset */}
+      <img
+        src="/scenes/car-1494.webp"
+        srcSet="/scenes/car-760.webp 760w, /scenes/car-1494.webp 1494w"
+        sizes="(min-width: 1020px) 980px, 96vw"
+        width={1494}
+        height={344}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="relative block h-auto w-full"
       />
-      <path d="M238 62 L332 56 L394 80 L172 96 Z" fill="var(--color-brand-700)" />
-      {/* Glass */}
-      <path d="M250 68 L328 62 L378 84 L262 92 Z" fill="#1a1f29" />
-      <path d="M272 70 L318 66 L304 76 L268 80 Z" fill="#fff" opacity=".18" />
-      {/* Livery, roundel, splitter, lights */}
-      <path d="M150 116 L528 118 L530 126 L150 126 Z" fill="#fff" opacity=".92" />
-      <circle cx="300" cy="138" r="19" fill="#fff" />
-      <text x="300" y="145.5" textAnchor="middle" fontSize="20" fontWeight="800" fontStyle="italic" fill="#111" fontFamily="var(--font-display)">
-        11
-      </text>
-      <path d="M470 162 L548 150 L552 157 L480 167 Z" fill="#1c1c22" />
-      <path d="M500 104 L532 113 L522 120 Z" fill="#fff6d6" />
-      <path d="M18 120 L34 117 L34 128 L18 130 Z" fill="#ff3b30" />
-      <Wheel cx={126} cy={160} r={44} />
-      <Wheel cx={440} cy={160} r={44} />
-    </svg>
+      {CAR_WHEELS.map((w) => (
+        // eslint-disable-next-line @next/next/no-img-element -- static wheel layer
+        <img
+          key={w.src}
+          src={w.src}
+          alt=""
+          width={180}
+          height={180}
+          loading="lazy"
+          decoding="async"
+          className="scene-photo-wheel absolute h-auto"
+          style={{ left: w.left, top: w.top, width: w.width }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -179,9 +191,9 @@ export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           </Suspense>
         </div>
         <div className="scene-pit-vehicle scene-pit-car">
-          <Suspense fallback={<RaceCar className={CAR_SIZE} />}>
-            <VehiclePhoto slot="pit_car_image" className={CAR_SIZE} sizes="(min-width: 850px) 780px, 92vw">
-              <RaceCar className={CAR_SIZE} />
+          <Suspense fallback={<TeamCar className={CAR_SIZE} />}>
+            <VehiclePhoto slot="pit_car_image" className={CAR_SIZE} sizes="(min-width: 1020px) 980px, 96vw">
+              <TeamCar className={CAR_SIZE} />
             </VehiclePhoto>
           </Suspense>
         </div>
@@ -196,7 +208,7 @@ export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
 }
 
 const MOTO_SIZE = "w-[min(78vw,620px)]";
-const CAR_SIZE = "w-[min(92vw,780px)]";
+const CAR_SIZE = "w-[min(96vw,980px)]";
 
 /**
  * The photo uploaded in /admin/settings (a side view, facing right, ideally on a transparent
