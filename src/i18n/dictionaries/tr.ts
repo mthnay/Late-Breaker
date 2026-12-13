@@ -166,6 +166,7 @@ const tr = {
     empty: "Liste yakında güncellenecek.",
     ourTeam: "Kendi kadromuz",
   },
+  ads: { label: "Reklam" },
   riders: {
     title: "Sporcular",
     eyebrow: "Türkiye · Dünya",

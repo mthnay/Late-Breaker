@@ -16,6 +16,7 @@ import {
   text,
   URL_RE,
 } from "@/lib/admin-form";
+import { ADS_TAG, ads, isAdLang, isAdPlacement, type AdInput } from "@/lib/ads";
 import { ATHLETES_TAG, athletes, type AthleteInput } from "@/lib/athletes";
 import { requireAdmin } from "@/lib/auth";
 import { SLUG_RE } from "@/lib/contact";
@@ -671,6 +672,77 @@ export async function deletePhotoAction(albumId: number, photoId: number) {
   revalidatePath(`/admin/gallery/${albumId}`);
 }
 
+/* ---------- Ads (admins only) ---------- */
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function saveAdAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin("admin");
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  const existing = id ? await ads.get(id) : null;
+  if (id && !existing) return { errors: { form: "Reklam bulunamadı." } };
+
+  const placement = text(fd, "placement");
+  const lang = text(fd, "lang");
+  const input: AdInput = {
+    name: text(fd, "name"),
+    placement: isAdPlacement(placement) ? placement : "home",
+    image_id: existing?.image_id ?? null,
+    image_mobile_id: existing?.image_mobile_id ?? null,
+    url: text(fd, "url"),
+    alt_tr: text(fd, "alt_tr"),
+    alt_en: text(fd, "alt_en"),
+    lang: isAdLang(lang) ? lang : "all",
+    starts_on: text(fd, "starts_on") || null,
+    ends_on: text(fd, "ends_on") || null,
+    weight: Math.min(10, Math.max(1, int(fd, "weight") || 1)),
+    is_active: checked(fd, "is_active"),
+    sort_order: 0,
+  };
+  const values = { ...input, id };
+
+  const errors: Errors = {};
+  checkLength(errors, input, ["name"], 2, 100);
+  checkLength(errors, input, ["alt_tr"], 2, 200);
+  checkLength(errors, input, ["alt_en"], 0, 200);
+  if (!URL_RE.test(input.url) || input.url.length > 500) errors.url = "http(s):// ile başlayan bir adres girin.";
+  if (input.starts_on && !DATE_RE.test(input.starts_on)) errors.starts_on = "Geçerli bir tarih seçin.";
+  if (input.ends_on && !DATE_RE.test(input.ends_on)) errors.ends_on = "Geçerli bir tarih seçin.";
+  if (input.starts_on && input.ends_on && input.ends_on < input.starts_on) errors.ends_on = "Bitiş başlangıçtan önce olamaz.";
+  if (hasErrors(errors)) return { errors, values };
+
+  const desktop = await takeImage(fd, "image", input.image_id);
+  if ("error" in desktop) return { errors: { image: desktop.error }, values };
+  const mobile = await takeImage(fd, "image_mobile", input.image_mobile_id);
+  if ("error" in mobile) {
+    await discardImage(input.image_id, desktop.id);
+    return { errors: { image_mobile: mobile.error }, values };
+  }
+  const prev = { image_id: input.image_id, image_mobile_id: input.image_mobile_id };
+  input.image_id = desktop.id;
+  input.image_mobile_id = mobile.id;
+  const rollback = async () => {
+    await discardImage(prev.image_id, input.image_id);
+    await discardImage(prev.image_mobile_id, input.image_mobile_id);
+  };
+  if (!input.image_id) {
+    await rollback();
+    return { errors: { image: "Masaüstü banner görselini yükleyin." }, values: { ...values, ...prev } };
+  }
+
+  try {
+    if (id) await ads.update(id, input);
+    else await ads.create(input);
+  } catch (err) {
+    await rollback();
+    return saveFailed(err, "ad", values);
+  }
+  await commitImage(prev.image_id, input.image_id);
+  await commitImage(prev.image_mobile_id, input.image_mobile_id);
+  updateTag(ADS_TAG);
+  redirect("/admin/ads");
+}
+
 /* ---------- Shared list actions (publish/hide, delete) ---------- */
 
 const ENTITIES = {
@@ -682,6 +754,7 @@ const ENTITIES = {
   athletes: { repo: athletes, tag: ATHLETES_TAG, path: "/admin/athletes" },
   riders: { repo: riders, tag: RIDERS_TAG, path: "/admin/riders" },
   albums: { repo: albums, tag: GALLERY_TAG, path: "/admin/gallery" },
+  ads: { repo: ads, tag: ADS_TAG, path: "/admin/ads", role: "admin" },
 } as const;
 
 function entityOf(fd: FormData) {
@@ -690,16 +763,23 @@ function entityOf(fd: FormData) {
   return ENTITIES[key as keyof typeof ENTITIES];
 }
 
+/** Some lists (ads) are for admins only; the rest are open to editors too. */
+const roleOf = (e: ReturnType<typeof entityOf>) => ("role" in e ? e.role : undefined);
+
 export async function toggleContentAction(fd: FormData) {
   await requireAdmin();
-  const { repo, tag } = entityOf(fd);
+  const entity = entityOf(fd);
+  await requireAdmin(roleOf(entity));
+  const { repo, tag } = entity;
   await repo.setActive(Number(fd.get("id")), fd.get("active") === "true");
   updateTag(tag);
 }
 
 export async function deleteContentAction(fd: FormData) {
   await requireAdmin();
-  const { repo, tag, path } = entityOf(fd);
+  const entity = entityOf(fd);
+  await requireAdmin(roleOf(entity));
+  const { repo, tag, path } = entity;
   await deleteAllMedia(await repo.remove(Number(fd.get("id"))));
   updateTag(tag);
   redirect(path);

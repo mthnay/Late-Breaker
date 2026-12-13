@@ -22,7 +22,7 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator("main h1")).toContainText("Merhaba");
   await expect(page.locator("main", { hasText: "Merhaba" })).toContainText("Yeni talep");
-  for (const path of ["/admin/requests", "/admin/riders", "/admin/riders/new", "/admin/events", "/admin/news", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
+  for (const path of ["/admin/requests", "/admin/riders", "/admin/riders/new", "/admin/ads", "/admin/ads/new", "/admin/events", "/admin/news", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("main h1")).toBeVisible();
@@ -50,6 +50,9 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
   await editor.goto("/admin/settings");
   await editor.waitForURL(/\/admin$/);
   await expect(editor.locator("main h1")).toContainText("Merhaba");
+  await expect(editor.locator("aside nav")).not.toContainText("Reklamlar");
+  await editor.goto("/admin/ads");
+  await editor.waitForURL(/\/admin$/);
   await ctx.close();
 
   page.on("dialog", (d) => d.accept());

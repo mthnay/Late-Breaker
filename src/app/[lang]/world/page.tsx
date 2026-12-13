@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -28,6 +29,7 @@ export default async function WorldPage({ params, searchParams }: PageProps<"/[l
         <Suspense fallback={<Skeleton />}>
           <SeriesData lang={lang} dict={dict} searchParams={searchParams} />
         </Suspense>
+        <AdSlot placement="world" lang={lang} dict={dict} className="mt-14" />
         <LiveSection eyebrow={dict.live.eyebrow} title={dict.live.headlines}>
           <Suspense fallback={<div className="h-64 animate-pulse bg-white/[0.04]" aria-hidden />}>
             <HeadlineList lang={lang} dict={dict} />

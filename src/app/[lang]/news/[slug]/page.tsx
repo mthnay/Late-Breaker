@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -84,6 +85,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
         )}
         <div className="container-page max-w-3xl py-16">
           <Paragraphs text={post.body} />
+          <AdSlot placement="article" lang={lang} dict={dict} className="mt-14" />
           <div className="mt-14 border-t border-white/10 pt-8">
             <ShareBar url={url} title={post.title} labels={dict.share} />
           </div>

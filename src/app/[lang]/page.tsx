@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AdSlot } from "@/components/ads";
 import {
   AcademySection,
   Hero,
@@ -75,6 +76,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Suspense fallback={null}>
         <LatestNews {...p} />
       </Suspense>
+      <AdSlot placement="home" lang={lang} dict={dict} className="container-page py-10" />
       <Suspense fallback={null}>
         <SponsorsSection {...p} />
       </Suspense>

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/ads";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,6 +26,7 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
         <Suspense fallback={<div className="h-96 animate-pulse bg-white/[0.04]" aria-hidden />}>
           <NewsList lang={lang} dict={dict} searchParams={searchParams} />
         </Suspense>
+        <AdSlot placement="news_list" lang={lang} dict={dict} className="mt-16" />
       </section>
     </>
   );

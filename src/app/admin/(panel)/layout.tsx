@@ -16,6 +16,7 @@ const LINKS: { href: string; label: string; roles?: Role[] }[] = [
   { href: "/admin/services", label: "Programlar" },
   { href: "/admin/sponsors", label: "Sponsorlar" },
   { href: "/admin/gallery", label: "Galeri" },
+  { href: "/admin/ads", label: "Reklamlar", roles: ["admin"] },
   { href: "/admin/stats", label: "İstatistikler" },
   { href: "/admin/newsletter", label: "Bülten", roles: ["admin"] },
   { href: "/admin/settings", label: "Ayarlar", roles: ["admin"] },

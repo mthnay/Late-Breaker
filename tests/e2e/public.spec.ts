@@ -119,3 +119,9 @@ test("riders: a card opens the profile popup (skipped when the MotoGP data is un
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
 });
+
+test("ad click endpoint never opens arbitrary addresses", async ({ request }) => {
+  const res = await request.get("/api/ad/999999", { maxRedirects: 0 });
+  expect(res.status()).toBe(302);
+  expect(new URL(res.headers().location!, "http://x").pathname).toBe("/");
+});

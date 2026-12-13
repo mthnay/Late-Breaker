@@ -168,6 +168,7 @@ const en: Dictionary = {
     empty: "The list will be updated soon.",
     ourTeam: "Our own line-up",
   },
+  ads: { label: "Advertisement" },
   riders: {
     title: "Riders",
     eyebrow: "Türkiye · World",

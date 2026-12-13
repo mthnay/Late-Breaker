@@ -33,3 +33,16 @@ export const SPONSOR_TIER_OPTIONS = [
 
 export const label = (options: readonly (readonly [string, string])[], value: string) =>
   options.find(([v]) => v === value)?.[1] ?? value;
+
+export const AD_PLACEMENT_OPTIONS = [
+  ["home", "Ana sayfa — son haberlerin altı"],
+  ["article", "Haber yazısı — metnin sonu"],
+  ["news_list", "Haberler sayfası — listenin altı"],
+  ["world", "F1 · MotoGP sayfası — sonuçlarla başlıklar arası"],
+] as const;
+
+export const AD_LANG_OPTIONS = [
+  ["all", "Her iki dilde"],
+  ["tr", "Yalnızca Türkçe sayfalarda"],
+  ["en", "Yalnızca İngilizce sayfalarda"],
+] as const;
