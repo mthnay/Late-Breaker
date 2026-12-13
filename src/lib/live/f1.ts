@@ -16,7 +16,7 @@ type JRace = {
   raceName: string;
   date: string;
   time?: string;
-  Circuit: { circuitName: string; Location: { locality: string; country: string } };
+  Circuit: { circuitId: string; circuitName: string; Location: { locality: string; country: string } };
   FirstPractice?: Moment;
   SecondPractice?: Moment;
   ThirdPractice?: Moment;
@@ -47,7 +47,7 @@ const SESSIONS: [keyof JRace, LiveSessionKey, number][] = [
   ["Qualifying", "q", 60],
 ];
 
-const COUNTRY: Record<string, string> = {
+export const COUNTRY: Record<string, string> = {
   Australia: "AU", Austria: "AT", Azerbaijan: "AZ", Bahrain: "BH", Belgium: "BE", Brazil: "BR", Canada: "CA", China: "CN",
   France: "FR", Germany: "DE", Hungary: "HU", Italy: "IT", Japan: "JP", Mexico: "MX", Monaco: "MC", Netherlands: "NL",
   Portugal: "PT", Qatar: "QA", Russia: "RU", "Saudi Arabia": "SA", Singapore: "SG", Spain: "ES", Turkey: "TR",
@@ -72,6 +72,7 @@ function toRace(r: JRace, winners: Map<string, string>): LiveRace {
     round: Number(r.round),
     name: r.raceName,
     circuit: r.Circuit.circuitName,
+    circuitId: r.Circuit.circuitId,
     place: r.Circuit.Location.locality,
     country: COUNTRY[r.Circuit.Location.country] ?? "",
     start: sessions[0].start,

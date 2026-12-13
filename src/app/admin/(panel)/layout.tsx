@@ -13,6 +13,7 @@ const LINKS: { href: string; label: string; roles?: Role[] }[] = [
   { href: "/admin/team", label: "Takım" },
   ...(MOTO_ENABLED ? [{ href: "/admin/riders", label: "Sporcular" }] : []),
   { href: "/admin/f1-drivers", label: "F1 pilotları" },
+  { href: "/admin/f1-circuits", label: "F1 pistleri" },
   { href: "/admin/athletes", label: "Takip edilen sporcular" },
   { href: "/admin/news", label: "Haberler" },
   { href: "/admin/services", label: "Programlar" },

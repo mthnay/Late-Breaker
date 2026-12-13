@@ -12,6 +12,8 @@ export type LiveRace = {
   round: number;
   name: string;
   circuit: string;
+  /** The data source's circuit id (F1 only), for the circuit pages. */
+  circuitId?: string;
   place: string;
   /** ISO 3166 two-letter code, or "" if unknown. */
   country: string;

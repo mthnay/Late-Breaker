@@ -4,7 +4,18 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkLength, commitImage, discardImage, takeImage, text, URL_RE } from "@/lib/admin-form";
 import { requireAdmin } from "@/lib/auth";
-import { F1_DRIVER_ID_RE, F1_NOTES_TAG, f1Notes, getF1NoteFresh, type F1NoteInput } from "@/lib/f1-notes";
+import {
+  F1_CIRCUIT_RE,
+  F1_DRIVER_ID_RE,
+  F1_NOTES_TAG,
+  f1CircuitNotes,
+  f1Notes,
+  getCircuitNoteFresh,
+  getF1NoteFresh,
+  parseHotspots,
+  type F1CircuitNoteInput,
+  type F1NoteInput,
+} from "@/lib/f1-notes";
 import { parseVideo } from "@/lib/video";
 import type { ContentFormState } from "./content-actions";
 
@@ -68,4 +79,35 @@ export async function saveF1NoteAction(_prev: ContentFormState, fd: FormData): P
   await commitImage(previous, input.photo_id);
   updateTag(F1_NOTES_TAG);
   redirect("/admin/f1-drivers");
+}
+
+/** Saves a circuit's introduction and hot spots. The circuit's history comes from the live data. */
+export async function saveF1CircuitNoteAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const circuitId = text(fd, "circuit_id");
+  if (!F1_CIRCUIT_RE.test(circuitId)) return { errors: { form: "Geçersiz pist." } };
+  const existing = await getCircuitNoteFresh(circuitId);
+  const input: F1CircuitNoteInput = {
+    circuit_id: circuitId,
+    intro_tr: text(fd, "intro_tr"),
+    intro_en: text(fd, "intro_en"),
+    hotspots: text(fd, "hotspots"),
+  };
+  const errors: Record<string, string | undefined> = {};
+  checkLength(errors, input, ["intro_tr", "intro_en"], 0, 5000);
+  checkLength(errors, input, ["hotspots"], 0, 5000);
+  const lines = input.hotspots.split(/\r?\n/).filter((l) => l.trim());
+  if (lines.length !== parseHotspots(input.hotspots).length) {
+    errors.hotspots = "Her satır: Ad | 0–100 arası konum | Türkçe açıklama | İngilizce açıklama";
+  }
+  if (Object.values(errors).some(Boolean)) return { errors, values: input };
+  try {
+    if (existing) await f1CircuitNotes.update(existing.id, input);
+    else await f1CircuitNotes.create(input);
+  } catch (err) {
+    console.error("[admin] save f1 circuit note failed", err);
+    return { errors: { form: "Kaydedilemedi. Lütfen tekrar deneyin." }, values: input };
+  }
+  updateTag(F1_NOTES_TAG);
+  redirect("/admin/f1-circuits");
 }

@@ -18,6 +18,8 @@ const PAGES = [
   "/tr/f1/weekend",
   "/en/f1/weekend?round=1",
   "/tr/f1/drivers",
+  "/tr/f1/circuits",
+  "/tr/f1/circuits/istanbul",
   "/tr/search?q=pist",
   "/tr/privacy",
   "/tr/cookies",
@@ -152,6 +154,21 @@ test("F1: a driver card opens the profile (skipped when the F1 data is unavailab
   await card.click();
   await expect(page.locator("main h1:visible")).toBeVisible({ timeout: 90_000 });
   await expect(page.locator("main:visible")).toContainText("Galibiyet");
+});
+
+test("F1 circuit: era buttons filter the winners (skipped when the F1 data is unavailable)", async ({ page }) => {
+  await page.goto("/tr/f1/circuits/monza");
+  const pre = page.getByRole("button", { name: /2000 öncesi/ });
+  await expect(pre.or(page.getByText("Veri kaynağına şu an ulaşılamıyor"))).toBeVisible({ timeout: 60_000 });
+  test.skip((await pre.count()) === 0, "F1 data service not reachable");
+  const rows = page.locator("main table tbody tr");
+  const all = await rows.count();
+  await pre.click();
+  await expect(pre).toHaveAttribute("aria-pressed", "true");
+  const before = await rows.count();
+  expect(before).toBeGreaterThan(0);
+  expect(before).toBeLessThan(all);
+  await expect(rows.first().locator("td").first()).toHaveText(/^19\d\d$/);
 });
 
 test("motorcycle pages are hidden while motorcycles are off", async ({ page, request }) => {

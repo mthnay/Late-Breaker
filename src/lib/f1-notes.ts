@@ -102,3 +102,43 @@ export function noteFor(row: F1NoteRow | undefined, lang: Locale): F1DriverNote 
 export async function getF1Notes(): Promise<Map<string, F1NoteRow>> {
   return new Map((await cachedNotes()).map((r) => [r.driver_id, r]));
 }
+
+/* ---------- Circuits ---------- */
+
+export type F1CircuitNoteRow = { id: number; circuit_id: string; intro_tr: string; intro_en: string; hotspots: string; updated_at: Date };
+export type F1CircuitNoteInput = Omit<F1CircuitNoteRow, "id" | "updated_at">;
+export const F1_CIRCUIT_RE = /^[a-z0-9_-]{2,40}$/;
+
+export const f1CircuitNotes = crud<F1CircuitNoteRow, F1CircuitNoteInput>({
+  table: "f1_circuit_notes",
+  columns: ["circuit_id", "intro_tr", "intro_en", "hotspots"],
+  orderBy: "circuit_id",
+});
+
+export async function getCircuitNoteFresh(circuitId: string) {
+  const { rows } = await query<F1CircuitNoteRow>("SELECT * FROM f1_circuit_notes WHERE circuit_id = $1", [circuitId]);
+  return rows[0] ?? null;
+}
+
+async function cachedCircuitNotes(): Promise<F1CircuitNoteRow[]> {
+  "use cache";
+  cacheTag(F1_NOTES_TAG);
+  cacheLife("days");
+  const { rows } = await query<F1CircuitNoteRow>("SELECT * FROM f1_circuit_notes ORDER BY circuit_id");
+  return rows;
+}
+
+export async function getCircuitNotes(): Promise<Map<string, F1CircuitNoteRow>> {
+  return new Map((await cachedCircuitNotes()).map((r) => [r.circuit_id, r]));
+}
+
+export type Hotspot = { name: string; at: number; tr: string; en: string };
+
+/** "Turn 8 | 42 | metin | text" lines → hot spots; a line needs a name and a position 0–100. */
+export function parseHotspots(text: string): Hotspot[] {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.split("|").map((p) => p.trim()))
+    .filter((p) => p[0] && p[1] !== undefined && /^\d{1,3}(\.\d+)?$/.test(p[1]) && Number(p[1]) <= 100)
+    .map(([name, at, tr = "", en = ""]) => ({ name, at: Number(at), tr, en }));
+}

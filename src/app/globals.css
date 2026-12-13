@@ -1175,3 +1175,44 @@ html.intro-go .start-lights-pod span {
     transition: none;
   }
 }
+
+/* ---------- F1 circuit map: the track draws itself, a car laps it, hot spots pulse ---------- */
+.track-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.track-spot-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track-line {
+    animation: track-draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .track-spot-ring {
+    animation: track-ping 2.4s ease-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-car {
+    display: none;
+  }
+}
+@keyframes track-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes track-ping {
+  from {
+    opacity: 0.8;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}

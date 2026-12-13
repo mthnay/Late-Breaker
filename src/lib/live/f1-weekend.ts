@@ -66,7 +66,7 @@ export type RaceWeekend = {
   leader: { driverId: string; name: string; points: number } | null;
 };
 
-export type ScheduleRace = { round: number; name: string; date: string; country: string };
+export type ScheduleRace = { round: number; name: string; date: string; country: string; circuitId: string; circuit: string };
 
 /** "1:27.335" or "87.335" → milliseconds; null if it is not a lap time. */
 export function lapMs(t: string | undefined | null): number | null {
@@ -143,6 +143,8 @@ export async function cachedF1Schedule(season: number): Promise<ScheduleRace[]> 
     name: r.raceName,
     date: `${r.date}T${r.time ?? "12:00:00Z"}`,
     country: r.Circuit.Location.country,
+    circuitId: r.Circuit.circuitId,
+    circuit: r.Circuit.circuitName,
   }));
 }
 
