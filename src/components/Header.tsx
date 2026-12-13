@@ -83,7 +83,7 @@ function HeaderView({
     { href: `/${lang}/results`, label: nav.results },
     { href: `/${lang}/team`, label: nav.team },
     ...(MOTO_ENABLED ? [{ href: `/${lang}/riders`, label: nav.riders }] : []),
-    { href: `/${lang}/world`, label: nav.world },
+    { href: `/${lang}/f1`, label: nav.world },
     { href: `/${lang}/academy`, label: nav.academy },
     { href: `/${lang}/news`, label: nav.news },
     { href: `/${lang}/contact`, label: nav.contact },

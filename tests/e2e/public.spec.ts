@@ -14,7 +14,8 @@ const PAGES = [
   "/tr/gallery",
   "/tr/partners",
   "/tr/contact",
-  "/tr/world",
+  "/tr/f1",
+  "/tr/f1/drivers",
   "/tr/search?q=pist",
   "/tr/privacy",
   "/tr/cookies",
@@ -134,14 +135,31 @@ test.describe("navigation", () => {
   });
 });
 
+test("the old /world address moves to /f1", async ({ page }) => {
+  await page.goto("/tr/world");
+  await expect(page).toHaveURL(/\/tr\/f1$/);
+});
+
+test("F1: a driver card opens the profile (skipped when the F1 data is unavailable)", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/tr/f1/drivers");
+  const card = page.locator('main a[href^="/tr/f1/drivers/"]').first();
+  // The grid streams in after the page shell: wait for it or for the "source unavailable" notice.
+  await expect(card.or(page.getByText("Veri kaynağına şu an ulaşılamıyor"))).toBeVisible({ timeout: 30_000 });
+  test.skip((await card.count()) === 0, "no drivers listed (F1 data service not reachable)");
+  await card.click();
+  await expect(page.locator("main h1:visible")).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator("main:visible")).toContainText("Galibiyet");
+});
+
 test("motorcycle pages are hidden while motorcycles are off", async ({ page, request }) => {
   test.skip(MOTO_ENABLED, "motorcycles are on");
   expect((await page.goto("/tr/riders"))?.status()).toBe(404);
   expect((await request.get("/api/riders/marc-marquez")).status()).toBe(404);
   await page.goto("/tr");
   await expect(page.locator('a[href="/tr/riders"]')).toHaveCount(0);
-  await page.goto("/tr/world?s=motogp");
-  await expect(page.locator('a[href="/tr/world?s=motogp"]')).toHaveCount(0);
+  await page.goto("/tr/f1?s=motogp");
+  await expect(page.locator('a[href="/tr/f1?s=motogp"]')).toHaveCount(0);
 });
 
 test("riders: a card opens the profile popup (skipped when the MotoGP data is unavailable)", async ({ page }) => {

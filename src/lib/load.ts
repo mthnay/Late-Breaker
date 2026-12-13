@@ -15,3 +15,9 @@ export async function load<T>(label: string, fn: () => Promise<T>, fallback: T):
     return fallback;
   }
 }
+
+/** The current time at request time (after connection(), so it is never frozen into a prerender). */
+export async function requestNow() {
+  await connection();
+  return Date.now();
+}

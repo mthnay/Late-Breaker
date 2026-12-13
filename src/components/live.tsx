@@ -11,7 +11,7 @@ import { LocalTime, Timetable, type TimetableRow } from "./weekend-client";
 import { Arrow } from "./icons";
 import { MOTO_ENABLED } from "@/lib/features";
 
-/* Server components for the live F1 / MotoGP section (/[lang]/world). */
+/* Server components for the live F1 / MotoGP section (/[lang]/f1). */
 
 const t0 = (d: string) => new Date(d).getTime();
 const raceStatus = (r: LiveRace, now: number) => liveStatus(t0(r.start), t0(r.end), now);
@@ -31,7 +31,7 @@ export function SeriesTabs({ lang, dict, active }: { lang: Locale; dict: Diction
       {tabs.map(([id, label]) => (
         <Link
           key={id}
-          href={id === "f1" ? `/${lang}/world` : `/${lang}/world?s=${id}`}
+          href={id === "f1" ? `/${lang}/f1` : `/${lang}/f1?s=${id}`}
           scroll={false}
           aria-current={active === id ? "page" : undefined}
           className="px-5 py-2 font-display text-base font-bold tracking-[0.12em] whitespace-nowrap text-white/55 uppercase italic transition hover:text-white aria-[current=page]:bg-brand-600 aria-[current=page]:text-snow"

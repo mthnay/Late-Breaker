@@ -297,7 +297,7 @@ export async function WorldNext({ lang, dict }: P) {
   return (
     <section className="relative border-y border-white/[0.06] bg-carbon-950 py-24">
       <div className="container-page">
-        <SectionHeading eyebrow={dict.live.eyebrow} title={dict.live.homeTitle} action={{ href: `/${lang}/world`, label: dict.live.allData }} />
+        <SectionHeading eyebrow={dict.live.eyebrow} title={dict.live.homeTitle} action={{ href: `/${lang}/f1`, label: dict.live.allData }} />
         <div className={`mt-12 grid gap-6 ${list.length > 1 ? "lg:grid-cols-2" : ""}`}>
           {list.map(({ data, now }, i) => (
             <WorldNextCard key={data.id} series={data} now={now} lang={lang} dict={dict} index={i} />
@@ -311,7 +311,7 @@ export async function WorldNext({ lang, dict }: P) {
 function WorldNextCard({ series, now, lang, dict, index }: { series: LiveSeries; now: number; lang: Locale; dict: Dictionary; index: number }) {
   const t = dict.live;
   const race = nextRace(series, now);
-  const href = series.id === "f1" ? `/${lang}/world` : `/${lang}/world?s=${series.id}`;
+  const href = series.id === "f1" ? `/${lang}/f1` : `/${lang}/f1?s=${series.id}`;
   const main = race?.sessions.find((s) => s.key === "race") ?? race?.sessions[0];
   const live = race ? new Date(race.start).getTime() <= now : false;
   const [leader] = series.drivers;

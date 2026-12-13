@@ -33,6 +33,7 @@ import {
   type ResultInput,
   type SessionInput,
 } from "@/lib/events";
+import { F1_NOTES_TAG, f1Notes } from "@/lib/f1-notes";
 import { GALLERY_TAG, addPhoto, albums, removePhoto, updatePhotos, type AlbumInput } from "@/lib/gallery";
 import { saveImage } from "@/lib/media";
 import { RIDERS_TAG, getRiderByMotoGPId, motoGPRiderInfo, riders, type RiderInput } from "@/lib/riders";
@@ -698,6 +699,7 @@ const ENTITIES = {
   riders: { repo: riders, tag: RIDERS_TAG, path: "/admin/riders" },
   albums: { repo: albums, tag: GALLERY_TAG, path: "/admin/gallery" },
   ads: { repo: ads, tag: ADS_TAG, path: "/admin/ads", role: "admin" },
+  f1notes: { repo: f1Notes, tag: F1_NOTES_TAG, path: "/admin/f1-drivers" },
 } as const;
 
 function entityOf(fd: FormData) {

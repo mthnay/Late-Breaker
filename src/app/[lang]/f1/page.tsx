@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Attribution, Headlines, LastRace, LiveSection, NextRaceCard, RaceGrid, SeasonOverCard, SeriesTabs, StandingsTable, nextRace } from "@/components/live";
+import { F1Nav } from "@/components/f1";
 import { EmptyState, PageHero } from "@/components/race";
 import { SeriesNav } from "@/components/weekend";
 import { TimeZoneSwitch } from "@/components/weekend-client";
@@ -11,21 +12,22 @@ import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getHeadlines, getLiveSeries, type LiveSeriesId } from "@/lib/live";
 import { MOTO_ENABLED } from "@/lib/features";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/world">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/f1">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: dict.live.title, description: dict.live.subtitle, alternates: alternatesFor(lang, "/world") };
+  return { title: dict.live.title, description: dict.live.subtitle, alternates: alternatesFor(lang, "/f1") };
 }
 
-export default async function WorldPage({ params, searchParams }: PageProps<"/[lang]/world">) {
+export default async function F1Page({ params, searchParams }: PageProps<"/[lang]/f1">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
     <>
       <PageHero eyebrow={dict.live.eyebrow} title={dict.live.title} subtitle={dict.live.subtitle} />
-      <SeriesNav lang={lang} dict={dict} active="world" />
+      <SeriesNav lang={lang} dict={dict} active="f1" />
+      <F1Nav lang={lang} dict={dict} active="overview" />
       <div className="container-page py-12">
         <Suspense fallback={<Skeleton />}>
           <SeriesData lang={lang} dict={dict} searchParams={searchParams} />

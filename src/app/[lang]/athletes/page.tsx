@@ -129,7 +129,7 @@ function AthleteCard({ athlete: a, lang, dict, index, standing }: { athlete: Pub
       </dl>
       {standing && (
         <Link
-          href={`/${lang}/world${standing.id === "motogp" ? "?s=motogp" : ""}`}
+          href={`/${lang}/f1${standing.id === "motogp" ? "?s=motogp" : ""}`}
           className="relative mt-5 flex items-center gap-3 bg-white/[0.04] px-3 py-2.5 ring-1 ring-white/10 transition hover:ring-brand-600/60"
         >
           <span className="relative flex size-2 shrink-0" aria-hidden>

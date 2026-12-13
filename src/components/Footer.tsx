@@ -52,7 +52,7 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
     ["team", n.team],
     ...(MOTO_ENABLED ? ([["riders", n.riders]] as [string, string][]) : []),
     ["athletes", n.athletes],
-    ["world", n.world],
+    ["f1", n.world],
     ["gallery", n.gallery],
     ["partners", n.partners],
     ["academy", n.academy],

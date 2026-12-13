@@ -13,14 +13,16 @@ export type ContentListItem = {
 };
 
 /** Admin header with a "new" button, plus a list with publish/hide, edit and delete. */
-export function ContentHeader({ title, newHref, newLabel, intro }: { title: string; newHref: string; newLabel: string; intro: ReactNode }) {
+export function ContentHeader({ title, newHref, newLabel, intro }: { title: string; newHref?: string; newLabel?: string; intro: ReactNode }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <Link href={newHref} className="btn-primary">
-          + {newLabel}
-        </Link>
+        {newHref && (
+          <Link href={newHref} className="btn-primary">
+            + {newLabel}
+          </Link>
+        )}
       </div>
       <p className="mt-2 max-w-3xl text-sm text-slate-500">{intro}</p>
     </>
@@ -42,7 +44,7 @@ export default function ContentList({
   empty,
   thumbClass = "h-12 w-20",
 }: {
-  entity: "drivers" | "events" | "sponsors" | "packages" | "athletes" | "riders" | "albums" | "ads";
+  entity: "drivers" | "events" | "sponsors" | "packages" | "athletes" | "riders" | "albums" | "ads" | "f1notes";
   basePath: string;
   items: ContentListItem[];
   empty: string;

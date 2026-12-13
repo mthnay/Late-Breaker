@@ -23,7 +23,7 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator("main h1")).toContainText("Merhaba");
   await expect(page.locator("main", { hasText: "Merhaba" })).toContainText("Yeni talep");
-  for (const path of ["/admin/requests", ...(MOTO_ENABLED ? ["/admin/riders", "/admin/riders/new"] : []), "/admin/ads", "/admin/ads/new", "/admin/events", "/admin/news", "/admin/news/new", "/admin/news/new?blank=1", "/admin/news/templates", "/admin/news/templates/new", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
+  for (const path of ["/admin/requests", ...(MOTO_ENABLED ? ["/admin/riders", "/admin/riders/new"] : []), "/admin/ads", "/admin/ads/new", "/admin/f1-drivers", "/admin/events", "/admin/news", "/admin/news/new", "/admin/news/new?blank=1", "/admin/news/templates", "/admin/news/templates/new", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("main h1")).toBeVisible();
@@ -128,4 +128,33 @@ test("newsroom: an editor sends a post for review, an admin approves it", async 
   await page.goto("/admin/users");
   await page.locator("main li", { hasText: name }).getByRole("button", { name: "Sil" }).click();
   await expect(page.locator("main li", { hasText: name })).toHaveCount(0);
+});
+
+test("F1 driver notes: save and reset (skipped when the F1 data is unavailable)", async ({ page }) => {
+  await signIn(page, USER!, PASSWORD!);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/f1-drivers");
+  const first = page.locator('main a[href^="/admin/f1-drivers/"]').first();
+  await page.locator("main h1").waitFor();
+  test.skip((await first.count()) === 0, "no F1 drivers listed (data service not reachable)");
+  const href = (await first.getAttribute("href"))!;
+  const row = page.locator("main li", { has: page.locator(`a[href="${href}"]`) }).first();
+  page.on("dialog", (d) => d.accept());
+  // Start clean in case an earlier run left a note.
+  if (await row.locator('button:has-text("Sıfırla")').count()) {
+    await row.locator('button:has-text("Sıfırla")').click();
+    await page.waitForURL(/\/admin\/f1-drivers$/);
+  }
+  await page.goto(href);
+  await page.fill('textarea[name="bio_tr"]', "E2E biyografi");
+  await page.fill('input[name="video_url"]', "https://example.com/not-a-video");
+  await page.click('main button[type="submit"]');
+  await expect(page.locator("main")).toContainText("YouTube ya da Vimeo");
+  await page.fill('input[name="video_url"]', "");
+  await page.click('main button[type="submit"]');
+  await page.waitForURL(/\/admin\/f1-drivers$/);
+  await expect(row).toContainText("Biyografi");
+  await row.locator('button:has-text("Sıfırla")').click();
+  await page.waitForURL(/\/admin\/f1-drivers$/);
+  await expect(row).not.toContainText("Biyografi");
 });
