@@ -17,21 +17,24 @@ const g = globalThis as typeof globalThis & { __jolpicaQueue?: Promise<unknown>;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const isRateLimit = (err: unknown) => String(err).includes("429");
+
 async function fetchWithRetry<T>(url: string): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await getJson<T>(url);
     } catch (err) {
-      if (attempt >= RETRY_MS.length || !String(err).includes("429")) throw err;
+      if (attempt >= RETRY_MS.length || !isRateLimit(err)) throw err;
       await sleep(RETRY_MS[attempt]);
     }
   }
 }
 
-function enqueue<T>(url: string): Promise<T> {
+/** One request through the shared queue; `once` makes a single attempt (the caller retries outside the queue). */
+function enqueue<T>(url: string, once = false): Promise<T> {
   const run = (g.__jolpicaQueue ?? Promise.resolve()).then(async () => {
     try {
-      return await fetchWithRetry<T>(url);
+      return await (once ? getJson<T>(url) : fetchWithRetry<T>(url));
     } finally {
       await sleep(GAP_MS);
     }
@@ -47,8 +50,16 @@ function enqueue<T>(url: string): Promise<T> {
 export function paced<T>(url: string, opts: { low?: boolean } = {}): Promise<T> {
   if (opts.low) {
     const run = (g.__jolpicaLow ?? Promise.resolve()).then(async () => {
-      while ((g.__jolpicaBusy ?? 0) > 0) await sleep(GAP_MS);
-      return enqueue<T>(url);
+      // A rate-limited background request waits outside the shared queue, so page requests never queue behind its pauses.
+      for (let attempt = 0; ; attempt++) {
+        while ((g.__jolpicaBusy ?? 0) > 0) await sleep(GAP_MS);
+        try {
+          return await enqueue<T>(url, true);
+        } catch (err) {
+          if (attempt >= RETRY_MS.length || !isRateLimit(err)) throw err;
+          await sleep(RETRY_MS[attempt]);
+        }
+      }
     });
     g.__jolpicaLow = run.catch(() => undefined);
     return run;

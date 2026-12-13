@@ -131,6 +131,8 @@ test("newsroom: an editor sends a post for review, an admin approves it", async 
 });
 
 test("F1 driver notes: save and reset (skipped when the F1 data is unavailable)", async ({ page }) => {
+  // The driver list comes from an outside data service that can be slow or rate-limited (CI shares addresses).
+  test.setTimeout(120_000);
   await signIn(page, USER!, PASSWORD!);
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto("/admin/f1-drivers");
