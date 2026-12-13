@@ -7,7 +7,6 @@ import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/tr";
 import { SearchIcon } from "./icons";
 import Logo from "./Logo";
-import ThemeToggle from "./ThemeToggle";
 import { MOTO_ENABLED } from "@/lib/features";
 
 type HeaderProps = { lang: Locale; nav: Dictionary["nav"] };
@@ -140,9 +139,6 @@ function HeaderView({
           >
             <SearchIcon />
           </Link>
-          <ThemeToggle
-            labels={{ light: nav.themeLight, dark: nav.themeDark }}
-          />
           <div className="hidden items-center gap-3 xl:flex">
             <Link
               href={switchHref}

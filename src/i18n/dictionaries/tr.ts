@@ -22,8 +22,6 @@ const tr = {
     switchLanguageLabel: "English",
     menu: "Menü",
     close: "Kapat",
-    themeLight: "Açık temaya geç",
-    themeDark: "Koyu temaya geç",
     search: "Ara",
     backToTop: "Başa dön",
   },

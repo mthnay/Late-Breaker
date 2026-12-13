@@ -71,7 +71,7 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
         <HeroImage />
       </Suspense>
       <div className="carbon absolute inset-0 -z-10 opacity-80" aria-hidden />
-      <div className="absolute top-1/3 -left-1/4 -z-10 size-[60rem] rounded-full bg-brand-600/25 blur-[160px] light:bg-brand-600/10" aria-hidden />
+      <div className="absolute top-1/3 -left-1/4 -z-10 size-[60rem] rounded-full bg-brand-600/25 blur-[160px]" aria-hidden />
       <div
         className="scene-hero-slab absolute inset-y-0 right-[-10%] -z-10 hidden w-[55%] -skew-x-[16deg] bg-gradient-to-b from-brand-600/90 to-brand-700/60 lg:block"
         style={{ animation: "wipe 1.1s cubic-bezier(.7,0,.2,1) .15s both" }}

@@ -206,7 +206,7 @@ async function CurrentSponsors({ dict }: { dict: Dictionary }) {
                     const logo = mediaImage(s.logo_id, 384);
                     const inner = logo ? (
                       // eslint-disable-next-line @next/next/no-img-element -- logos of unknown aspect ratio
-                      <img src={logo.src} srcSet={logo.srcSet} sizes="192px" alt={s.name} loading="lazy" className={`${tier === "title" ? "max-h-20" : "max-h-12"} w-auto max-w-48 object-contain opacity-60 brightness-0 transition duration-300 group-hover:opacity-100 dark:invert`} />
+                      <img src={logo.src} srcSet={logo.srcSet} sizes="192px" alt={s.name} loading="lazy" className={`${tier === "title" ? "max-h-20" : "max-h-12"} w-auto max-w-48 object-contain opacity-60 brightness-0 transition duration-300 group-hover:opacity-100 invert`} />
                     ) : (
                       <span className="display text-2xl text-white/70">{s.name}</span>
                     );

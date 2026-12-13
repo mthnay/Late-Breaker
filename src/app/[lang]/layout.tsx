@@ -22,15 +22,9 @@ const display = Barlow_Condensed({
 });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f4f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#060608" },
-  ],
-  colorScheme: "light dark",
+  themeColor: "#060608",
+  colorScheme: "dark",
 };
-
-/** Applies a saved theme choice before the first paint (no flash). Without one, the system setting is used. */
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 /** Start lights: first home-page visit of the session, only when motion is welcome. */
 const INTRO_SCRIPT = `try{if(/^\\/(tr|en)\\/?$/.test(location.pathname)&&!sessionStorage.getItem("lb-intro")&&matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("intro")}catch(e){}`;
@@ -69,10 +63,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = await getDictionary(lang);
 
   return (
-    // suppressHydrationWarning: the theme script sets data-theme before React hydrates.
+    // suppressHydrationWarning: the intro script adds a class to <html> before React hydrates.
     <html lang={lang} className={`site ${body.variable} ${display.variable} h-full bg-ink antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + INTRO_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-ink text-white">
         <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />

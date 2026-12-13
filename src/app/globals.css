@@ -1,35 +1,12 @@
 @import "tailwindcss";
 
 /*
- * Light / dark theme for the public site (<html class="site">).
- * The palette is written as if dark: "white" is the foreground, "ink"/"carbon" the surfaces.
- * Under .site those tokens become light-dark() pairs, so every white/ink/carbon utility flips
- * with the colour scheme. data-theme on <html> (set before paint by an inline script, changed by
- * the toggle) picks the scheme; without JS the system setting is used.
- * "snow" stays white in both themes (text on red). Add force-dark to keep a block dark.
+ * The public site (<html class="site">) is dark only.
+ * The palette is written as dark: "white" is the foreground, "ink"/"carbon" the surfaces.
+ * "snow" is plain white (text on red). force-dark keeps a block in the site's dark tokens
+ * where it is reused elsewhere (e.g. the news preview inside the light admin).
  * The admin has no .site class and keeps its own light design.
  */
-@custom-variant dark {
-  &:where(.site[data-theme="dark"], .site[data-theme="dark"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(.site:not([data-theme]), .site:not([data-theme]) *) {
-      @slot;
-    }
-  }
-}
-@custom-variant light {
-  &:where(.site[data-theme="light"], .site[data-theme="light"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: light) {
-    &:where(.site:not([data-theme]), .site:not([data-theme]) *) {
-      @slot;
-    }
-  }
-}
-
 @theme inline {
   --font-sans: var(--font-body), var(--font-geist-sans), system-ui, sans-serif;
   --font-display: var(--font-display-face), var(--font-body), system-ui, sans-serif;
@@ -54,9 +31,9 @@
   --color-gold: #f5c518;
   --color-silver: #c7ccd6;
   --color-bronze: #d08a4c;
-  /* Always white, in both themes */
+  /* Always white */
   --color-snow: #ffffff;
-  /* Rider charts (re-set per theme under .site) */
+  /* Rider charts */
   --color-chart-win: #ff2d1a;
   --color-chart-podium: #6c98ff;
 
@@ -127,29 +104,27 @@ html {
 }
 
 :root.site {
-  color-scheme: light dark;
-  --color-white: light-dark(#0d0d12, #ffffff);
-  --color-ink: light-dark(#f4f4f6, #060608);
-  --color-carbon-950: light-dark(#ebebef, #08080b);
-  --color-carbon-900: light-dark(#e3e3e9, #0e0e13);
-  --color-carbon-800: light-dark(#ffffff, #15151c);
-  --color-carbon-700: light-dark(#f0f0f4, #1f1f29);
-  --color-carbon-600: light-dark(#d4d4dc, #2c2c38);
-  /* Slightly deeper reds as text on light backgrounds (contrast) */
-  --color-brand-400: light-dark(#e10600, #ff5b4d);
-  --color-brand-500: light-dark(#cf0700, #ff2d1a);
-  --color-gold: light-dark(#7a5a00, #f5c518);
-  --color-silver: light-dark(#565d6b, #c7ccd6);
-  --color-bronze: light-dark(#8a4712, #d08a4c);
-  --texture-light: light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.025));
-  --texture-dark: light-dark(rgb(0 0 0 / 0.015), rgb(0 0 0 / 0.35));
-  --outline-stroke: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.22));
-  /* Rider charts: wins / other podiums (checked for colour-blind separation and contrast in both themes) */
-  --color-chart-win: light-dark(#e10600, #ff2d1a);
-  --color-chart-podium: light-dark(#2f6bd8, #6c98ff);
+  color-scheme: dark;
+  --color-white: #ffffff;
+  --color-ink: #060608;
+  --color-carbon-950: #08080b;
+  --color-carbon-900: #0e0e13;
+  --color-carbon-800: #15151c;
+  --color-carbon-700: #1f1f29;
+  --color-carbon-600: #2c2c38;
+  --color-brand-400: #ff5b4d;
+  --color-brand-500: #ff2d1a;
+  --color-gold: #f5c518;
+  --color-silver: #c7ccd6;
+  --color-bronze: #d08a4c;
+  --texture-light: rgb(255 255 255 / 0.025);
+  --texture-dark: rgb(0 0 0 / 0.35);
+  --outline-stroke: rgb(255 255 255 / 0.22);
+  /* Rider charts: wins / other podiums (checked for colour-blind separation and contrast) */
+  --color-chart-win: #ff2d1a;
+  --color-chart-podium: #6c98ff;
 }
-/* Keeps a block in dark colours in both themes (e.g. the red call-to-action band).
-   The tokens are set again here: the build turns light-dark() into variables resolved on <html>. */
+/* Sets the site's dark tokens on a block, for markup shown outside .site (the news preview in the admin). */
 @utility force-dark {
   color-scheme: dark;
   --color-white: #ffffff;
@@ -169,30 +144,13 @@ html {
   --mt-60: 60%;
   --mt-65: 65%;
 }
-:root.site[data-theme="light"] {
-  color-scheme: light;
-}
-:root.site[data-theme="dark"] {
-  color-scheme: dark;
-}
-
 /*
- * Muted text (text-white/35 … /65) is written with the dark theme in mind. Mixed into a light
- * surface the same opacity is too faint to read, and at /35–/45 it is too faint on black too.
- * These steps keep the hierarchy while every level reaches WCAG AA contrast (4.5:1) in both themes.
+ * Muted text (text-white/35 … /65): at /35–/45 white is too faint to read on black.
+ * These steps keep the hierarchy while every level reaches WCAG AA contrast (4.5:1).
  * Same layer and specificity as Tailwind's own rule but later, so state variants
  * (hover:, aria-[current]:, group-hover: …) still win.
  */
 :root.site {
-  --mt-35: 60%;
-  --mt-40: 62%;
-  --mt-45: 64%;
-  --mt-50: 66%;
-  --mt-55: 68%;
-  --mt-60: 70%;
-  --mt-65: 72%;
-}
-:root.site[data-theme="dark"] {
   --mt-35: 48%;
   --mt-40: 50%;
   --mt-45: 52%;
@@ -200,17 +158,6 @@ html {
   --mt-55: 57%;
   --mt-60: 60%;
   --mt-65: 65%;
-}
-@media (prefers-color-scheme: dark) {
-  :root.site:not([data-theme]) {
-    --mt-35: 48%;
-    --mt-40: 50%;
-    --mt-45: 52%;
-    --mt-50: 54%;
-    --mt-55: 57%;
-    --mt-60: 60%;
-    --mt-65: 65%;
-  }
 }
 @layer utilities {
   :where(.site) .text-white\/35 {
@@ -234,13 +181,6 @@ html {
   :where(.site) .text-white\/65 {
     color: color-mix(in oklab, var(--color-white) var(--mt-65), transparent);
   }
-}
-
-/* Theme switch: the new theme grows as a circle from the toggle (see ThemeToggle). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
 }
 
 body {

@@ -529,7 +529,7 @@ function BodyField({ name, value, onChange, error, lang }: { name: string; value
           placeholder={"Paragrafları boş satırla ayırın.\n\n## Ara başlık\n- madde\n> alıntı\n**kalın** [bağlantı](https://…)"}
         />
         {preview && (
-          <div className="site force-dark max-h-[36rem] overflow-y-auto bg-carbon-950 px-6 py-6 font-normal" data-theme="dark">
+          <div className="site force-dark max-h-[36rem] overflow-y-auto bg-carbon-950 px-6 py-6 font-normal">
             {value.trim() ? <RichText text={value} className="!text-base !leading-7" /> : <p className="text-white/50">Henüz metin yok.</p>}
           </div>
         )}
