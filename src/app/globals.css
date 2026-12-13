@@ -1333,3 +1333,76 @@ html.intro-go .start-lights-pod span {
     opacity: 0;
   }
 }
+
+/* ---------- F1 drivers reel (components/driver-reel.tsx) ----------
+   Every .reel-scene drives two numbers from its own trip through the viewport (scroll-driven animations):
+   --rp 0 → 1 while it crosses the screen, --re 0 → 1 (eased) as it comes in. The defaults show every scene
+   finished, so browsers without scroll timelines, and reduced motion, get the still poster. */
+@property --rp {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+@property --re {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@keyframes reel-p {
+  from {
+    --rp: 0;
+  }
+  to {
+    --rp: 1;
+  }
+}
+@keyframes reel-e {
+  from {
+    --re: 0;
+  }
+  to {
+    --re: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reel-scene {
+      animation:
+        reel-p linear both,
+        reel-e cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-timeline: view(), view();
+      animation-range:
+        cover 0% cover 100%,
+        entry 0% cover 55%;
+    }
+  }
+}
+.reel-scene {
+  --rx: max(0, calc((var(--rp) - 0.8) * 5));
+}
+.reel-letters {
+  translate: calc((0.5 - var(--rp)) * 34% * var(--dir, 1)) 0;
+}
+.reel-arc {
+  rotate: calc((var(--rp) - 0.5) * 36deg * var(--dir, 1));
+  scale: calc(0.75 + var(--re) * 0.25);
+}
+.reel-streak {
+  translate: calc((0.5 - var(--rp)) * 120% * var(--dir, 1)) 0;
+  opacity: calc(var(--re) * 0.9);
+}
+.reel-photo {
+  filter: blur(calc((1 - var(--re)) * 18px + var(--rx) * 14px));
+  opacity: calc(0.15 + var(--re) * 0.85 - var(--rx) * 0.5);
+  translate: calc((1 - var(--re)) * 22% * var(--dir, 1)) calc((1 - var(--re)) * 5%);
+  scale: calc(1.18 - var(--re) * 0.18 + var(--rx) * 0.06);
+}
+.reel-tag {
+  translate: 0 calc((1 - var(--re)) * 140%);
+}
+.reel-tile {
+  translate: calc((var(--rp) - 0.5) * var(--kx, 0) * 1px) calc((var(--rp) - 0.5) * var(--ky, 0) * 1px);
+}
+.reel-title {
+  translate: 0 calc((var(--rp) - 0.5) * 60px);
+}

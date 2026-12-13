@@ -164,6 +164,21 @@ test("F1: a driver card opens the profile (skipped when the F1 data is unavailab
   await expect(page.locator("main:visible")).toContainText("Galibiyet");
 });
 
+test("F1 drivers reel: one scene per driver with its races, and the jump strip scrolls to it (skipped when the F1 data is unavailable)", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/tr/f1/drivers");
+  const scenes = page.locator('main section[id^="driver-"]');
+  await expect(scenes.first().or(page.getByText("Veri kaynağına şu an ulaşılamıyor"))).toBeVisible({ timeout: 30_000 });
+  test.skip((await scenes.count()) === 0, "no drivers listed (F1 data service not reachable)");
+  await expect(page.locator("main h1")).toContainText("dönem");
+  const jump = page.getByRole("navigation", { name: "Pilota atla" }).locator("a").nth(1);
+  const target = (await jump.getAttribute("href"))!.slice(1);
+  await jump.click();
+  await expect(page).toHaveURL(new RegExp(`#${target}$`));
+  await expect(page.locator(`#${target} h2`)).toBeInViewport();
+  await expect(page.locator(`#${target}`)).toContainText("yarışları");
+});
+
 test("F1 circuit: era buttons filter the winners (skipped when the F1 data is unavailable)", async ({ page }) => {
   await page.goto("/tr/f1/circuits/monza");
   const pre = page.getByRole("button", { name: /2000 öncesi/ });

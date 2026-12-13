@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ageAt, nationalityCode, teamColor, FALLBACK_TEAM_COLOR } from "@/lib/f1-teams";
 import { parseJuniorLines } from "@/lib/f1-notes";
-import { careerOf, stintsOf, type F1ResultRow, type F1Season } from "@/lib/live/f1-drivers";
+import { careerOf, seasonResultsByDriver, stintsOf, type DriverRace, type F1ResultRow, type F1Season } from "@/lib/live/f1-drivers";
 
 const row = (season: number, round: number, pos: number | null, teamId: string, points = 0): F1ResultRow => ({
   season,
@@ -77,5 +77,28 @@ describe("F1 helpers", () => {
       { year: "2019", series: "Formula 2", team: "ART", result: "3." },
       { year: "2018", series: "F3", team: "", result: "" },
     ]);
+  });
+});
+
+describe("seasonResultsByDriver", () => {
+  const result = (driverId: string, position: string, points = "0") =>
+    ({ position, positionText: /^\d+$/.test(position) ? position : "R", points, grid: "1", laps: "50", status: "Finished", Constructor: { constructorId: "t", name: "T" }, Driver: { driverId, givenName: "A", familyName: driverId, nationality: "x" } }) as DriverRace["Results"][number];
+  const race = (round: number, results: DriverRace["Results"]): DriverRace => ({
+    season: "2026",
+    round: String(round),
+    raceName: `GP ${round}`,
+    date: "2026-05-01",
+    Circuit: { circuitId: "c", circuitName: "C", Location: { country: "X" } },
+    Results: results,
+  });
+
+  it("groups rows per driver in round order, also when one race is split over two pages", () => {
+    const out = seasonResultsByDriver([race(2, [result("a", "2")]), race(1, [result("a", "1", "25")]), race(1, [result("b", "R")])]);
+    expect(out.a.map((r) => [r.round, r.pos, r.points])).toEqual([
+      [1, 1, 25],
+      [2, 2, 0],
+    ]);
+    expect(out.b).toHaveLength(1);
+    expect(out.b[0].pos).toBeNull();
   });
 });

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DriverGrid, F1Nav } from "@/components/f1";
+import { DriverReel } from "@/components/driver-reel";
+import { F1Nav } from "@/components/f1";
 import { EmptyState, PageHero } from "@/components/race";
 import { SeriesNav } from "@/components/weekend";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
+import { getF1Notes, noteFor, type F1NoteRow } from "@/lib/f1-notes";
 import { load, requestNow } from "@/lib/load";
-import { cachedF1Grid } from "@/lib/live/f1-drivers";
+import { cachedF1Grid, cachedF1SeasonResults, type F1ResultRow } from "@/lib/live/f1-drivers";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/f1/drivers">): Promise<Metadata> {
   const { lang } = await params;
@@ -21,41 +23,63 @@ export default async function F1DriversPage({ params }: PageProps<"/[lang]/f1/dr
   if (!hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
+    <Suspense fallback={<Skeleton lang={lang} dict={dict} />}>
+      <Drivers lang={lang} dict={dict} />
+    </Suspense>
+  );
+}
+
+function Navs({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  return (
     <>
-      <PageHero eyebrow="Formula 1" title={dict.f1.driversTitle} subtitle={dict.f1.driversSubtitle} />
       <SeriesNav lang={lang} dict={dict} active="f1" />
       <F1Nav lang={lang} dict={dict} active="drivers" />
-      <div className="container-page py-12">
-        <Suspense fallback={<GridSkeleton />}>
-          <Grid lang={lang} dict={dict} />
-        </Suspense>
-        <p className="mt-10 max-w-3xl text-xs text-white/40">
-          {dict.f1.sourceNote} {dict.live.disclaimer}
-        </p>
-      </div>
     </>
   );
 }
 
-async function Grid({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const grid = await load("f1:grid", cachedF1Grid, null);
-  if (!grid || !grid.drivers.length) return <EmptyState>{dict.live.unavailable}</EmptyState>;
+async function Drivers({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const [grid, results, notes] = await Promise.all([
+    load("f1:grid", cachedF1Grid, null),
+    // The races are a bonus: without them every scene still shows the driver.
+    load("f1:season-results", cachedF1SeasonResults, {} as Record<string, F1ResultRow[]>),
+    load("f1:notes", getF1Notes, new Map<string, F1NoteRow>()),
+  ]);
+  if (!grid || !grid.drivers.length) {
+    return (
+      <>
+        <PageHero eyebrow="Formula 1" title={dict.f1.driversTitle} subtitle={dict.f1.driversSubtitle} />
+        <Navs lang={lang} dict={dict} />
+        <div className="container-page py-12">
+          <EmptyState>{dict.live.unavailable}</EmptyState>
+        </div>
+      </>
+    );
+  }
+  const list = grid.drivers.map((driver) => ({ driver, note: noteFor(notes.get(driver.id), lang), races: results[driver.id] ?? [] }));
   return (
     <>
-      <p className="eyebrow mb-6">
-        {grid.season} {dict.live.season}
+      <DriverReel list={list} season={grid.season} lang={lang} dict={dict} now={await requestNow()} nav={<Navs lang={lang} dict={dict} />} />
+      <p className="container-page py-12 text-xs text-white/40">
+        {dict.f1.sourceNote} {dict.live.disclaimer}
       </p>
-      <DriverGrid drivers={grid.drivers} lang={lang} dict={dict} now={await requestNow()} />
     </>
   );
 }
 
-function GridSkeleton() {
+function Skeleton({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
-    <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden>
-      {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="h-52 animate-pulse bg-white/[0.04]" />
-      ))}
-    </div>
+    <>
+      <PageHero eyebrow="Formula 1" title={dict.f1.driversTitle} subtitle={dict.f1.loading} />
+      <Navs lang={lang} dict={dict} />
+      <div className="container-page grid gap-10 py-16 lg:grid-cols-[1.15fr_1fr]" aria-hidden>
+        <div className="aspect-[5/4] animate-pulse bg-white/[0.04]" />
+        <div className="space-y-4">
+          <div className="h-10 w-2/3 animate-pulse bg-white/[0.04]" />
+          <div className="h-24 animate-pulse bg-white/[0.04]" />
+          <div className="h-40 animate-pulse bg-white/[0.04]" />
+        </div>
+      </div>
+    </>
   );
 }

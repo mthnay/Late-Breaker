@@ -5,7 +5,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { ageAt, nationalityCode, teamColor } from "@/lib/f1-teams";
 import type { F1DriverNote } from "@/lib/f1-notes";
 import type { Headline } from "@/lib/live";
-import type { F1Career, F1DriverProfile, F1GridDriver, F1RaceRef } from "@/lib/live/f1-drivers";
+import type { F1Career, F1DriverProfile, F1RaceRef } from "@/lib/live/f1-drivers";
 import { parseVideo } from "@/lib/video";
 import { EmptyState, Paragraphs, flag } from "./race";
 import { Arrow } from "./icons";
@@ -78,59 +78,6 @@ export function F1Nav({ lang, dict, active }: { lang: Locale; dict: Dictionary; 
       </div>
     </div>
     </>
-  );
-}
-
-/* ---------- Drivers grid ---------- */
-
-export function DriverGrid({ drivers, lang, dict, now }: { drivers: F1GridDriver[]; lang: Locale; dict: Dictionary; now: number }) {
-  const t = dict.f1;
-  return (
-    <ul className="grid gap-px bg-white/[0.07] ring-1 ring-white/[0.07] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {drivers.map((d, i) => {
-        const cc = nationalityCode(d.nationality);
-        const age = ageAt(d.dob, now);
-        return (
-          <li key={d.id} data-reveal style={{ ...delay((i % 8) * 40), ...teamVar(d.teamId) }} className="group relative isolate overflow-hidden bg-carbon-950">
-            <span className="absolute inset-x-0 top-0 h-1 bg-(--team)" aria-hidden />
-            <span
-              className="absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-              style={{ background: "radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--team) 26%, transparent), transparent 70%)" }}
-              aria-hidden
-            />
-            <span
-              className="pointer-events-none absolute -right-2 -bottom-6 -z-10 font-display text-[7.5rem] leading-none font-black text-transparent italic opacity-40 transition-transform duration-500 group-hover:-translate-x-2 [-webkit-text-stroke:1.5px_var(--team)]"
-              aria-hidden
-            >
-              {d.number ?? ""}
-            </span>
-            <Link href={`/${lang}/f1/drivers/${d.id}`} className="block p-6 pt-7">
-              <div className="flex items-center justify-between text-[11px] font-bold tracking-[0.16em] text-white/45 uppercase">
-                <span>{d.pos !== null ? `P${d.pos}` : "–"}</span>
-                <span>
-                  {d.points} {t.points}
-                </span>
-              </div>
-              <p className="mt-6 text-sm text-white/60">{d.givenName}</p>
-              <p lang="en" className="display text-3xl leading-none group-hover:text-(--team)">{d.familyName}</p>
-              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/55">
-                {cc && (
-                  <span title={countryName(cc, lang)}>
-                    <span aria-hidden>{flag(cc)}</span> {cc}
-                  </span>
-                )}
-                {age !== null && <span>{fill(t.ageValue, { n: age })}</span>}
-              </p>
-              <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-white/80">
-                <span className="size-2.5 -skew-x-12 bg-(--team)" aria-hidden />
-                {d.teamName}
-              </p>
-              <span className="sr-only">{t.profile}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 

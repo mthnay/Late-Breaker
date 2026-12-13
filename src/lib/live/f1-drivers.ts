@@ -146,7 +146,7 @@ async function cachedSeasonStandings(season: number, finished: boolean) {
 
 /* ---------- One driver ---------- */
 
-type DriverRace = JRace & { Results: (JResult & { Driver: JDriver })[] };
+export type DriverRace = JRace & { Results: (JResult & { Driver: JDriver })[] };
 
 async function allResults(id: string) {
   const url = (offset: number) => `${API}/drivers/${encodeURIComponent(id)}/results.json?limit=${PAGE}&offset=${offset}`;
@@ -260,4 +260,32 @@ export async function cachedF1Driver(id: string): Promise<F1DriverProfile | null
 export async function f1DriverIds() {
   const grid = await cachedF1Grid();
   return grid.drivers.map((d) => d.id);
+}
+
+/** Every Grand Prix result of the current season, per driver id, oldest first (a handful of pages, one cache). */
+export async function cachedF1SeasonResults(): Promise<Record<string, F1ResultRow[]>> {
+  "use cache";
+  cacheTag(LIVE_TAG);
+  cacheLife(LIVE_CACHE);
+  const url = (offset: number) => `${API}/current/results.json?limit=${PAGE}&offset=${offset}`;
+  const first = await paced<MR<{ RaceTable: { Races: DriverRace[] } }>>(url(0));
+  const races = [...first.MRData.RaceTable.Races];
+  const total = Number(first.MRData.total);
+  for (let offset = PAGE; offset < total; offset += PAGE) {
+    const page = await paced<MR<{ RaceTable: { Races: DriverRace[] } }>>(url(offset));
+    races.push(...page.MRData.RaceTable.Races);
+  }
+  return seasonResultsByDriver(races);
+}
+
+/** Results are paged by row, so one race can arrive split over two pages: rows are gathered per driver. */
+export function seasonResultsByDriver(races: DriverRace[]): Record<string, F1ResultRow[]> {
+  const out: Record<string, F1ResultRow[]> = {};
+  for (const race of races) {
+    for (const x of race.Results ?? []) {
+      (out[x.Driver.driverId] ??= []).push(toRow({ ...race, Results: [x] }));
+    }
+  }
+  for (const rows of Object.values(out)) rows.sort((a, b) => a.round - b.round);
+  return out;
 }
