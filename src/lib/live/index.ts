@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
 import { load } from "@/lib/load";
 import { getSettings } from "@/lib/settings";
@@ -7,6 +8,7 @@ import { DEFAULT_FEEDS, cachedHeadlines } from "./feeds";
 import { normName } from "./http";
 import { cachedMotoGP } from "./motogp";
 import type { LiveSeries, LiveSeriesId } from "./types";
+import { MOTO_ENABLED } from "@/lib/features";
 
 export { LIVE_TAG } from "./http";
 export type * from "./types";
@@ -16,6 +18,11 @@ const LOADERS: Record<LiveSeriesId, () => Promise<LiveSeries>> = { f1: cachedF1,
 
 /** One series' live data, or null if its source is unreachable (the page then shows a notice). */
 export async function getLiveSeries(id: LiveSeriesId) {
+  // MotoGP is switched off with the rest of the motorcycle pages (see lib/features.ts).
+  if (id === "motogp" && !MOTO_ENABLED) {
+    await connection(); // request time, as load() does, so Date.now() is allowed
+    return { data: null, now: Date.now() };
+  }
   const data = await load(`live:${id}`, LOADERS[id], null);
   return { data, now: Date.now() };
 }

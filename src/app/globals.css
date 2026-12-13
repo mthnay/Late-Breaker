@@ -389,18 +389,12 @@ body {
   display: flex;
   justify-content: center;
 }
-/* Still layout: each text sits above its vehicle */
-.scene-pit-copy-moto {
+/* Still layout: the text sits above the car */
+.scene-pit-copy {
   order: 1;
 }
-.scene-pit-moto {
-  order: 2;
-}
-.scene-pit-copy-auto {
-  order: 3;
-}
 .scene-pit-car {
-  order: 4;
+  order: 2;
 }
 /* An uploaded vehicle photo: a soft ground shadow so it sits on the road */
 .scene-pit-photo {
@@ -458,10 +452,10 @@ body {
     clip-path: inset(0 calc(100% - var(--head)) 0 0);
   }
 
-  /* Pit lane: a tall section with a sticky stage; the bike, then the car, drive through */
+  /* Pit lane: a tall section with a sticky stage; the car drives in, waits, then leaves */
   .scene-pit {
-    height: 360vh;
-    --spin: calc(var(--p, 0) * 6000deg);
+    height: 240vh;
+    --spin: calc(var(--p, 0) * 4000deg);
   }
   .scene-pit-stage {
     position: sticky;
@@ -471,10 +465,10 @@ body {
     padding: 0;
   }
   .scene-pit-word {
-    translate: calc(4vw - var(--p, 0) * 150vw) 0;
+    translate: calc(4vw - var(--p, 0) * 110vw) 0;
   }
   .scene-pit-dashes {
-    background-position-x: calc(var(--p, 0) * -7000px);
+    background-position-x: calc(var(--p, 0) * -5000px);
   }
   .scene-pit-vehicle {
     position: absolute;
@@ -482,43 +476,24 @@ body {
     bottom: 7%;
     translate: calc(-50% + (var(--in) - 1 + var(--out)) * 115vw) 0;
   }
-  .scene-pit-moto {
-    --in: clamp(0, (var(--p, 0) - 0.03) / 0.14, 1);
-    --out: clamp(0, (var(--p, 0) - 0.34) / 0.12, 1);
-    /* Pulls a wheelie on the way out */
-    transform-origin: 22% 96%;
-    rotate: calc(var(--out) * -9deg);
-  }
-  /* A photo has no wheels to turn: a light road judder keeps it from looking pasted on */
+  /* A light road judder keeps a photo from looking pasted on */
   .scene-pit-photo,
   .scene-pit-car-photo {
     translate: 0 calc(sin(var(--p, 0) * 2400deg) * 1.5px);
   }
   .scene-pit-car {
-    /* Rolls in while the bike is still leaving */
-    --in: clamp(0, (var(--p, 0) - 0.33) / 0.17, 1);
-    --out: clamp(0, (var(--p, 0) - 0.86) / 0.12, 1);
+    --in: clamp(0, (var(--p, 0) - 0.04) / 0.3, 1);
+    --out: clamp(0, (var(--p, 0) - 0.8) / 0.18, 1);
   }
   .scene-pit-copy {
     position: absolute;
     inset-inline: 0;
     top: 30%;
+    --o: min(clamp(0, (var(--p, 0) - 0.18) / 0.1, 1), clamp(0, (0.9 - var(--p, 0)) / 0.06, 1));
     opacity: var(--o);
     translate: 0 calc((1 - var(--o)) * 40px);
     /* Collapses when fully hidden, so a hidden link can never be clicked */
     scale: 1 clamp(0, var(--o) * 1000, 1);
-  }
-  .scene-pit-copy-moto {
-    --o: min(clamp(0, (var(--p, 0) - 0.1) / 0.07, 1), clamp(0, (0.38 - var(--p, 0)) / 0.05, 1));
-  }
-  .scene-pit-copy-auto {
-    --o: min(clamp(0, (var(--p, 0) - 0.54) / 0.07, 1), clamp(0, (0.93 - var(--p, 0)) / 0.05, 1));
-  }
-  .scene-pit-step-moto {
-    opacity: calc(0.35 + 0.65 * (1 - clamp(0, (var(--p, 0) - 0.44) / 0.04, 1)));
-  }
-  .scene-pit-step-auto {
-    opacity: calc(0.35 + 0.65 * clamp(0, (var(--p, 0) - 0.44) / 0.04, 1));
   }
 }
 

@@ -7,6 +7,7 @@ import { googleCalendarUrl, sessionName } from "@/lib/ics";
 import { site } from "@/lib/site";
 import { Arrow, CalendarIcon, DownloadIcon } from "./icons";
 import { CopyButton, StatusBadge as StatusBadgeView, Timetable, type TimetableRow } from "./weekend-client";
+import { MOTO_ENABLED } from "@/lib/features";
 
 const iso = (d: Date | string) => new Date(d).toISOString();
 
@@ -21,10 +22,11 @@ export function SeriesNav({ lang, dict, active }: { lang: Locale; dict: Dictiona
     ["athletes", dict.nav.athletes],
     ["world", dict.nav.world],
   ] as const;
+  const shown = tabs.filter(([key]) => MOTO_ENABLED || key !== "riders");
   return (
     <nav aria-label={dict.nav.calendar} className="sticky top-(--header-offset) z-30 border-b border-white/[0.07] bg-carbon-950/85 backdrop-blur-md transition-[top] duration-500">
       <div className="container-page flex gap-1 overflow-x-auto [scrollbar-width:none]">
-        {tabs.map(([key, label]) => (
+        {shown.map(([key, label]) => (
           <Link
             key={key}
             href={`/${lang}/${key}`}

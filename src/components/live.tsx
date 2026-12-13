@@ -9,6 +9,7 @@ import { EmptyState, TrackArt, flag } from "./race";
 import { StatusBadge } from "./weekend";
 import { LocalTime, Timetable, type TimetableRow } from "./weekend-client";
 import { Arrow } from "./icons";
+import { MOTO_ENABLED } from "@/lib/features";
 
 /* Server components for the live F1 / MotoGP section (/[lang]/world). */
 
@@ -22,8 +23,9 @@ export const nextRace = (s: LiveSeries, now: number) => s.races.find((r) => t0(r
 export function SeriesTabs({ lang, dict, active }: { lang: Locale; dict: Dictionary; active: LiveSeriesId }) {
   const tabs: [LiveSeriesId, string][] = [
     ["f1", dict.live.series.f1],
-    ["motogp", dict.live.series.motogp],
+    ...(MOTO_ENABLED ? ([["motogp", dict.live.series.motogp]] as [LiveSeriesId, string][]) : []),
   ];
+  if (tabs.length < 2) return <span />;
   return (
     <nav aria-label={dict.live.championship} className="inline-flex gap-1 bg-white/[0.04] p-1 ring-1 ring-white/10">
       {tabs.map(([id, label]) => (

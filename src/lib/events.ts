@@ -6,6 +6,7 @@ import { crud } from "./crud";
 import { query, withTransaction } from "./db";
 import { DRIVERS_TAG } from "./drivers";
 import { seasonOf } from "./time";
+import { MOTO_ENABLED, showDiscipline } from "./features";
 
 export const EVENTS_TAG = "events";
 
@@ -220,7 +221,7 @@ export async function getEvents(locale: Locale) {
   const all = await cachedEvents(locale).catch((err) => {
     console.error("[events] could not load events", err);
     return [] as Awaited<ReturnType<typeof cachedEvents>>;
-  });
+  }).then((list) => list.filter((e) => showDiscipline(e.discipline)));
   const now = Date.now();
   return {
     all,
@@ -327,7 +328,7 @@ async function cachedStandings(season: number): Promise<StandingRow[]> {
 /** Season standings: points per rider/driver, grouped by discipline and class. */
 export async function getStandings(season: number) {
   await connection();
-  return cachedStandings(season);
+  return (await cachedStandings(season)).filter((r) => showDiscipline(r.discipline));
 }
 
 export type RoundPoints = {
@@ -361,7 +362,7 @@ async function cachedRoundPoints(locale: Locale, season: number): Promise<RoundP
 /** Every result of the season, for the race-by-race points grid. */
 export async function getRoundPoints(locale: Locale, season: number) {
   await connection();
-  return cachedRoundPoints(locale, season);
+  return (await cachedRoundPoints(locale, season)).filter((r) => showDiscipline(r.discipline));
 }
 
 async function cachedSeasons(): Promise<number[]> {
@@ -371,8 +372,10 @@ async function cachedSeasons(): Promise<number[]> {
   const { rows } = await query<{ season: number }>(
     `SELECT DISTINCT EXTRACT(YEAR FROM e.starts_at AT TIME ZONE 'Europe/Istanbul')::int AS season
        FROM events e
-      WHERE e.is_active AND e.kind = 'race' AND EXISTS (SELECT 1 FROM results r WHERE r.event_id = e.id)
+      WHERE e.is_active AND e.kind = 'race' AND ($1 OR e.discipline <> 'moto')
+        AND EXISTS (SELECT 1 FROM results r WHERE r.event_id = e.id)
       ORDER BY season DESC`,
+    [MOTO_ENABLED],
   );
   return rows.map((r) => r.season);
 }
@@ -390,13 +393,14 @@ async function cachedTeamStats(): Promise<TeamStats> {
   cacheTag(EVENTS_TAG, DRIVERS_TAG);
   cacheLife("days");
   const { rows } = await query<TeamStats>(
-    `SELECT (SELECT count(*) FROM drivers WHERE is_active)::int AS drivers,
-            (SELECT count(*) FROM events e WHERE e.is_active AND e.kind = 'race'
+    `SELECT (SELECT count(*) FROM drivers WHERE is_active AND ($1 OR discipline <> 'moto'))::int AS drivers,
+            (SELECT count(*) FROM events e WHERE e.is_active AND e.kind = 'race' AND ($1 OR e.discipline <> 'moto')
                 AND EXISTS (SELECT 1 FROM results r WHERE r.event_id = e.id))::int AS races,
             count(*) FILTER (WHERE r.position = 1)::int AS wins,
             count(*) FILTER (WHERE r.position <= 3)::int AS podiums
        FROM results r JOIN events e ON e.id = r.event_id AND e.is_active AND e.kind = 'race'
-      WHERE r.driver_id IS NOT NULL AND r.status = 'finished'`,
+      WHERE r.driver_id IS NOT NULL AND r.status = 'finished' AND ($1 OR e.discipline <> 'moto')`,
+    [MOTO_ENABLED],
   );
   return rows[0];
 }
@@ -439,10 +443,10 @@ export async function getDriverResults(locale: Locale, driverId: number) {
 
 export async function getEventSlugs() {
   await connection();
-  const { rows } = await query<{ slug: string; updated_at: Date }>(
-    "SELECT slug, updated_at FROM events WHERE is_active ORDER BY starts_at DESC",
+  const { rows } = await query<{ slug: string; updated_at: Date; discipline: string }>(
+    "SELECT slug, updated_at, discipline FROM events WHERE is_active ORDER BY starts_at DESC",
   );
-  return rows;
+  return rows.filter((r) => showDiscipline(r.discipline));
 }
 
 /* ---------- Admin ---------- */

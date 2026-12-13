@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BackLink } from "@/components/admin/ContentList";
 import DriverForm from "@/components/admin/DriverForm";
 import { requireAdmin } from "@/lib/auth";
+import { MOTO_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Yeni sporcu" };
 
@@ -18,7 +19,7 @@ export default async function NewDriverPage() {
           last_name: "",
           number: null,
           nationality: "TR",
-          discipline: "moto",
+          discipline: MOTO_ENABLED ? "moto" : "auto",
           role_tr: "",
           role_en: "",
           vehicle: "",

@@ -9,6 +9,7 @@ import { TimeZoneSwitch } from "@/components/weekend-client";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getHeadlines, getLiveSeries, type LiveSeriesId } from "@/lib/live";
+import { MOTO_ENABLED } from "@/lib/features";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/world">): Promise<Metadata> {
   const { lang } = await params;
@@ -42,7 +43,7 @@ export default async function WorldPage({ params, searchParams }: PageProps<"/[l
 
 async function SeriesData({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const t = dict.live;
-  const id: LiveSeriesId = (await searchParams).s === "motogp" ? "motogp" : "f1";
+  const id: LiveSeriesId = MOTO_ENABLED && (await searchParams).s === "motogp" ? "motogp" : "f1";
   const { data, now } = await getLiveSeries(id);
   const isF1 = id === "f1";
 

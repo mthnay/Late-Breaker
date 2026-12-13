@@ -14,7 +14,7 @@ export default async function AdminTeamPage() {
         title="Takım"
         newHref="/admin/team/new"
         newLabel="Yeni sporcu"
-        intro="Takımın motosiklet ve otomobil sporcuları. Sonuç girerken bu listeden seçilen sporcuların istatistikleri profillerinde otomatik görünür."
+        intro="Takımın sporcuları. Sonuç girerken bu listeden seçilen sporcuların istatistikleri profillerinde otomatik görünür."
       />
       <ContentList
         entity="drivers"

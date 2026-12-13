@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/config";
 import { LIVE_CACHE, LIVE_TAG, getText } from "./http";
+import { MOTO_ENABLED } from "@/lib/features";
 
 /**
  * Headlines from motorsport news RSS feeds. Only the title, date, source name and a link back are shown;
@@ -10,8 +11,8 @@ import { LIVE_CACHE, LIVE_TAG, getText } from "./http";
 
 export type Headline = { title: string; url: string; date: string; source: string };
 
-/** Used when no feeds are set in /admin/settings. */
-export const DEFAULT_FEEDS: Record<Locale, string[]> = {
+/** Used when no feeds are set in /admin/settings. MotoGP feeds are left out while motorcycles are off. */
+const ALL_FEEDS: Record<Locale, string[]> = {
   tr: ["https://tr.motorsport.com/rss/f1/news/", "https://tr.motorsport.com/rss/motogp/news/"],
   en: [
     "https://www.autosport.com/rss/f1/news/",
@@ -20,6 +21,11 @@ export const DEFAULT_FEEDS: Record<Locale, string[]> = {
     "https://www.crash.net/rss/motogp",
     "https://www.the-race.com/feed/",
   ],
+};
+const keep = (url: string) => MOTO_ENABLED || !url.includes("motogp");
+export const DEFAULT_FEEDS: Record<Locale, string[]> = {
+  tr: ALL_FEEDS.tr.filter(keep),
+  en: ALL_FEEDS.en.filter(keep),
 };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };

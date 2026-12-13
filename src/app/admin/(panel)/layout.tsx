@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getAdmin, ROLE_LABELS, type Role } from "@/lib/auth";
+import { MOTO_ENABLED } from "@/lib/features";
 import { logoutAction } from "../actions";
 
 /** `roles` omitted: every signed-in user. Pages and actions check the role again on the server. */
@@ -10,7 +11,7 @@ const LINKS: { href: string; label: string; roles?: Role[] }[] = [
   { href: "/admin/registrations", label: "Kayıtlar", roles: ["admin"] },
   { href: "/admin/events", label: "Takvim & sonuçlar" },
   { href: "/admin/team", label: "Takım" },
-  { href: "/admin/riders", label: "Sporcular" },
+  ...(MOTO_ENABLED ? [{ href: "/admin/riders", label: "Sporcular" }] : []),
   { href: "/admin/athletes", label: "Takip edilen sporcular" },
   { href: "/admin/news", label: "Haberler" },
   { href: "/admin/services", label: "Programlar" },

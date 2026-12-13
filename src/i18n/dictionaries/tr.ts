@@ -2,7 +2,7 @@ const tr = {
   meta: {
     title: "Late Breaker — Motor Sporları Takımı, Akademi ve Pist Günleri",
     description:
-      "Motosiklet ve otomobil yarış takımı, pist günleri, sürüş akademisi ve yarış organizasyonları. Takvim, sonuçlar, puan durumu ve haberler.",
+      "Otomobil yarış takımı, pist günleri, sürüş akademisi ve yarış organizasyonları. F1 takvimi, sonuçlar, puan durumu ve haberler.",
   },
   nav: {
     home: "Ana Sayfa",
@@ -11,7 +11,7 @@ const tr = {
     team: "Takım",
     partners: "Sponsorluk",
     gallery: "Galeri",
-    world: "F1 · MotoGP",
+    world: "F1",
     athletes: "Takip Ettiklerimiz",
     riders: "Sporcular",
     news: "Haberler",
@@ -28,7 +28,7 @@ const tr = {
     backToTop: "Başa dön",
   },
   hero: {
-    eyebrow: "Motosiklet · Otomobil · Pist",
+    eyebrow: "Formula · Otomobil · Pist",
     titleTop: "Geç fren.",
     titleBottom: "Önde bitir.",
     subtitle:
@@ -38,7 +38,7 @@ const tr = {
     scroll: "Kaydır",
   },
   pillars: [
-    { title: "Yarış Takımı", text: "Motosiklet ve otomobil şampiyonalarında mücadele eden sporcularımız." },
+    { title: "Yarış Takımı", text: "Otomobil şampiyonalarında mücadele eden sporcularımız." },
     { title: "Organizasyon", text: "Yarışlar, pist günleri ve kurumsal etkinliklerin planlanması ve yönetimi." },
     { title: "Akademi", text: "Başlangıçtan yarış seviyesine; teori, pist ve veri analizi ile sürüş eğitimi." },
     { title: "Medya", text: "Yarış raporları, röportajlar ve pist arkasından hikâyeler." },
@@ -65,12 +65,12 @@ const tr = {
   },
   home: {
     pit: {
-      label: "Motosiklet ve otomobil",
-      eyebrow: "İki tekerlek, dört tekerlek",
-      motoText: "Supersport ve superstock yarışları, pist günleri ve sürüş akademisi. Gaz, fren, viraj: hepsi tek bir çizgide.",
-      motoCta: "Motosiklet takvimi",
-      autoText: "Pist eğitimleri, drift deneyimi ve yarış desteği. Doğru çizgi, doğru fren noktası, daha hızlı tur.",
-      autoCta: "Otomobil takvimi",
+      label: "Otomobil",
+      eyebrow: "Dört tekerlek, tek çizgi",
+      title: "Otomobil",
+      word: "Formula · Pist · Yarış ·",
+      text: "Pist eğitimleri, drift deneyimi ve yarış desteği. Doğru çizgi, doğru fren noktası, daha hızlı tur.",
+      cta: "Yarış takvimi",
     },
     resultsTicker: "Son sonuçlar",
     teamEyebrow: "Takım",
@@ -132,7 +132,7 @@ const tr = {
   },
   team: {
     title: "Takım",
-    subtitle: "Motosiklet ve otomobil branşlarında yarışan sporcularımız ve ekibimiz.",
+    subtitle: "Otomobil yarışlarında mücadele eden sporcularımız ve ekibimiz.",
     lead: "Late Breaker; yarışmayı seven, öğrenmeyi ve öğretmeyi bırakmayan bir motor sporları ekibidir.",
     body: [
       "Pistte hız kadar disiplin, güvenlik ve takım çalışmasına inanıyoruz. Sporcularımızı veriyle, antrenmanla ve doğru ekipmanla destekliyoruz.",
@@ -140,7 +140,7 @@ const tr = {
     ],
     empty: "Takım kadrosu yakında açıklanacak.",
     number: "No",
-    vehicle: "Motosiklet / araç",
+    vehicle: "Araç",
     nationality: "Ülke",
     discipline: "Branş",
     stats: "Kariyer (sitede kayıtlı yarışlar)",
@@ -153,7 +153,7 @@ const tr = {
   athletes: {
     title: "Takip Ettiklerimiz",
     eyebrow: "Paddock'tan",
-    subtitle: "Türkiye'den ve dünyadan, sezonu yakından takip ettiğimiz motosiklet ve otomobil sporcuları.",
+    subtitle: "Türkiye'den ve dünyadan, sezonu yakından takip ettiğimiz otomobil sporcuları.",
     disclaimerTitle: "Takımımızın üyesi değildir",
     disclaimer:
       "Bu sayfadaki sporcular Late Breaker takımının üyesi değildir; takımımızla ya da sponsorlarımızla bir bağlantıları yoktur. Bilgiler herkese açık kaynaklardan derlenmiştir ve her sporcunun yanında kaynağı ile kontrol tarihi yer alır. Kadrolar her sezon değişebilir.",
@@ -299,7 +299,7 @@ const tr = {
     hours: "Hafta içi 09:00 – 18:00",
   },
   footer: {
-    tagline: "Motosiklet ve otomobil yarış takımı, akademi ve pist günleri.",
+    tagline: "Otomobil yarış takımı, akademi ve pist günleri.",
     pages: "Keşfet",
     legal: "Yasal",
     contactTitle: "İletişim",
@@ -455,7 +455,7 @@ const tr = {
     name: "Ad soyad",
     email: "E-posta",
     phone: "Telefon",
-    vehicle: "Araç / motosiklet",
+    vehicle: "Araç",
     vehiclePh: "Marka, model, yıl",
     vehicleHint: "Kendi aracınızla katılmıyorsanız boş bırakın.",
     experience: "Pist deneyimi",
@@ -510,9 +510,9 @@ const tr = {
   },
   live: {
     eyebrow: "Canlı veri",
-    title: "F1 & MotoGP",
-    subtitle: "Dünya şampiyonalarından takvim, seans saatleri, puan durumu ve son yarış sonuçları. Açık veri servislerinden otomatik güncellenir.",
-    nav: "F1 · MotoGP",
+    title: "Formula 1",
+    subtitle: "Formula 1 takvimi, seans saatleri, puan durumu ve son yarış sonuçları. Açık veri servislerinden otomatik güncellenir.",
+    nav: "F1",
     series: { f1: "Formula 1", motogp: "MotoGP" },
     nextRace: "Sıradaki yarış",
     liveNow: "Şu an pistte",
@@ -540,7 +540,7 @@ const tr = {
     updated: "Son güncelleme",
     source: "Kaynak",
     disclaimer:
-      "Veriler üçüncü taraf, resmi olmayan servislerden otomatik alınır ve hata ya da gecikme içerebilir. Bu site Formula 1, FIA, MotoGP veya Dorna ile bağlantılı değildir; isimler yalnızca bilgi amaçlı kullanılmıştır.",
+      "Veriler üçüncü taraf, resmi olmayan servislerden otomatik alınır ve hata ya da gecikme içerebilir. Bu site Formula 1 veya FIA ile bağlantılı değildir; isimler yalnızca bilgi amaçlı kullanılmıştır.",
     headlines: "Dünyadan son haberler",
     headlinesNote: "Başlıklar ilgili yayıncılara aittir; bağlantılar kaynağın kendi sitesinde açılır.",
     noHeadlines: "Haber başlıkları şu an alınamıyor.",

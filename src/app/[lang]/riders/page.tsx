@@ -8,17 +8,19 @@ import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { load } from "@/lib/load";
 import { getRiders } from "@/lib/riders";
+import { MOTO_ENABLED } from "@/lib/features";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/riders">): Promise<Metadata> {
   const { lang } = await params;
-  if (!hasLocale(lang)) return {};
+  if (!MOTO_ENABLED || !hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
   return { title: dict.riders.title, description: dict.riders.subtitle, alternates: alternatesFor(lang, "/riders") };
 }
 
 export default async function RidersPage({ params }: PageProps<"/[lang]/riders">) {
   const { lang } = await params;
-  if (!hasLocale(lang)) notFound();
+  // Motorcycle pages are switched off for now (see lib/features.ts).
+  if (!MOTO_ENABLED || !hasLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   const t = dict.riders;
   return (

@@ -4,7 +4,7 @@ const en: Dictionary = {
   meta: {
     title: "Late Breaker — Motorsport Team, Academy and Track Days",
     description:
-      "Motorcycle and car racing team, track days, riding & driving academy and race organisation. Calendar, results, standings and news.",
+      "Car racing team, track days, driving academy and race organisation. F1 calendar, results, standings and news.",
   },
   nav: {
     home: "Home",
@@ -13,8 +13,8 @@ const en: Dictionary = {
     team: "Team",
     partners: "Partners",
     gallery: "Gallery",
-    world: "F1 · MotoGP",
-    athletes: "Riders to Watch",
+    world: "F1",
+    athletes: "Drivers to Watch",
     riders: "Riders",
     news: "News",
     academy: "Academy",
@@ -30,7 +30,7 @@ const en: Dictionary = {
     backToTop: "Back to top",
   },
   hero: {
-    eyebrow: "Motorcycle · Car · Track",
+    eyebrow: "Formula · Car · Track",
     titleTop: "Brake late.",
     titleBottom: "Finish first.",
     subtitle:
@@ -40,7 +40,7 @@ const en: Dictionary = {
     scroll: "Scroll",
   },
   pillars: [
-    { title: "Racing Team", text: "Our riders and drivers competing in motorcycle and car championships." },
+    { title: "Racing Team", text: "Our drivers competing in car championships." },
     { title: "Organisation", text: "Planning and running races, track days and corporate events." },
     { title: "Academy", text: "From beginner to race level: theory, track time and data analysis." },
     { title: "Media", text: "Race reports, interviews and stories from behind the pit wall." },
@@ -60,19 +60,19 @@ const en: Dictionary = {
   },
   stats: {
     title: "The team in numbers",
-    drivers: "Riders & drivers",
+    drivers: "Drivers",
     races: "Races",
     podiums: "Podiums",
     wins: "Wins",
   },
   home: {
     pit: {
-      label: "Motorcycles and cars",
-      eyebrow: "Two wheels, four wheels",
-      motoText: "Supersport and superstock racing, track days and a riding academy. Throttle, brakes, corners: all on one line.",
-      motoCta: "Motorcycle calendar",
-      autoText: "Track training, drift experiences and race support. The right line, the right braking point, a faster lap.",
-      autoCta: "Car calendar",
+      label: "Cars",
+      eyebrow: "Four wheels, one line",
+      title: "Cars",
+      word: "Formula · Track · Race ·",
+      text: "Track training, drift experiences and race support. The right line, the right braking point, a faster lap.",
+      cta: "Race calendar",
     },
     resultsTicker: "Latest results",
     teamEyebrow: "Team",
@@ -118,7 +118,7 @@ const en: Dictionary = {
     standings: "Standings",
     overall: "Overall",
     pos: "Pos",
-    rider: "Rider / driver",
+    rider: "Driver",
     team: "Team",
     time: "Time",
     points: "Pts",
@@ -134,10 +134,10 @@ const en: Dictionary = {
   },
   team: {
     title: "Team",
-    subtitle: "Our riders, drivers and crew competing on two wheels and four.",
+    subtitle: "Our drivers and crew competing in car racing.",
     lead: "Late Breaker is a motorsport team that loves racing and never stops learning, or teaching.",
     body: [
-      "On track we believe in discipline, safety and teamwork as much as speed. We back our riders and drivers with data, training and the right equipment.",
+      "On track we believe in discipline, safety and teamwork as much as speed. We back our drivers with data, training and the right equipment.",
       "Through our academy we share that experience with everyone, from first-time track drivers to athletes preparing to race.",
     ],
     empty: "The team line-up will be announced soon.",
@@ -153,9 +153,9 @@ const en: Dictionary = {
     bio: "About",
   },
   athletes: {
-    title: "Riders to Watch",
+    title: "Drivers to Watch",
     eyebrow: "From the paddock",
-    subtitle: "Motorcycle and car racers from Turkey and around the world whose seasons we follow closely.",
+    subtitle: "Racing drivers from Turkey and around the world whose seasons we follow closely.",
     disclaimerTitle: "Not members of our team",
     disclaimer:
       "The athletes on this page are not members of the Late Breaker team and have no connection with our team or our sponsors. The information comes from public sources, and each entry shows its source and the date it was checked. Line-ups can change every season.",
@@ -301,7 +301,7 @@ const en: Dictionary = {
     hours: "Weekdays 09:00 – 18:00 (GMT+3)",
   },
   footer: {
-    tagline: "Motorcycle and car racing team, academy and track days.",
+    tagline: "Car racing team, academy and track days.",
     pages: "Explore",
     legal: "Legal",
     contactTitle: "Contact",
@@ -361,7 +361,7 @@ const en: Dictionary = {
   crumbs: { home: "Home" },
   search: {
     title: "Search",
-    subtitle: "Search news, events, riders and programs.",
+    subtitle: "Search news, events, drivers and programs.",
     placeholder: "What are you looking for? (e.g. Istanbul Park, academy, results)",
     button: "Search",
     open: "Search the site",
@@ -418,7 +418,7 @@ const en: Dictionary = {
     whyTitle: "Why Late Breaker?",
     why: [
       { title: "On track and on screen", text: "Your logo on the bikes, cars, race suits and paddock — and in every broadcast, photo and video." },
-      { title: "A passionate community", text: "A direct, genuine connection with race fans, track day riders and drivers, and academy families." },
+      { title: "A passionate community", text: "A direct, genuine connection with race fans, track day drivers and academy families." },
       { title: "Content all season", text: "Your brand becomes part of the story in the photos, videos and social posts we create every race weekend." },
       { title: "Hospitality", text: "Paddock tours, track experiences and private events for your customers and your team." },
     ],
@@ -430,7 +430,7 @@ const en: Dictionary = {
     quote: "Get a quote",
     choose: "Let's talk about this one",
     customTitle: "Tailored package",
-    customText: "Event partnerships, product sponsorship or backing a single rider… tell us your idea and we'll build it together.",
+    customText: "Event partnerships, product sponsorship or backing a single driver… tell us your idea and we'll build it together.",
     customButton: "Request a call",
     mediaKit: "Download media kit",
     currentTitle: "Brands racing with us",
@@ -457,7 +457,7 @@ const en: Dictionary = {
     name: "Full name",
     email: "E-mail",
     phone: "Phone",
-    vehicle: "Car / motorcycle",
+    vehicle: "Car",
     vehiclePh: "Make, model, year",
     vehicleHint: "Leave empty if you're not bringing your own vehicle.",
     experience: "Track experience",
@@ -512,9 +512,9 @@ const en: Dictionary = {
   },
   live: {
     eyebrow: "Live data",
-    title: "F1 & MotoGP",
-    subtitle: "Calendars, session times, standings and the latest race results from the world championships, updated automatically from open data services.",
-    nav: "F1 · MotoGP",
+    title: "Formula 1",
+    subtitle: "The Formula 1 calendar, session times, standings and the latest race results, updated automatically from open data services.",
+    nav: "F1",
     series: { f1: "Formula 1", motogp: "MotoGP" },
     nextRace: "Next race",
     liveNow: "On track now",
@@ -542,7 +542,7 @@ const en: Dictionary = {
     updated: "Last updated",
     source: "Source",
     disclaimer:
-      "Data comes automatically from unofficial third-party services and may contain errors or delays. This site is not affiliated with Formula 1, the FIA, MotoGP or Dorna; names are used for information only.",
+      "Data comes automatically from unofficial third-party services and may contain errors or delays. This site is not affiliated with Formula 1 or the FIA; names are used for information only.",
     headlines: "Latest from around the paddock",
     headlinesNote: "Headlines belong to their publishers; links open on the source's own site.",
     noHeadlines: "Headlines can't be loaded right now.",

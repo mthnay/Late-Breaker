@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
 import { crud } from "./crud";
 import { query } from "./db";
+import { showDiscipline } from "./features";
 
 export const DRIVERS_TAG = "drivers";
 
@@ -67,7 +68,7 @@ async function cachedDrivers(locale: Locale): Promise<PublicDriver[]> {
 
 export async function getDrivers(locale: Locale, discipline?: Discipline) {
   await connection();
-  const drivers = await cachedDrivers(locale);
+  const drivers = (await cachedDrivers(locale)).filter((d) => showDiscipline(d.discipline));
   return discipline ? drivers.filter((d) => d.discipline === discipline) : drivers;
 }
 
@@ -77,10 +78,10 @@ export async function getDriver(locale: Locale, slug: string) {
 
 export async function getDriverSlugs() {
   await connection();
-  const { rows } = await query<{ slug: string; updated_at: Date }>(
-    "SELECT slug, updated_at FROM drivers WHERE is_active ORDER BY sort_order, id",
+  const { rows } = await query<{ slug: string; updated_at: Date; discipline: string }>(
+    "SELECT slug, updated_at, discipline FROM drivers WHERE is_active ORDER BY sort_order, id",
   );
-  return rows;
+  return rows.filter((r) => showDiscipline(r.discipline));
 }
 
 /* ---------- Admin ---------- */

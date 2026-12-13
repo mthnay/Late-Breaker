@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MOTO_ENABLED } from "../../src/lib/features";
 
 const USER = process.env.E2E_ADMIN_USER;
 const PASSWORD = process.env.E2E_ADMIN_PASSWORD;
@@ -22,7 +23,7 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator("main h1")).toContainText("Merhaba");
   await expect(page.locator("main", { hasText: "Merhaba" })).toContainText("Yeni talep");
-  for (const path of ["/admin/requests", "/admin/riders", "/admin/riders/new", "/admin/ads", "/admin/ads/new", "/admin/events", "/admin/news", "/admin/news/new", "/admin/news/new?blank=1", "/admin/news/templates", "/admin/news/templates/new", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
+  for (const path of ["/admin/requests", ...(MOTO_ENABLED ? ["/admin/riders", "/admin/riders/new"] : []), "/admin/ads", "/admin/ads/new", "/admin/events", "/admin/news", "/admin/news/new", "/admin/news/new?blank=1", "/admin/news/templates", "/admin/news/templates/new", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("main h1")).toBeVisible();

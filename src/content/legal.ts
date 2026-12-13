@@ -190,7 +190,7 @@ function cookiesTr({ company }: Ctx): LegalDoc {
         items: [
           "Tema (açık/koyu) ve saat dilimi (Türkiye saati / kendi saatiniz) tercihiniz, yalnızca siz değiştirdiğinizde tarayıcınızın yerel depolamasında tutulur ve sunucuya gönderilmez.",
           "Haberlerdeki videolar, siz oynat düğmesine basana kadar yüklenmez; YouTube videoları gizlilik odaklı youtube-nocookie.com adresinden açılır.",
-          "F1 · MotoGP sayfasındaki takvim, puan durumu ve haber başlıkları dış kaynaklardan sitenin sunucusu tarafından alınır; tarayıcınız bu kaynaklara bağlanmaz ve onlara hiçbir ziyaretçi bilgisi gönderilmez. Bir haber başlığına tıkladığınızda ilgili yayıncının sitesine geçersiniz.",
+          "F1 sayfasındaki takvim, puan durumu ve haber başlıkları dış kaynaklardan sitenin sunucusu tarafından alınır; tarayıcınız bu kaynaklara bağlanmaz ve onlara hiçbir ziyaretçi bilgisi gönderilmez. Bir haber başlığına tıkladığınızda ilgili yayıncının sitesine geçersiniz.",
           "Ziyaret istatistikleri çerez kullanılmadan tutulur: her sayfa görüntülemesinde yalnızca sayfa adresi, geldiğiniz sitenin adı ve cihaz türü (telefon/tablet/bilgisayar) günlük toplamlara eklenir. IP adresiniz kaydedilmez, size bir kimlik verilmez ve tarayıcınızda hiçbir şey saklanmaz. Tarayıcınızda \"takip etme\" (Do Not Track / GPC) açıksa hiç sayılmazsınız.",
         ],
       },
@@ -221,7 +221,7 @@ function cookiesEn({ company }: Ctx): LegalDoc {
         items: [
           "Your theme (light/dark) and time zone (Turkey time / your own) choices are kept in your browser's local storage only when you change them, and are never sent to the server.",
           "Videos in news posts are not loaded until you press play; YouTube videos open from the privacy-enhanced youtube-nocookie.com.",
-          "Calendars, standings and headlines on the F1 · MotoGP page are fetched by the site's server; your browser does not connect to those sources and no visitor data is sent to them. Clicking a headline takes you to the publisher's site.",
+          "Calendars, standings and headlines on the F1 page are fetched by the site's server; your browser does not connect to those sources and no visitor data is sent to them. Clicking a headline takes you to the publisher's site.",
           "Visit statistics are kept without cookies: each page view only adds the page address, the name of the site you came from and your device type (phone/tablet/computer) to daily totals. Your IP address is not stored, you are given no identifier and nothing is saved in your browser. If your browser sends Do Not Track or GPC, you are not counted at all.",
         ],
       },

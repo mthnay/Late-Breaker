@@ -14,6 +14,7 @@ import { sessionName } from "@/lib/ics";
 import { mediaUrl } from "@/lib/media";
 import { formatRange, seasonOf } from "@/lib/time";
 import { Arrow, FlagIcon } from "@/components/icons";
+import { MOTO_ENABLED } from "@/lib/features";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/calendar">): Promise<Metadata> {
   const { lang } = await params;
@@ -50,7 +51,7 @@ const pill =
 async function Season({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const d = sp.d;
-  const filter: EventDiscipline | null = typeof d === "string" && isEventDiscipline(d) && d !== "both" ? d : null;
+  const filter: EventDiscipline | null = MOTO_ENABLED && typeof d === "string" && isEventDiscipline(d) && d !== "both" ? d : null;
   const { all, now } = await getEvents(lang);
   const t = dict.weekend;
 
@@ -96,16 +97,18 @@ async function Season({ lang, dict, searchParams }: { lang: Locale; dict: Dictio
                 ))}
               </nav>
             )}
-            <nav className="flex flex-wrap gap-2" aria-label={dict.disciplines.all}>
-              {FILTERS.map((f) => {
-                const active = (f === "all" && !filter) || f === filter;
-                return (
-                  <Link key={f} href={query(season, f === "all" ? null : f)} scroll={false} aria-current={active ? "page" : undefined} className={pill}>
-                    {dict.disciplines[f]}
-                  </Link>
-                );
-              })}
-            </nav>
+            {MOTO_ENABLED && (
+              <nav className="flex flex-wrap gap-2" aria-label={dict.disciplines.all}>
+                {FILTERS.map((f) => {
+                  const active = (f === "all" && !filter) || f === filter;
+                  return (
+                    <Link key={f} href={query(season, f === "all" ? null : f)} scroll={false} aria-current={active ? "page" : undefined} className={pill}>
+                      {dict.disciplines[f]}
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <TimeZoneSwitch labels={t} />

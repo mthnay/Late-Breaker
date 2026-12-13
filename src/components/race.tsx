@@ -12,6 +12,7 @@ import type { PublicService } from "@/lib/services";
 import type { PublicSponsor } from "@/lib/sponsors";
 import { dateBadge, formatDay, formatRange, formatTime } from "@/lib/time";
 import { Arrow, FlagIcon } from "./icons";
+import { MOTO_ENABLED } from "@/lib/features";
 
 /* Shared building blocks for the public motorsport pages (server components). */
 
@@ -150,7 +151,8 @@ export function KindTag({ kind, discipline, dict }: { kind: PublicEvent["kind"];
   return (
     <span className="flex flex-wrap gap-1.5 text-[11px] font-bold tracking-[0.18em] uppercase">
       <span className={kind === "race" ? "bg-brand-600 px-2 py-1 text-snow" : "bg-white px-2 py-1 text-ink"}>{dict.kinds[kind]}</span>
-      <span className="bg-white/10 px-2 py-1 text-white/80">{dict.disciplines[discipline]}</span>
+      {/* With motorcycles off every event is a car event, so the discipline adds nothing */}
+      {MOTO_ENABLED && <span className="bg-white/10 px-2 py-1 text-white/80">{dict.disciplines[discipline]}</span>}
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { MOTO_ENABLED } from "../../src/lib/features";
 
 const PAGES = [
   "/tr",
@@ -6,8 +7,7 @@ const PAGES = [
   "/tr/calendar",
   "/tr/results",
   "/tr/team",
-  "/tr/riders",
-  "/en/riders",
+  ...(MOTO_ENABLED ? ["/tr/riders", "/en/riders"] : []),
   "/tr/athletes",
   "/tr/news",
   "/tr/academy",
@@ -134,7 +134,18 @@ test.describe("navigation", () => {
   });
 });
 
+test("motorcycle pages are hidden while motorcycles are off", async ({ page, request }) => {
+  test.skip(MOTO_ENABLED, "motorcycles are on");
+  expect((await page.goto("/tr/riders"))?.status()).toBe(404);
+  expect((await request.get("/api/riders/marc-marquez")).status()).toBe(404);
+  await page.goto("/tr");
+  await expect(page.locator('a[href="/tr/riders"]')).toHaveCount(0);
+  await page.goto("/tr/world?s=motogp");
+  await expect(page.locator('a[href="/tr/world?s=motogp"]')).toHaveCount(0);
+});
+
 test("riders: a card opens the profile popup (skipped when the MotoGP data is unavailable)", async ({ page }) => {
+  test.skip(!MOTO_ENABLED, "motorcycles are off");
   await page.goto("/tr/riders");
   const card = page.locator('button[aria-haspopup="dialog"]').first();
   test.skip((await card.count()) === 0, "no riders listed (MotoGP data service not reachable)");

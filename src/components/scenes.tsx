@@ -44,38 +44,6 @@ function Wheel({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   );
 }
 
-/** Supersport-style motorcycle, side view. */
-export function Motorcycle({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 420 250" className={className} aria-hidden>
-      <ellipse cx="212" cy="246" rx="190" ry="5" fill="black" opacity=".35" />
-      {/* Exhaust, swingarm, engine, forks */}
-      <path d="M176 172 L70 124 L64 136 L170 186 Z" fill="#8d939e" />
-      <path d="M95 186 L208 150 L214 166 L101 198 Z" fill="#2b2b33" />
-      <path d="M182 120 L262 118 L272 166 L204 178 Z" fill="#26262d" />
-      <path d="M326 192 L284 88 L298 82 L340 186 Z" fill="#d4a62a" />
-      <Wheel cx={95} cy={190} r={56} />
-      <Wheel cx={332} cy={190} r={56} />
-      {/* Bodywork */}
-      <path d="M36 90 L126 84 L172 102 L162 118 L58 108 Z" fill="var(--color-brand-600)" />
-      <path d="M118 84 L170 100 L174 95 L128 79 Z" fill="#1c1c22" />
-      <path d="M170 102 L198 90 L240 76 L266 84 L258 112 L190 118 Z" fill="var(--color-brand-700)" />
-      <path d="M252 80 L294 62 L326 74 L352 100 L340 124 L302 164 L222 174 L212 140 L256 112 Z" fill="var(--color-brand-600)" />
-      <path d="M264 80 L292 52 L304 55 L296 66 Z" fill="#9fb4c8" opacity=".55" />
-      <path d="M332 96 L350 101 L341 110 Z" fill="#fff6d6" />
-      <path d="M294 146 Q332 120 370 148 L362 152 Q332 132 302 152 Z" fill="var(--color-brand-700)" />
-      <path d="M286 70 L262 64 L264 58 L290 64 Z" fill="#1c1c22" />
-      {/* Livery */}
-      <path d="M226 150 L330 108 L334 116 L232 160 Z" fill="#fff" opacity=".9" />
-      <circle cx="282" cy="128" r="17" fill="#fff" />
-      <text x="282" y="135" textAnchor="middle" fontSize="19" fontWeight="800" fontStyle="italic" fill="#111" fontFamily="var(--font-display)">
-        27
-      </text>
-      <path d="M40 92 L120 87 L118 92 L44 97 Z" fill="#fff" opacity=".85" />
-    </svg>
-  );
-}
-
 /**
  * The team car: a photo with the background removed. The wheels are separate round layers
  * over the photo's own wheels, so they turn with --spin like the drawn bike's.
@@ -149,47 +117,27 @@ export function SkidDivider({ reverse = false }: { reverse?: boolean }) {
 
 export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const t = dict.home.pit;
-  const copy = [
-    { key: "moto", title: dict.disciplines.moto, text: t.motoText, cta: t.motoCta, href: `/${lang}/calendar?d=moto` },
-    { key: "auto", title: dict.disciplines.auto, text: t.autoText, cta: t.autoCta, href: `/${lang}/calendar?d=auto` },
-  ];
   return (
     <section data-scroll="pin" className="scene-pit relative bg-carbon-950" aria-label={t.label}>
       <div className="scene-pit-stage relative isolate overflow-hidden">
         <div className="carbon absolute inset-0 -z-10 opacity-60" aria-hidden />
         <SpeedLines count={7} />
         <p className="scene-pit-word display text-outline pointer-events-none absolute top-[8%] left-0 -z-10 text-[22vw] whitespace-nowrap select-none" aria-hidden>
-          {dict.disciplines.moto} · {dict.disciplines.auto} ·
+          {t.word}
         </p>
 
         <div className="scene-pit-head container-page relative pt-24">
           <p className="eyebrow">{t.eyebrow}</p>
-          <ol className="mt-4 flex gap-6 font-display text-sm font-bold tracking-[0.2em] uppercase italic" aria-hidden>
-            {copy.map((c, i) => (
-              <li key={c.key} className={`scene-pit-step-${c.key} flex items-center gap-2`}>
-                <span className="text-brand-500">0{i + 1}</span> {c.title}
-              </li>
-            ))}
-          </ol>
         </div>
 
-        {copy.map((c) => (
-          <div key={c.key} className={`scene-pit-copy scene-pit-copy-${c.key} container-page`}>
-            <h2 className="display text-6xl sm:text-8xl">{c.title}</h2>
-            <p className="mt-4 max-w-md text-lg text-white/65">{c.text}</p>
-            <Link href={c.href} className="btn-line mt-6 px-6 py-3 text-sm">
-              {c.cta} <Arrow />
-            </Link>
-          </div>
-        ))}
-
-        <div className="scene-pit-vehicle scene-pit-moto">
-          <Suspense fallback={<Motorcycle className={MOTO_SIZE} />}>
-            <VehiclePhoto slot="pit_moto_image" className={MOTO_SIZE} sizes="(min-width: 800px) 620px, 78vw">
-              <Motorcycle className={MOTO_SIZE} />
-            </VehiclePhoto>
-          </Suspense>
+        <div className="scene-pit-copy container-page">
+          <h2 className="display text-6xl sm:text-8xl">{t.title}</h2>
+          <p className="mt-4 max-w-md text-lg text-white/65">{t.text}</p>
+          <Link href={`/${lang}/calendar`} className="btn-line mt-6 px-6 py-3 text-sm">
+            {t.cta} <Arrow />
+          </Link>
         </div>
+
         <div className="scene-pit-vehicle scene-pit-car">
           <Suspense fallback={<TeamCar className={CAR_SIZE} />}>
             <VehiclePhoto slot="pit_car_image" className={CAR_SIZE} sizes="(min-width: 1020px) 980px, 96vw">
@@ -207,13 +155,12 @@ export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   );
 }
 
-const MOTO_SIZE = "w-[min(78vw,620px)]";
 const CAR_SIZE = "w-[min(96vw,980px)]";
 
 /**
  * The photo uploaded in /admin/settings (a side view, facing right, ideally on a transparent
- * background) in place of the drawing. It sits in the same moving wrapper, so the scene's motion
- * is unchanged; without a photo, or if the settings cannot be read, the drawing stays.
+ * background) in place of the team car. It sits in the same moving wrapper, so the scene's motion
+ * is unchanged; without a photo, or if the settings cannot be read, the team car stays.
  */
 async function VehiclePhoto({ slot, className, sizes, children }: { slot: ImageSettingKey; className: string; sizes: string; children: ReactNode }) {
   const settings = await load("pit-photo", getSettings, null);

@@ -8,6 +8,7 @@ import type { Dictionary } from "@/i18n/dictionaries/tr";
 import { SearchIcon } from "./icons";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
+import { MOTO_ENABLED } from "@/lib/features";
 
 type HeaderProps = { lang: Locale; nav: Dictionary["nav"] };
 
@@ -82,7 +83,7 @@ function HeaderView({
     { href: `/${lang}/calendar`, label: nav.calendar },
     { href: `/${lang}/results`, label: nav.results },
     { href: `/${lang}/team`, label: nav.team },
-    { href: `/${lang}/riders`, label: nav.riders },
+    ...(MOTO_ENABLED ? [{ href: `/${lang}/riders`, label: nav.riders }] : []),
     { href: `/${lang}/world`, label: nav.world },
     { href: `/${lang}/academy`, label: nav.academy },
     { href: `/${lang}/news`, label: nav.news },

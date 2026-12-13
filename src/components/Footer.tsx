@@ -7,6 +7,7 @@ import { site } from "@/lib/site";
 import { SocialLinks } from "./ContactInfo";
 import Logo from "./Logo";
 import NewsletterForm from "./NewsletterForm";
+import { MOTO_ENABLED } from "@/lib/features";
 
 async function currentYear() {
   "use cache";
@@ -49,7 +50,7 @@ export default async function Footer({ lang, dict }: { lang: Locale; dict: Dicti
     ["calendar", n.calendar],
     ["results", n.results],
     ["team", n.team],
-    ["riders", n.riders],
+    ...(MOTO_ENABLED ? ([["riders", n.riders]] as [string, string][]) : []),
     ["athletes", n.athletes],
     ["world", n.world],
     ["gallery", n.gallery],

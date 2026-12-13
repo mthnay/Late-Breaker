@@ -3,6 +3,7 @@ import { BackLink } from "@/components/admin/ContentList";
 import EventForm from "@/components/admin/EventForm";
 import { requireAdmin } from "@/lib/auth";
 import { listDriverOptions } from "@/lib/drivers";
+import { MOTO_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Yeni etkinlik" };
 
@@ -18,7 +19,7 @@ export default async function NewEventPage() {
         initial={{
           slug: "",
           kind: "race",
-          discipline: "moto",
+          discipline: MOTO_ENABLED ? "moto" : "auto",
           starts_at: "",
           ends_at: "",
           venue: "",

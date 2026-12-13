@@ -2,24 +2,8 @@
 // Usage: npm run db:seed
 import { connect } from "./_db.mjs";
 
-// Starter programmes (academy / track days). Edit texts and add prices in /admin/services.
+// Starter programmes (academy / track days, cars only while motorcycles are off). Edit texts and add prices in /admin/services.
 const services = [
-  {
-    slug: "motosiklet-pist-gunu", icon: "moto",
-    title_tr: "Motosiklet Pist Günü", title_en: "Motorcycle Track Day",
-    summary_tr: "Kendi motosikletinizle, seviyenize göre ayrılmış gruplarda güvenli ve serbest pist seansları.",
-    summary_en: "Ride your own bike in safe, open track sessions with groups split by experience level.",
-    features_tr: ["Başlangıç, orta ve ileri seviye grupları", "Sürüş öncesi brifing", "Zaman ölçümü", "Pist görevlileri ve sağlık ekibi"],
-    features_en: ["Beginner, intermediate and advanced groups", "Pre-session briefing", "Lap timing", "Marshals and medical team"],
-  },
-  {
-    slug: "motosiklet-akademisi", icon: "helmet",
-    title_tr: "Motosiklet Sürüş Akademisi", title_en: "Motorcycle Riding Academy",
-    summary_tr: "Temel pist tekniğinden yarış hazırlığına: teori, eğitmen eşliğinde pist ve veri analizi.",
-    summary_en: "From basic track technique to race preparation: theory, coached track time and data analysis.",
-    features_tr: ["Gövde pozisyonu ve frenleme", "İdeal çizgi ve viraj tekniği", "Bire bir eğitmen geri bildirimi", "Video ve veri analizi"],
-    features_en: ["Body position and braking", "Racing line and cornering", "One-to-one instructor feedback", "Video and data analysis"],
-  },
   {
     slug: "otomobil-pist-egitimi", icon: "wheel",
     title_tr: "Otomobil Pist Eğitimi", title_en: "Car Track Training",
@@ -48,7 +32,7 @@ const services = [
     slug: "yaris-destek", icon: "tool",
     title_tr: "Yarış Destek Paketi", title_en: "Race Support Package",
     summary_tr: "Şampiyonaya katılmak isteyen sporculara teknik destek, pit ekibi ve lojistik.",
-    summary_en: "Technical support, pit crew and logistics for riders and drivers entering championships.",
+    summary_en: "Technical support, pit crew and logistics for drivers entering championships.",
     features_tr: ["Pit ekibi ve teknik destek", "Lastik ve set-up danışmanlığı", "Lojistik ve paddock alanı"],
     features_en: ["Pit crew and technical support", "Tyre and set-up advice", "Logistics and paddock space"],
   },
@@ -59,34 +43,6 @@ const services = [
 // review them in /admin/athletes before each season and update the check date.
 const CHECKED_ON = "2026-12-12";
 const athletes = [
-  {
-    slug: "toprak-razgatlioglu", name: "Toprak Razgatlıoğlu", nationality: "TR", discipline: "moto",
-    series: "MotoGP", team_name: "Prima Pramac Yamaha", number: null,
-    note_tr: "2024 WorldSBK şampiyonu; 2026'da MotoGP'ye geçti.",
-    note_en: "2024 WorldSBK champion; moved up to MotoGP in 2026.",
-    source_url: "https://en.wikipedia.org/wiki/Toprak_Razgatl%C4%B1o%C4%9Flu",
-  },
-  {
-    slug: "can-oncu", name: "Can Öncü", nationality: "TR", discipline: "moto",
-    series: "WorldSSP", team_name: "Pata Yamaha Ten Kate Racing", number: 61,
-    note_tr: "2026 Supersport Dünya Şampiyonası'nda Yamaha YZF-R9 ile yarış kazandı.",
-    note_en: "Won a race in the 2026 Supersport World Championship on the Yamaha YZF-R9.",
-    source_url: "https://en.wikipedia.org/wiki/2026_Supersport_World_Championship",
-  },
-  {
-    slug: "deniz-oncu", name: "Deniz Öncü", nationality: "TR", discipline: "moto",
-    series: "Moto2", team_name: "Elf Marc VDS Racing", number: null,
-    note_tr: "2026 Moto2 sezonunu 17. sırada tamamladı.",
-    note_en: "Finished the 2026 Moto2 season 17th overall.",
-    source_url: "https://www.cumhuriyet.com.tr/spor/deniz-oncu-moto2-nin-2026-sezonunu-17-sirada-tamamladi-2560469",
-  },
-  {
-    slug: "bahattin-sofuoglu", name: "Bahattin Sofuoğlu", nationality: "TR", discipline: "moto",
-    series: "WorldSSP", team_name: "QJMotor Factory Racing", number: null,
-    note_tr: "2026'nın son üç ayağında WorldSBK'dan WorldSSP'ye geçerek QJMotor ile yarıştı.",
-    note_en: "Moved from WorldSBK to WorldSSP with QJMotor for the last three rounds of 2026.",
-    source_url: "https://www.eazi-grip.com/bahattin-sofuoglu-joins-qjmotor-factory-racing-for-the-rest-of-the-worldssp-season/",
-  },
   {
     slug: "ayhancan-guven", name: "Ayhancan Güven", nationality: "TR", discipline: "auto",
     series: "FIA WEC · LMGT3", team_name: "Manthey (Porsche)", number: null,
@@ -107,20 +63,6 @@ const athletes = [
     note_tr: "Yardımcı pilot Oytun Albayrak ile 2026 FIA Junior WRC şampiyonu.",
     note_en: "2026 FIA Junior WRC champion with co-driver Oytun Albayrak.",
     source_url: "https://en.wikipedia.org/wiki/2026_Junior_WRC_Championship",
-  },
-  {
-    slug: "marc-marquez", name: "Marc Márquez", nationality: "ES", discipline: "moto",
-    series: "MotoGP", team_name: "Ducati Lenovo Team", number: null,
-    note_tr: "2026 MotoGP dünya şampiyonu; kariyerinin 8. premier sınıf şampiyonluğu. Valencia'daki sezon finali son yarışı oldu.",
-    note_en: "2026 MotoGP world champion, his eighth premier-class title. The Valencia finale was his last race.",
-    source_url: "https://www.crash.net/motogp/results/1111302/1/valencia-final-2026-motogp-world-championship-standings",
-  },
-  {
-    slug: "nicolo-bulega", name: "Nicolò Bulega", nationality: "IT", discipline: "moto",
-    series: "WorldSBK", team_name: "Aruba.it Racing – Ducati", number: null,
-    note_tr: "2026 Superbike dünya şampiyonu; şampiyonluğu Cremona'da garantiledi.",
-    note_en: "2026 Superbike world champion; sealed the title at Cremona.",
-    source_url: "https://www.ducati.com/ww/en/news/nicolo-bulega-and-ducati-are-the-2026-superbike-world-champions",
   },
   {
     slug: "kimi-antonelli", name: "Kimi Antonelli", nationality: "IT", discipline: "auto",

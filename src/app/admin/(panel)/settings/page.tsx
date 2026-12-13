@@ -4,6 +4,7 @@ import ImageSettingForm from "@/components/admin/ImageSettingForm";
 import SettingsForm from "@/components/admin/SettingsForm";
 import TestEmailButton from "@/components/admin/TestEmailButton";
 import { requireAdmin } from "@/lib/auth";
+import { MOTO_ENABLED } from "@/lib/features";
 import { smtpConfigured } from "@/lib/mailer";
 import { getSettingsFresh } from "@/lib/settings";
 
@@ -34,22 +35,24 @@ export default async function SettingsPage() {
 
       <section className="mt-6 space-y-6">
         <div>
-          <h2 className="font-semibold">Ana sayfa sahnesi: motosiklet ve otomobil</h2>
+          <h2 className="font-semibold">Ana sayfa sahnesi: {MOTO_ENABLED ? "motosiklet ve otomobil" : "otomobil"}</h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">
-            Ana sayfada kaydırdıkça ekrandan geçen motosiklet ve otomobil için gerçek fotoğraf. Fotoğraf yüklemezseniz çizim
-            kullanılır. En iyi sonuç için: <strong>arka planı şeffaf</strong> (PNG veya WebP),{" "}
+            Ana sayfada kaydırdıkça ekrandan geçen araç için fotoğraf. Otomobil fotoğrafı yüklemezseniz takımın aracı (tekerlekleri
+            dönen hazır fotoğraf) kullanılır. En iyi sonuç için: <strong>arka planı şeffaf</strong> (PNG veya WebP),{" "}
             <strong>yandan çekilmiş</strong>, <strong>önü sağa bakan</strong> ve kenarlarına yakın kırpılmış bir görsel. Yalnızca
             kullanma hakkınız olan (kendi çektiğiniz, lisanslı ya da izinli) fotoğrafları yükleyin.
           </p>
         </div>
-        <ImageSettingForm
-          slot="pit_moto_image"
-          imageId={settings.pit_moto_image || null}
-          title="Motosiklet fotoğrafı"
-          aspect="aspect-[5/3]"
-          contain
-          hint="Şeffaf arka planlı PNG/WebP, önü sağa bakan yan görünüm. Çıkışta hafifçe şaha kalkar."
-        />
+        {MOTO_ENABLED && (
+          <ImageSettingForm
+            slot="pit_moto_image"
+            imageId={settings.pit_moto_image || null}
+            title="Motosiklet fotoğrafı"
+            aspect="aspect-[5/3]"
+            contain
+            hint="Şeffaf arka planlı PNG/WebP, önü sağa bakan yan görünüm. Çıkışta hafifçe şaha kalkar."
+          />
+        )}
         <ImageSettingForm
           slot="pit_car_image"
           imageId={settings.pit_car_image || null}

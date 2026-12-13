@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { crud } from "./crud";
 import { query } from "./db";
 import type { Discipline } from "./drivers";
+import { showDiscipline } from "./features";
 
 /**
  * Athletes we follow: real riders and drivers who are NOT members of our team.
@@ -60,7 +61,7 @@ async function cachedAthletes(lang: Locale): Promise<PublicAthlete[]> {
 
 export async function getAthletes(lang: Locale) {
   await connection();
-  return cachedAthletes(lang);
+  return (await cachedAthletes(lang)).filter((a) => showDiscipline(a.discipline));
 }
 
 export const athletes = crud<AthleteRow, AthleteInput>({

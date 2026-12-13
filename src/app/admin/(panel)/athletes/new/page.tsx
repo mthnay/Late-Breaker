@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import AthleteForm from "@/components/admin/AthleteForm";
 import { BackLink } from "@/components/admin/ContentList";
 import { requireAdmin } from "@/lib/auth";
+import { MOTO_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Yeni sporcu" };
 
@@ -16,7 +17,7 @@ export default async function NewAthletePage() {
           slug: "",
           name: "",
           nationality: "TR",
-          discipline: "moto",
+          discipline: MOTO_ENABLED ? "moto" : "auto",
           series: "",
           team_name: "",
           number: null,
