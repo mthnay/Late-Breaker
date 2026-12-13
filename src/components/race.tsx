@@ -40,7 +40,7 @@ export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow?: str
   return (
     <section data-scroll="leave" className="relative isolate overflow-hidden border-b border-white/[0.06] bg-carbon-950 pt-36 pb-16 sm:pt-44 sm:pb-20">
       <div className="carbon absolute inset-0 -z-10 opacity-70" aria-hidden />
-      <div className="absolute -top-40 -right-40 -z-10 size-[36rem] rounded-full bg-brand-600/20 blur-[120px]" aria-hidden />
+      <div className="absolute -top-64 -right-64 -z-10 size-[52rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brand-600)_20%,transparent),transparent)]" aria-hidden />
       <SpeedLines />
       <div className="scene-hero-content container-page">
         {eyebrow && <p className="eyebrow animate-rise">{eyebrow}</p>}

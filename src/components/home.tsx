@@ -71,7 +71,7 @@ export function Hero({ lang, dict, children }: P & { children?: React.ReactNode 
         <HeroImage />
       </Suspense>
       <div className="carbon absolute inset-0 -z-10 opacity-80" aria-hidden />
-      <div className="absolute top-1/3 -left-1/4 -z-10 size-[60rem] rounded-full bg-brand-600/25 blur-[160px]" aria-hidden />
+      <div className="absolute top-1/4 -left-1/3 -z-10 size-[80rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brand-600)_25%,transparent),transparent)]" aria-hidden />
       <div
         className="scene-hero-slab absolute inset-y-0 right-[-10%] -z-10 hidden w-[55%] -skew-x-[16deg] bg-gradient-to-b from-brand-600/90 to-brand-700/60 lg:block"
         style={{ animation: "wipe 1.1s cubic-bezier(.7,0,.2,1) .15s both" }}
@@ -136,7 +136,7 @@ export async function NextEventPanel({ lang, dict }: P) {
   const next = upcoming[0];
   if (!next) return null;
   return (
-    <div className="relative bg-ink/70 p-6 ring-1 ring-white/10 backdrop-blur-md sm:p-8">
+    <div className="relative bg-ink/85 p-6 ring-1 ring-white/10 sm:p-8">
       <span className="absolute -top-px left-0 h-1 w-24 bg-brand-600" aria-hidden />
       <p className="flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-white/60 uppercase">
         <LiveDot className="size-2" />
@@ -397,7 +397,7 @@ export async function AcademySection({ lang, dict }: P) {
   const h = dict.home;
   return (
     <section className="relative isolate overflow-hidden bg-ink py-24">
-      <div className="absolute right-0 bottom-0 -z-10 size-[40rem] translate-x-1/3 translate-y-1/3 rounded-full bg-brand-600/15 blur-[140px]" aria-hidden />
+      <div className="absolute right-0 bottom-0 -z-10 size-[56rem] translate-x-1/3 translate-y-1/3 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brand-600)_15%,transparent),transparent)]" aria-hidden />
       <div className="container-page grid gap-12 lg:grid-cols-[1fr_2fr]">
         <div data-reveal="left" className="lg:sticky lg:top-[calc(var(--header-offset)+3rem)] lg:self-start lg:transition-[top] lg:duration-500">
           <p className="eyebrow">{h.academyEyebrow}</p>

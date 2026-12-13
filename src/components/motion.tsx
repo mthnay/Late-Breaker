@@ -5,7 +5,7 @@ import { Arrow, LiveDot } from "./icons";
 
 /**
  * Scroll-linked scenes (Apple-style): writes the scroll progress of every [data-scroll]
- * element into its --p custom property (0 → 1), and the page's into --page-p on <html>.
+ * element into its --p custom property (0 → 1), and the page's into --page-p on [data-page-progress] elements.
  * CSS turns --p into motion (wheels turning, tyre marks, vehicles driving through).
  *   data-scroll="view"  (default) 0 when the top enters at the bottom, 1 when the bottom leaves at the top
  *   data-scroll="pin"   for tall sections with a sticky stage: 0 at the top, 1 when the end reaches the bottom
@@ -35,15 +35,27 @@ export function ScrollScenes() {
       return Math.min(1, Math.max(0, p));
     };
 
+    // Last value written per element: unchanged values are not written again (each write restyles the element's subtree).
+    const written = new WeakMap<Element, string>();
+    const write = (el: HTMLElement, name: string, value: string) => {
+      if (written.get(el) === name + value) return;
+      written.set(el, name + value);
+      el.style.setProperty(name, value);
+    };
     const update = () => {
       frame = 0;
       const vh = innerHeight;
       const max = root.scrollHeight - vh;
-      root.style.setProperty("--page-p", (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(4));
+      // Read every position first, then write: mixing the two makes the browser lay out the page once per element.
+      const next: [HTMLElement, string][] = [];
       for (const el of visible) {
         if (!el.isConnected) visible.delete(el);
-        else el.style.setProperty("--p", progress(el, vh).toFixed(4));
+        else next.push([el, progress(el, vh).toFixed(3)]);
       }
+      // The page progress goes only to the few elements that show it, not to <html> (that would restyle the whole page).
+      const page = (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(3);
+      document.querySelectorAll<HTMLElement>("[data-page-progress]").forEach((el) => write(el, "--page-p", page));
+      for (const [el, p] of next) write(el, "--p", p);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -56,7 +68,7 @@ export function ScrollScenes() {
           if (e.isIntersecting) visible.add(el);
           else {
             // Leave it at its end state so it does not stop half-way when scrolled past quickly.
-            el.style.setProperty("--p", progress(el, innerHeight).toFixed(4));
+            write(el, "--p", progress(el, innerHeight).toFixed(3));
             visible.delete(el);
           }
         }
@@ -68,7 +80,7 @@ export function ScrollScenes() {
       document.querySelectorAll<HTMLElement>("[data-scroll]").forEach((el) => {
         if (tracked.has(el)) return;
         tracked.add(el);
-        el.style.setProperty("--p", progress(el, innerHeight).toFixed(4));
+        write(el, "--p", progress(el, innerHeight).toFixed(3));
         io.observe(el);
       });
     scan();
@@ -294,13 +306,13 @@ export function BackToTop({ label }: { label: string }) {
         // Keyboard users land at the top of the page too.
         document.querySelector<HTMLElement>("header a")?.focus({ preventScroll: true });
       }}
-      className={`group fixed right-4 bottom-4 z-40 grid size-12 place-items-center rounded-full bg-carbon-900/85 text-white shadow-xl ring-1 ring-white/10 backdrop-blur-md transition duration-300 hover:bg-brand-600 hover:text-snow sm:right-6 sm:bottom-6 ${
+      className={`group fixed right-4 bottom-4 z-40 grid size-12 place-items-center rounded-full bg-carbon-900/95 text-white shadow-xl ring-1 ring-white/10 transition duration-300 hover:bg-brand-600 hover:text-snow sm:right-6 sm:bottom-6 ${
         shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >
       <svg viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90" aria-hidden>
         <circle cx="24" cy="24" r="22.5" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="2" />
-        <circle className="back-to-top-ring text-brand-500 group-hover:text-snow" cx="24" cy="24" r="22.5" fill="none" stroke="currentColor" strokeWidth="2" pathLength={1} />
+        <circle data-page-progress className="back-to-top-ring text-brand-500 group-hover:text-snow" cx="24" cy="24" r="22.5" fill="none" stroke="currentColor" strokeWidth="2" pathLength={1} />
       </svg>
       <Arrow dir="up" className="size-5" />
     </button>

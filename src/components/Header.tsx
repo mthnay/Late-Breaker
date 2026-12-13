@@ -100,17 +100,17 @@ function HeaderView({
     <header
       // Keyboard focus inside the header brings it back.
       onFocusCapture={() => setAway(false)}
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${hidden ? "-translate-y-full" : ""} ${
-        // No backdrop-filter while the menu is open: it would trap the fixed full-screen menu inside the header.
+      className={`fixed inset-x-0 top-0 z-50 transition-[translate,background-color,box-shadow] duration-500 ${hidden ? "-translate-y-full" : ""} ${
+        // No backdrop-filter at all: blurring what scrolls under a fixed bar costs a repaint every frame on phones.
         open || menuShown
           ? "bg-ink"
           : scrolled
-            ? "bg-ink/90 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-xl"
+            ? "bg-ink/95 shadow-[0_1px_0_rgb(255_255_255/0.06)]"
             : "bg-gradient-to-b from-ink/80 to-transparent"
       }`}
     >
       <div
-        className={`container-page relative z-10 flex items-center justify-between gap-4 transition-all duration-500 ${scrolled ? "h-16" : "h-20"}`}
+        className={`container-page relative z-10 flex items-center justify-between gap-4 transition-[height] duration-500 ${scrolled ? "h-16" : "h-20"}`}
       >
         <Link href={`/${lang}`} aria-label="Late Breaker">
           <Logo />
@@ -237,6 +237,7 @@ function HeaderView({
       {/* Page scroll progress (set by ScrollScenes) */}
       <span
         aria-hidden
+        data-page-progress
         className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-brand-700 to-brand-500"
         style={{ transform: "scaleX(var(--page-p, 0))" }}
       />

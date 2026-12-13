@@ -57,7 +57,7 @@ export default async function F1CircuitPage({ params }: PageProps<"/[lang]/f1/ci
     <>
       <section className="relative isolate overflow-hidden border-b border-white/[0.06] bg-carbon-950 pt-36 pb-12 sm:pt-44">
         <div className="carbon absolute inset-0 -z-10 opacity-60" aria-hidden />
-        <div className="absolute -top-40 -right-40 -z-10 size-[36rem] rounded-full bg-brand-600/20 blur-[120px]" aria-hidden />
+        <div className="absolute -top-64 -right-64 -z-10 size-[52rem] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brand-600)_20%,transparent),transparent)]" aria-hidden />
         <div className="container-page grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <p className="eyebrow animate-rise">

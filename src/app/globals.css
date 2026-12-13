@@ -507,7 +507,7 @@ html.intro-go .start-lights-pod span {
   }
 }
 
-/* ---------- Page transitions (template.tsx): old page slides out, new one wipes in diagonally ---------- */
+/* ---------- Page transitions (template.tsx): old page slides out, new one slides in (compositor-only properties) ---------- */
 ::view-transition {
   pointer-events: none;
 }
@@ -515,23 +515,20 @@ html.intro-go .start-lights-pod span {
   animation: page-out 200ms cubic-bezier(0.7, 0, 0.2, 1) both;
 }
 ::view-transition-new(.page-enter) {
-  animation: page-in 560ms cubic-bezier(0.7, 0, 0.2, 1) both;
+  animation: page-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @keyframes page-out {
+  /* opacity and translate only: a full-page blur is far too slow on phones */
   to {
     opacity: 0;
     translate: -48px 0;
-    filter: blur(6px);
   }
 }
 @keyframes page-in {
+  /* opacity and translate only, so the compositor runs it even while the new page is still rendering */
   from {
-    clip-path: polygon(110% 0, 125% 0, 110% 100%, 95% 100%);
-    translate: 40px 0;
-  }
-  to {
-    clip-path: polygon(-25% 0, 125% 0, 110% 100%, -40% 100%);
-    translate: 0 0;
+    opacity: 0;
+    translate: 56px 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -619,15 +616,14 @@ html.intro-go .start-lights-pod span {
   }
 }
 @keyframes letter-in {
+  /* no blur: a filter on every letter is one of the most expensive things a page can animate */
   from {
     opacity: 0;
     transform: translateY(0.5em) rotate(8deg) skewX(-10deg);
-    filter: blur(12px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 @keyframes appear {
@@ -1335,76 +1331,177 @@ html.intro-go .start-lights-pod span {
 }
 
 /* ---------- F1 drivers reel (components/driver-reel.tsx) ----------
-   Every .reel-scene drives two numbers from its own trip through the viewport (scroll-driven animations):
-   --rp 0 → 1 while it crosses the screen, --re 0 → 1 (eased) as it comes in. The defaults show every scene
-   finished, so browsers without scroll timelines, and reduced motion, get the still poster. */
-@property --rp {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.5;
-}
-@property --re {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 1;
-}
-@keyframes reel-p {
-  from {
-    --rp: 0;
-  }
-  to {
-    --rp: 1;
-  }
-}
-@keyframes reel-e {
-  from {
-    --re: 0;
-  }
-  to {
-    --re: 1;
-  }
-}
+   Each .reel-scene is a named view timeline; its layers run their own keyframes on it. Only translate,
+   scale, rotate and opacity move, so the browser runs the motion on the compositor (no restyle per frame).
+   Without scroll timelines, or with reduced motion, the scenes are simply shown finished. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reel-scene {
-      animation:
-        reel-p linear both,
-        reel-e cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      animation-timeline: view(), view();
-      animation-range:
-        cover 0% cover 100%,
-        entry 0% cover 55%;
+      view-timeline: --reel block;
+    }
+    .reel-letters,
+    .reel-arc,
+    .reel-streak,
+    .reel-tile,
+    .reel-title {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --reel;
+      animation-range: cover 0% cover 100%;
+    }
+    .reel-letters {
+      animation-name: reel-letters;
+    }
+    .reel-arc {
+      animation-name: reel-arc;
+    }
+    .reel-streak {
+      animation-name: reel-streak;
+    }
+    .reel-tile {
+      animation-name: reel-tile;
+    }
+    .reel-title {
+      animation-name: reel-title;
+    }
+    .reel-photo,
+    .reel-tag {
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: --reel;
+      animation-range: cover 0% cover 100%;
+    }
+    .reel-photo {
+      animation-name: reel-photo;
+    }
+    .reel-scene[data-flip] .reel-photo {
+      animation-name: reel-photo-flip;
+    }
+    .reel-scene[data-flip] .reel-letters {
+      animation-name: reel-letters-flip;
+    }
+    .reel-scene[data-flip] .reel-streak {
+      animation-name: reel-streak-flip;
+    }
+    .reel-tag {
+      animation-name: reel-tag;
     }
   }
 }
-.reel-scene {
-  --rx: max(0, calc((var(--rp) - 0.8) * 5));
+@keyframes reel-letters {
+  from {
+    translate: 17% 0;
+  }
+  to {
+    translate: -17% 0;
+  }
 }
-.reel-letters {
-  translate: calc((0.5 - var(--rp)) * 34% * var(--dir, 1)) 0;
+@keyframes reel-letters-flip {
+  from {
+    translate: -17% 0;
+  }
+  to {
+    translate: 17% 0;
+  }
 }
-.reel-arc {
-  rotate: calc((var(--rp) - 0.5) * 36deg * var(--dir, 1));
-  scale: calc(0.75 + var(--re) * 0.25);
+@keyframes reel-arc {
+  from {
+    rotate: -18deg;
+    scale: 0.8;
+  }
+  to {
+    rotate: 18deg;
+    scale: 1;
+  }
 }
-.reel-streak {
-  translate: calc((0.5 - var(--rp)) * 120% * var(--dir, 1)) 0;
-  opacity: calc(var(--re) * 0.9);
+@keyframes reel-streak {
+  from {
+    translate: 60% 0;
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  to {
+    translate: -60% 0;
+  }
 }
-.reel-photo {
-  filter: blur(calc((1 - var(--re)) * 18px + var(--rx) * 14px));
-  opacity: calc(0.15 + var(--re) * 0.85 - var(--rx) * 0.5);
-  translate: calc((1 - var(--re)) * 22% * var(--dir, 1)) calc((1 - var(--re)) * 5%);
-  scale: calc(1.18 - var(--re) * 0.18 + var(--rx) * 0.06);
+@keyframes reel-streak-flip {
+  from {
+    translate: -60% 0;
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  to {
+    translate: 60% 0;
+  }
 }
-.reel-tag {
-  translate: 0 calc((1 - var(--re)) * 140%);
+/* cover 0% = the scene's top enters at the bottom; ~40% = in place; from ~82% it fades as it leaves */
+@keyframes reel-photo {
+  0% {
+    opacity: 0;
+    translate: 22% 5%;
+    scale: 1.18;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  40%,
+  82% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  100% {
+    opacity: 0.35;
+    translate: 0 0;
+    scale: 1.05;
+  }
 }
-.reel-tile {
-  translate: calc((var(--rp) - 0.5) * var(--kx, 0) * 1px) calc((var(--rp) - 0.5) * var(--ky, 0) * 1px);
+@keyframes reel-photo-flip {
+  0% {
+    opacity: 0;
+    translate: -22% 5%;
+    scale: 1.18;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  40%,
+  82% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  100% {
+    opacity: 0.35;
+    translate: 0 0;
+    scale: 1.05;
+  }
 }
-.reel-title {
-  translate: 0 calc((var(--rp) - 0.5) * 60px);
+@keyframes reel-tag {
+  0% {
+    translate: 0 140%;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  40%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes reel-tile {
+  from {
+    translate: calc(var(--kx, 0) * -0.5px) calc(var(--ky, 0) * -0.5px);
+  }
+  to {
+    translate: calc(var(--kx, 0) * 0.5px) calc(var(--ky, 0) * 0.5px);
+  }
+}
+@keyframes reel-title {
+  from {
+    translate: 0 -30px;
+  }
+  to {
+    translate: 0 30px;
+  }
 }
 
 /* ---------- Team car livery (components/team-car.tsx): the red paint takes the picked team's colour ---------- */

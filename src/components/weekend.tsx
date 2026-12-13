@@ -24,7 +24,7 @@ export function SeriesNav({ lang, dict, active }: { lang: Locale; dict: Dictiona
   ] as const;
   const shown = tabs.filter(([key]) => MOTO_ENABLED || key !== "riders");
   return (
-    <nav aria-label={dict.nav.calendar} className="sticky top-(--header-offset) z-30 border-b border-white/[0.07] bg-carbon-950/85 backdrop-blur-md transition-[top] duration-500">
+    <nav aria-label={dict.nav.calendar} className="sticky top-(--header-offset) z-30 border-b border-white/[0.07] bg-carbon-950/95 transition-[top] duration-500">
       <div className="container-page flex gap-1 overflow-x-auto [scrollbar-width:none]">
         {shown.map(([key, label]) => (
           <Link

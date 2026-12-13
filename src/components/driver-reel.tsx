@@ -15,7 +15,7 @@ import { countryName, fill } from "./f1";
  * driver on a team-coloured stage (huge surname letters, white arcs, speed streaks) where the photo
  * slides in and sharpens as you scroll, with the driver's text and this season's races beside it.
  * Photos are only the ones the editors uploaded (with a credit); everyone else gets a helmet silhouette.
- * The motion is pure CSS (scroll-driven animations on `.reel-scene`, see globals.css): no JavaScript.
+ * The motion is pure CSS (scroll-driven animations on each `.reel-scene`'s view timeline, see globals.css): no JavaScript.
  */
 
 export type ReelDriver = { driver: F1GridDriver; note: F1DriverNote | null };
@@ -111,7 +111,7 @@ function ReelPoster({ list, season, dict }: { list: ReelDriver[]; season: number
 /** Quick links to each scene: the reel is long. */
 function JumpStrip({ list, dict }: { list: ReelDriver[]; dict: Dictionary }) {
   return (
-    <nav aria-label={dict.f1.reelJump} className="sticky top-[calc(var(--header-offset)+3rem)] z-20 border-b border-white/[0.06] bg-carbon-950/85 backdrop-blur-md transition-[top] duration-500">
+    <nav aria-label={dict.f1.reelJump} className="sticky top-[calc(var(--header-offset)+3rem)] z-20 border-b border-white/[0.06] bg-carbon-950/95 transition-[top] duration-500">
       <div className="container-page flex gap-1.5 overflow-x-auto py-2.5 [scrollbar-width:none]">
         {list.map(({ driver: d }) => (
           <a
@@ -152,7 +152,8 @@ function Scene({ item, index, season, lang, dict, now }: { item: ReelDriver; ind
       id={`driver-${d.id}`}
      
       aria-labelledby={`driver-${d.id}-name`}
-      style={vars({ "--team": teamColor(d.teamId), "--dir": flip ? -1 : 1 })}
+      data-flip={flip ? "" : undefined}
+      style={vars({ "--team": teamColor(d.teamId) })}
       className="reel-scene relative isolate flex min-h-[100svh] scroll-mt-28 items-center overflow-hidden border-b border-white/[0.06] py-16 sm:py-20"
     >
       <div
