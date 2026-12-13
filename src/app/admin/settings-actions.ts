@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { LIVE_TAG } from "@/lib/live";
 import { sendTestEmail } from "@/lib/mailer";
 import { commitImage, discardImage, takeImage } from "@/lib/admin-form";
-import { SETTINGS_TAG, getSettingsFresh, saveSettings, setHeroImage } from "@/lib/settings";
+import { SETTINGS_TAG, getSettingsFresh, isImageSettingKey, saveSettings, setImageSetting } from "@/lib/settings";
 import { SETTING_KEYS, validateSettings, type SettingKey, type Settings } from "@/lib/settings-schema";
 
 export type SettingsFormState = {
@@ -44,18 +44,21 @@ export async function sendTestEmailAction(): Promise<TestEmailState> {
   return error ? { message: error } : { ok: true, message: `Test e-postası ${notify_email} adresine gönderildi.` };
 }
 
-export type HeroImageState = { error?: string; saved?: boolean; imageId?: string | null };
+export type ImageSettingState = { error?: string; saved?: boolean; imageId?: string | null };
 
-export async function saveHeroImageAction(_prev: HeroImageState, formData: FormData): Promise<HeroImageState> {
+/** Saves one photo setting; the form names it in the "slot" field and sends the file under that name. */
+export async function saveImageSettingAction(_prev: ImageSettingState, formData: FormData): Promise<ImageSettingState> {
   await requireAdmin("admin");
-  const previous = (await getSettingsFresh()).hero_image || null;
-  const image = await takeImage(formData, "hero", previous);
+  const slot = formData.get("slot");
+  if (!isImageSettingKey(slot)) return { error: "Geçersiz görsel alanı." };
+  const previous = (await getSettingsFresh())[slot] || null;
+  const image = await takeImage(formData, slot, previous);
   if ("error" in image) return { error: image.error, imageId: previous };
   try {
-    await setHeroImage(image.id);
+    await setImageSetting(slot, image.id);
   } catch (err) {
     await discardImage(previous, image.id);
-    console.error("[admin] save hero image failed", err);
+    console.error("[admin] save image setting failed", err);
     return { error: "Kaydedilemedi. Lütfen tekrar deneyin.", imageId: previous };
   }
   await commitImage(previous, image.id);

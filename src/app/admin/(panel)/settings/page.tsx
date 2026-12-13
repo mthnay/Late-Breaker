@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import RefreshLiveButton from "@/components/admin/RefreshLiveButton";
-import HeroImageForm from "@/components/admin/HeroImageForm";
+import ImageSettingForm from "@/components/admin/ImageSettingForm";
 import SettingsForm from "@/components/admin/SettingsForm";
 import TestEmailButton from "@/components/admin/TestEmailButton";
 import { requireAdmin } from "@/lib/auth";
@@ -23,8 +23,42 @@ export default async function SettingsPage() {
       <SettingsForm initial={settings} />
 
       <div className="mt-6">
-        <HeroImageForm imageId={settings.hero_image || null} />
+        <ImageSettingForm
+          slot="hero_image"
+          imageId={settings.hero_image || null}
+          title="Ana sayfa arka plan fotoğrafı"
+          aspect="aspect-video"
+          hint="Yatay, yüksek çözünürlüklü bir yarış/pist fotoğrafı. Sitede karartılarak metnin arkasında gösterilir. Boşsa grafik desen kullanılır."
+        />
       </div>
+
+      <section className="mt-6 space-y-6">
+        <div>
+          <h2 className="font-semibold">Ana sayfa sahnesi: motosiklet ve otomobil</h2>
+          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+            Ana sayfada kaydırdıkça ekrandan geçen motosiklet ve otomobil için gerçek fotoğraf. Fotoğraf yüklemezseniz çizim
+            kullanılır. En iyi sonuç için: <strong>arka planı şeffaf</strong> (PNG veya WebP),{" "}
+            <strong>yandan çekilmiş</strong>, <strong>önü sağa bakan</strong> ve kenarlarına yakın kırpılmış bir görsel. Yalnızca
+            kullanma hakkınız olan (kendi çektiğiniz, lisanslı ya da izinli) fotoğrafları yükleyin.
+          </p>
+        </div>
+        <ImageSettingForm
+          slot="pit_moto_image"
+          imageId={settings.pit_moto_image || null}
+          title="Motosiklet fotoğrafı"
+          aspect="aspect-[5/3]"
+          contain
+          hint="Şeffaf arka planlı PNG/WebP, önü sağa bakan yan görünüm. Çıkışta hafifçe şaha kalkar."
+        />
+        <ImageSettingForm
+          slot="pit_car_image"
+          imageId={settings.pit_car_image || null}
+          title="Otomobil fotoğrafı"
+          aspect="aspect-[8/3]"
+          contain
+          hint="Şeffaf arka planlı PNG/WebP, önü sağa bakan yan görünüm."
+        />
+      </section>
 
       <section className="mt-6 rounded-2xl bg-white p-6 ring-1 ring-slate-200">
         <h2 className="font-semibold">E-posta bildirimleri</h2>

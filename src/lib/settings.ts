@@ -6,11 +6,17 @@ import { SETTING_KEYS, type Settings } from "./settings-schema";
 
 export const SETTINGS_TAG = "settings";
 
-/** Settings plus values managed outside the settings form (e.g. the hero photo's media id). */
-export type SiteSettings = Settings & { hero_image: string };
+/** Photos managed outside the settings form, stored as media ids. */
+export const IMAGE_SETTING_KEYS = ["hero_image", "pit_moto_image", "pit_car_image"] as const;
+export type ImageSettingKey = (typeof IMAGE_SETTING_KEYS)[number];
+export const isImageSettingKey = (v: unknown): v is ImageSettingKey =>
+  typeof v === "string" && (IMAGE_SETTING_KEYS as readonly string[]).includes(v);
+
+/** Settings plus the photo media ids. */
+export type SiteSettings = Settings & Record<ImageSettingKey, string>;
 
 function withDefaults(stored: Partial<SiteSettings>): SiteSettings {
-  const s = Object.fromEntries([...SETTING_KEYS, "hero_image"].map((k) => [k, stored[k as keyof SiteSettings] ?? ""])) as SiteSettings;
+  const s = Object.fromEntries([...SETTING_KEYS, ...IMAGE_SETTING_KEYS].map((k) => [k, stored[k as keyof SiteSettings] ?? ""])) as SiteSettings;
   if (!s.contact_email) s.contact_email = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "";
   return s;
 }
@@ -54,15 +60,15 @@ export async function saveSettings(values: Settings) {
   );
 }
 
-/** Stores (or clears) the home page hero photo's media id. */
-export async function setHeroImage(id: string | null) {
+/** Stores (or clears) one of the photo settings (hero photo, pit lane bike / car). */
+export async function setImageSetting(key: ImageSettingKey, id: string | null) {
   if (id) {
     await query(
-      `INSERT INTO site_settings (key, value) VALUES ('hero_image', $1)
+      `INSERT INTO site_settings (key, value) VALUES ($1, $2)
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
-      [id],
+      [key, id],
     );
   } else {
-    await query("DELETE FROM site_settings WHERE key = 'hero_image'");
+    await query("DELETE FROM site_settings WHERE key = $1", [key]);
   }
 }

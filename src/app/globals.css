@@ -402,6 +402,10 @@ body {
 .scene-pit-car {
   order: 4;
 }
+/* An uploaded vehicle photo: a soft ground shadow so it sits on the road */
+.scene-pit-photo {
+  filter: drop-shadow(0 22px 16px rgb(0 0 0 / 0.4));
+}
 .scene-pit-dashes {
   background: repeating-linear-gradient(90deg, var(--color-white) 0 70px, transparent 70px 160px);
   opacity: 0.18;
@@ -476,6 +480,10 @@ body {
     /* Pulls a wheelie on the way out */
     transform-origin: 22% 96%;
     rotate: calc(var(--out) * -9deg);
+  }
+  /* A photo has no wheels to turn: a light road judder keeps it from looking pasted on */
+  .scene-pit-photo {
+    translate: 0 calc(sin(var(--p, 0) * 2400deg) * 1.5px);
   }
   .scene-pit-car {
     /* Rolls in while the bike is still leaving */

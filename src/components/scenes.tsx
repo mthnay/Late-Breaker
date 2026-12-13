@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { SpeedLines } from "./race";
 import { Arrow } from "./icons";
+import { load } from "@/lib/load";
+import { mediaImage } from "@/lib/media";
+import { getSettings, type ImageSettingKey } from "@/lib/settings";
 
 /*
  * Scroll-linked scenes. ScrollScenes (motion.tsx) writes each [data-scroll] element's
@@ -168,10 +172,18 @@ export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         ))}
 
         <div className="scene-pit-vehicle scene-pit-moto">
-          <Motorcycle className="w-[min(78vw,620px)]" />
+          <Suspense fallback={<Motorcycle className={MOTO_SIZE} />}>
+            <VehiclePhoto slot="pit_moto_image" className={MOTO_SIZE} sizes="(min-width: 800px) 620px, 78vw">
+              <Motorcycle className={MOTO_SIZE} />
+            </VehiclePhoto>
+          </Suspense>
         </div>
         <div className="scene-pit-vehicle scene-pit-car">
-          <RaceCar className="w-[min(92vw,780px)]" />
+          <Suspense fallback={<RaceCar className={CAR_SIZE} />}>
+            <VehiclePhoto slot="pit_car_image" className={CAR_SIZE} sizes="(min-width: 850px) 780px, 92vw">
+              <RaceCar className={CAR_SIZE} />
+            </VehiclePhoto>
+          </Suspense>
         </div>
 
         <div className="scene-pit-road absolute inset-x-0 bottom-0 -z-10 h-[16%] bg-white/[0.04]" aria-hidden>
@@ -180,6 +192,32 @@ export function PitLane({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </div>
       </div>
     </section>
+  );
+}
+
+const MOTO_SIZE = "w-[min(78vw,620px)]";
+const CAR_SIZE = "w-[min(92vw,780px)]";
+
+/**
+ * The photo uploaded in /admin/settings (a side view, facing right, ideally on a transparent
+ * background) in place of the drawing. It sits in the same moving wrapper, so the scene's motion
+ * is unchanged; without a photo, or if the settings cannot be read, the drawing stays.
+ */
+async function VehiclePhoto({ slot, className, sizes, children }: { slot: ImageSettingKey; className: string; sizes: string; children: ReactNode }) {
+  const settings = await load("pit-photo", getSettings, null);
+  const img = mediaImage(settings?.[slot] || null);
+  if (!img) return children;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- responsive variants come from /media
+    <img
+      src={img.src}
+      srcSet={img.srcSet}
+      sizes={sizes}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className={`scene-pit-photo h-auto max-h-[46svh] object-contain ${className}`}
+    />
   );
 }
 
