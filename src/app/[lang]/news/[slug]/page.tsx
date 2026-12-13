@@ -1,8 +1,9 @@
 import { AdSlot } from "@/components/ads";
+import { RichText } from "@/components/RichText";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { NewsCard, Paragraphs, SpeedLines } from "@/components/race";
+import { NewsCard, SpeedLines } from "@/components/race";
 import { Breadcrumbs } from "@/components/weekend";
 import { ShareBar, VideoFacade } from "@/components/weekend-client";
 import { alternatesFor, hasLocale } from "@/i18n/config";
@@ -84,7 +85,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug
           </div>
         )}
         <div className="container-page max-w-3xl py-16">
-          <Paragraphs text={post.body} />
+          <RichText text={post.body} />
           <AdSlot placement="article" lang={lang} dict={dict} className="mt-14" />
           <div className="mt-14 border-t border-white/10 pt-8">
             <ShareBar url={url} title={post.title} labels={dict.share} />

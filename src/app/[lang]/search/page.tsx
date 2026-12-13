@@ -1,3 +1,4 @@
+import { plainText } from "@/lib/post-format";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -143,7 +144,7 @@ async function Results({ lang, dict, searchParams }: { lang: Locale; dict: Dicti
           href: `/${lang}/news/${p.slug}`,
           title: p.title,
           meta: `${formatDay(p.published_at, lang)} · ${dict.categories[p.category]}`,
-          text: snippet(p.excerpt || p.body, terms),
+          text: snippet(p.excerpt || plainText(p.body), terms),
           score: rank(terms, p.title, p.excerpt, p.body, dict.categories[p.category]),
         })),
       ),

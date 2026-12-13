@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
+import { StatusBadge, ago } from "@/components/admin/news-ui";
+import { draftsBy, reviewQueue } from "@/lib/editorial";
 import { getDashboardCounts, latestNewRequests, latestRegistrations, upcomingEvents } from "@/lib/dashboard";
 import { formatDate, serviceLabel } from "@/lib/format";
 import { smtpConfigured } from "@/lib/mailer";
@@ -16,11 +18,13 @@ export default async function DashboardPage() {
   const me = await requireAdmin();
   const isAdmin = me.role === "admin";
   const settings = await getSettingsFresh();
-  const [counts, events, requests, regs] = await Promise.all([
+  const [counts, events, requests, regs, queue, drafts] = await Promise.all([
     getDashboardCounts(Number(settings.payment_days) || 3),
     upcomingEvents(),
     isAdmin ? latestNewRequests() : Promise.resolve([]),
     isAdmin ? latestRegistrations() : Promise.resolve([]),
+    reviewQueue(),
+    draftsBy(me.username),
   ]);
 
   const change = counts.viewsPrevWeek ? Math.round(((counts.viewsWeek - counts.viewsPrevWeek) / counts.viewsPrevWeek) * 100) : null;
@@ -31,6 +35,7 @@ export default async function DashboardPage() {
   if (isAdmin) {
     if (!smtpConfigured()) todo.push({ text: "SMTP ayarlı değil: bildirimler, kayıt e-postaları, hatırlatmalar ve bülten onayı gönderilemiyor.", href: "/admin/settings" });
     else if (!settings.notify_email) todo.push({ text: "Bildirim e-postası girilmemiş: yeni talep ve kayıtlardan haberiniz olmaz.", href: "/admin/settings" });
+    if (queue.length) todo.push({ text: `${queue.length} haber onayınızı bekliyor.`, href: "/admin/news?filter=review" });
     if (counts.overdueRegs) todo.push({ text: `${counts.overdueRegs} kaydın ödeme süresi geçti; ödemeyi kontrol edin ya da kaydı iptal edin.`, href: "/admin/registrations" });
   }
 
@@ -80,6 +85,37 @@ export default async function DashboardPage() {
       </dl>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
+        <Card title={isAdmin ? "Onay bekleyen haberler" : "Taslaklarım"} more={{ href: "/admin/news/new", label: "Yeni haber" }}>
+          {(isAdmin ? queue : drafts).length === 0 ? (
+            <Empty>{isAdmin ? "Onay bekleyen haber yok." : "Üzerinde çalıştığınız taslak yok. Bir şablon ya da yarış sonucundan yeni haber başlatın."}</Empty>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {isAdmin
+                ? queue.map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-4 py-3 text-sm">
+                      <Link href={`/admin/news/${p.id}`} className="min-w-0 truncate font-medium text-brand-700 hover:underline">
+                        {p.title_tr}
+                      </Link>
+                      <span className="shrink-0 text-slate-400">
+                        {p.updated_by || p.created_by}
+                        {p.submitted_at ? ` · ${ago(p.submitted_at)}` : ""}
+                      </span>
+                    </li>
+                  ))
+                : drafts.map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-4 py-3 text-sm">
+                      <Link href={`/admin/news/${p.id}`} className="min-w-0 truncate font-medium text-brand-700 hover:underline">
+                        {p.title_tr}
+                      </Link>
+                      <span className="flex shrink-0 items-center gap-2 text-slate-400">
+                        {ago(p.updated_at)} <StatusBadge status={p.status} publishedAt={p.updated_at} />
+                      </span>
+                    </li>
+                  ))}
+            </ul>
+          )}
+        </Card>
+
         <Card title="Yaklaşan etkinlikler" more={{ href: "/admin/events", label: "Takvim" }}>
           {events.length === 0 ? (
             <Empty>Yaklaşan etkinlik yok. Takvimden yeni bir etkinlik ekleyin.</Empty>

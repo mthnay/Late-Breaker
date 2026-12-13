@@ -41,6 +41,7 @@ export function slugify(s: string) {
     .replace(/ı/g, "i")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
+    .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);

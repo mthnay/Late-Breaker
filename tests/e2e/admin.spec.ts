@@ -22,7 +22,7 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator("main h1")).toContainText("Merhaba");
   await expect(page.locator("main", { hasText: "Merhaba" })).toContainText("Yeni talep");
-  for (const path of ["/admin/requests", "/admin/riders", "/admin/riders/new", "/admin/ads", "/admin/ads/new", "/admin/events", "/admin/news", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
+  for (const path of ["/admin/requests", "/admin/riders", "/admin/riders/new", "/admin/ads", "/admin/ads/new", "/admin/events", "/admin/news", "/admin/news/new", "/admin/news/new?blank=1", "/admin/news/templates", "/admin/news/templates/new", "/admin/gallery", "/admin/stats", "/admin/registrations", "/admin/settings", "/admin/users", "/admin/account"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("main h1")).toBeVisible();
@@ -56,6 +56,74 @@ test("panel pages open for an admin, editors are limited", async ({ page, browse
   await ctx.close();
 
   page.on("dialog", (d) => d.accept());
+  await page.goto("/admin/users");
+  await page.locator("main li", { hasText: name }).getByRole("button", { name: "Sil" }).click();
+  await expect(page.locator("main li", { hasText: name })).toHaveCount(0);
+});
+
+test("newsroom: an editor sends a post for review, an admin approves it", async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  const v = (sel: string) => `${sel} >> visible=true`;
+  await signIn(page, USER!, PASSWORD!);
+  await expect(page).toHaveURL(/\/admin$/);
+  const name = `e2e.writer.${Date.now() % 100000}`;
+  await page.goto("/admin/users");
+  await page.fill('main input[name="username"]', name);
+  await page.locator("main form").first().locator('select[name="role"]').selectOption("editor");
+  await page.click('main button:has-text("Kullanıcı ekle")');
+  const temp = (await page.locator("main code").first().textContent())!.trim();
+
+  const ctx = await browser.newContext();
+  const editor = await ctx.newPage();
+  await signIn(editor, name, temp);
+  await expect(editor).toHaveURL(/\/admin$/);
+
+  // A template keeps the post from being sent until its [PLACEHOLDERS] are filled.
+  await editor.goto("/admin/news/new");
+  await editor.getByRole("link", { name: /Hızlı sonuç/ }).click();
+  await expect(editor.locator(v('button[value="submit"]'))).toBeDisabled();
+  await expect(editor.locator(v("main aside"))).toContainText("doldurulmamış");
+
+  const title = `E2E haber ${Date.now() % 100000}: sporcumuz podyumda`;
+  await editor.fill(v('input[name="title_tr"]'), title);
+  await editor.fill(v('textarea[name="excerpt_tr"]'), "Hafta sonu yapılan yarışta sporcumuz ikinci sırayı alarak sezonun en iyi sonucunu elde etti.");
+  await editor.fill(v('textarea[name="body_tr"]'), "Zorlu bir yarış oldu.\n\n## Sonuç\n- 2. sıra");
+  await editor.click(v('button[role="tab"]:has-text("English")'));
+  await editor.fill(v('input[name="title_en"]'), `E2E post: our rider on the podium`);
+  await editor.fill(v('textarea[name="excerpt_en"]'), "Our rider finished second this weekend, the best result of the season so far for the team.");
+  await editor.fill(v('textarea[name="body_en"]'), "A tough race.\n\n## Result\n- P2");
+  await expect(editor.locator(v('button[value="submit"]'))).toBeEnabled();
+  await editor.click(v('button[value="submit"]'));
+  await editor.waitForURL(/saved=submit/);
+  const id = editor.url().match(/news\/(\d+)/)![1];
+  await expect(editor.locator(v("main"))).toContainText("Onay bekliyor");
+
+  // Not on the site until approved; the preview is for signed-in users only.
+  const anon = await (await browser.newContext()).newPage();
+  await anon.goto(`/tr/preview/news/${id}`);
+  await expect(anon.locator("body")).not.toContainText(title);
+
+  await page.goto(`/admin/news?filter=review`);
+  await expect(page.locator(v("main"))).toContainText(title);
+  await page.goto(`/admin/news/${id}`);
+  await page.fill(v('section input[name="note"]'), "Teşekkürler");
+  await page.click(v('button[value="approve"]'));
+  await page.waitForURL(/saved=approve/);
+  await expect(page.locator(v("main"))).toContainText("onaylayıp yayınladı");
+  const slug = await page.inputValue(v('input[name="slug"]'));
+  const res = await anon.goto(`/tr/news/${slug}`);
+  expect(res?.status()).toBe(200);
+  await expect(anon.locator("h1")).toContainText(title);
+
+  // Published posts are read-only for editors.
+  await editor.goto(`/admin/news/${id}`);
+  await expect(editor.locator(v('input[name="title_tr"]'))).toBeDisabled();
+  await ctx.close();
+
+  page.on("dialog", (d) => d.accept());
+  await page.goto(`/admin/news/${id}`);
+  await page.click(v('button:has-text("Haberi sil")'));
+  await page.waitForURL(/\/admin\/news$/);
   await page.goto("/admin/users");
   await page.locator("main li", { hasText: name }).getByRole("button", { name: "Sil" }).click();
   await expect(page.locator("main li", { hasText: name })).toHaveCount(0);

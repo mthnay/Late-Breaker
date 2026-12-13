@@ -36,10 +36,8 @@ import {
 import { GALLERY_TAG, addPhoto, albums, removePhoto, updatePhotos, type AlbumInput } from "@/lib/gallery";
 import { saveImage } from "@/lib/media";
 import { RIDERS_TAG, getRiderByMotoGPId, motoGPRiderInfo, riders, type RiderInput } from "@/lib/riders";
-import { POSTS_TAG, isPostCategory, posts, type PostInput } from "@/lib/posts";
 import { SPONSORS_TAG, isSponsorTier, packages, sponsors, type PackageInput, type SponsorInput } from "@/lib/sponsors";
 import { fromLocalInput } from "@/lib/time";
-import { parseVideo } from "@/lib/video";
 
 export type ContentFormState = {
   errors?: Record<string, string | undefined>;
@@ -60,60 +58,6 @@ const saveFailed = (err: unknown, what: string, values: Record<string, unknown>)
   console.error(`[admin] save ${what} failed`, err);
   return { errors: { form: "Kaydedilemedi. Lütfen tekrar deneyin." }, values };
 };
-
-/* ---------- News ---------- */
-
-export async function savePostAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
-  await requireAdmin();
-  const id = fd.get("id") ? Number(fd.get("id")) : null;
-  const existing = id ? await posts.get(id) : null;
-  if (id && !existing) return { errors: { form: "Haber bulunamadı." } };
-
-  const publishedRaw = text(fd, "published_at");
-  const published = fromLocalInput(publishedRaw);
-  const category = text(fd, "category");
-  const input: PostInput = {
-    slug: text(fd, "slug").toLowerCase(),
-    category: isPostCategory(category) ? category : "general",
-    published_at: published ?? new Date(),
-    image_id: existing?.image_id ?? null,
-    is_active: checked(fd, "is_active"),
-    is_featured: checked(fd, "is_featured"),
-    video_url: text(fd, "video_url"),
-    title_tr: text(fd, "title_tr"),
-    title_en: text(fd, "title_en"),
-    excerpt_tr: text(fd, "excerpt_tr"),
-    excerpt_en: text(fd, "excerpt_en"),
-    body_tr: text(fd, "body_tr"),
-    body_en: text(fd, "body_en"),
-  };
-  const values = { ...input, id, published_at: publishedRaw };
-
-  const errors: Errors = {};
-  checkSlug(errors, input.slug);
-  if (!published) errors.published_at = "Tarih ve saat seçin.";
-  checkLength(errors, input, ["title_tr", "title_en"], 2, 140);
-  checkLength(errors, input, ["excerpt_tr", "excerpt_en"], 10, 400);
-  if (input.video_url && !parseVideo(input.video_url)) errors.video_url = "YouTube veya Vimeo video bağlantısı girin.";
-  checkLength(errors, input, ["body_tr", "body_en"], 0, 20000);
-  if (hasErrors(errors)) return { errors, values };
-
-  const image = await takeImage(fd, "image", input.image_id);
-  if ("error" in image) return { errors: { image: image.error }, values };
-  const previous = input.image_id;
-  input.image_id = image.id;
-
-  try {
-    if (id) await posts.update(id, input);
-    else await posts.create(input);
-  } catch (err) {
-    await discardImage(previous, input.image_id);
-    return saveFailed(err, "post", values);
-  }
-  await commitImage(previous, input.image_id);
-  updateTag(POSTS_TAG);
-  redirect("/admin/news");
-}
 
 /* ---------- Riders / drivers ---------- */
 
@@ -746,7 +690,6 @@ export async function saveAdAction(_prev: ContentFormState, fd: FormData): Promi
 /* ---------- Shared list actions (publish/hide, delete) ---------- */
 
 const ENTITIES = {
-  posts: { repo: posts, tag: POSTS_TAG, path: "/admin/news" },
   drivers: { repo: drivers, tag: DRIVERS_TAG, path: "/admin/team" },
   events: { repo: events, tag: EVENTS_TAG, path: "/admin/events" },
   sponsors: { repo: sponsors, tag: SPONSORS_TAG, path: "/admin/sponsors" },

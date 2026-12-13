@@ -177,7 +177,10 @@ npm run dev                   # http://localhost:3000
 | `events` | Takvim: yarış, pist günü, eğitim (tarih, pist, branş, kayıt bağlantısı, TR/EN metinler, görsel) |
 | `results` | Etkinlik sonuçları (sporcu veya isim, takım, sınıf, sıra, DNF/DNS/DSQ, süre, puan) |
 | `drivers` | Takım sporcuları (numara, branş, araç, ülke, TR/EN rol ve biyografi, fotoğraf) |
-| `posts` | Haberler (kategori, yayın tarihi, manşet, TR/EN metinler, kapak görseli) |
+| `posts` | Haberler (durum: `draft` taslak, `review` onay bekliyor, `published` yayında; kategori, yayın tarihi, manşet, TR/EN metinler, kapak görseli, yazan/düzenleyen/onaylayan) |
+| `post_notes` | Haber geçmişi ve ekip notları (oluşturuldu, onaya gönderildi, onaylandı, düzeltme istendi, yayından kaldırıldı, eski sürüm geri yüklendi) |
+| `post_revisions` | Haberlerin eski sürümleri (her kayıtta önceki metin; haber başına son 30) |
+| `post_templates` | Haber şablonları (8 hazır şablonla gelir, panelden değiştirilebilir) |
 | `services` | Akademi programları (TR/EN başlık, özet, içerik, fiyat etiketi, ikon, sıra) |
 | `sponsors` | Sponsorlar (seviye, logo, bağlantı, sıra) |
 | `athletes` | Takip edilen sporcular, takım dışı (seri, takım, not, kaynak, kontrol tarihi) |
@@ -299,6 +302,21 @@ Aynı hata 30 dakikada en fazla bir kez bildirilir. Toplamda saatte en fazla 10 
 - Aralık: 1–5 dakika. Uyarı e-postasını telefonunuza gelecek bir adrese yönlendirin.
 
 Render, `render.yaml`'daki `healthCheckPath` ile aynı adresi kullanır: yeni bir sürüm sağlıklı yanıt vermezse eski sürüm çalışmaya devam eder.
+
+## Haber masası
+
+Panel → Haberler. Haberler artık üç durumdan geçer: **Taslak → Onay bekliyor → Yayında** (yayın tarihi ileride olanlar "Zamanlanmış" görünür ve o saatte kendiliğinden yayına girer). Liste durum sekmeleri, arama, kategori ve "yalnızca benimkiler" filtresiyle açılır; her satırda yazar, son değişiklik, son 30 günün görüntülenmesi ve not sayısı görünür.
+
+- **Yeni haber üç yoldan başlar:** boş sayfa, şablon ya da takvimden otomatik taslak. Geçmiş bir yarış seçilirse **yarış raporu** (başlık takımımızın en iyi sonucundan, takımımızın sonuçları, sınıf sınıf ilk üç, etkinlik bağlantısı), yaklaşan bir etkinlik seçilirse **ön bakış** (pist bilgisi, seans programı Türkiye saatiyle, yayın ve kayıt bilgisi) hazır gelir. Yalnızca insanın yazabileceği yerler (yarışın hikâyesi, sporcu sözleri) `[BÜYÜK HARF]` yer tutucu olarak kalır.
+- **Şablonlar:** Haberler → Şablonlar. Yarış raporu, ön bakış, hızlı sonuç, pist günü, akademi kayıtları, sponsor, yeni sporcu ve etkinlik özeti şablonları TR/EN hazır gelir. Değişebilir, silinebilir ya da bir haber "Şablon olarak kaydet" ile şablona çevrilebilir.
+- **Editör:** Türkçe/İngilizce sekmeleri, biçim araç çubuğu, Yaz/Önizle geçişi, kelime sayısı ve okuma süresi, başlık/özet karakter sayaçları, doldurulacak alan etiketleri (tıklayınca o yeri seçer), Google sonuç önizlemesi. Yazılanlar kaydedilene kadar tarayıcıda yedeklenir; sekme kapanırsa bir sonraki açılışta "Geri yükle" çıkar. Kısa ad (URL) yayınlanana kadar başlığı takip eder.
+- **Biçim:** paragrafları boş satırla ayırın; `## Ara başlık`, `- madde`, `1. numaralı madde`, `> alıntı`, `**kalın**`, `[bağlantı metni](https://…)` ya da site içi `[metin](/tr/calendar)`. Eski haberler düz paragraf olarak aynen görünür.
+- **Yayın öncesi kontrol:** eksik başlık/özet, doldurulmamış yer tutucu, geçersiz video bağlantısı, hatalı kısa ad gibi **engeller** düzeltilmeden haber onaya gönderilemez ve yayınlanamaz. Uzun başlık, kısa metin, çok uzun paragraf, eksik çeviri, kapak fotoğrafı yok, aynı başlıkta başka haber gibi durumlar **öneri** olarak gösterilir; tıklayınca ilgili alana gider.
+- **Roller:** editör taslak yazar ve **onaya gönderir** (Ayarlar'daki bildirim adresine e-posta gider, SMTP ayarlıysa); onay bekleyen haberini geri çekebilir. Yayındaki haberleri yalnızca yönetici değiştirir; editör o haberlere not yazabilir. Yönetici doğrudan yayınlar, onay bekleyenleri "Onayla" ya da notla "Düzeltme iste" ile karşılar, yayındakini yayından kaldırabilir. Özet sayfasında yöneticiye onay bekleyenler, editöre kendi taslakları görünür.
+- **Önizleme:** `/tr/preview/news/<id>` ve `/en/preview/news/<id>` taslağı sitedeki görünümüyle gösterir; yalnızca panele giriş yapmış kişiler açabilir, arama motorlarına kapalıdır.
+- **Notlar ve geçmiş:** her haberin altında kim ne zaman oluşturdu, gönderdi, onayladı yazar; ekip not bırakabilir. **Eski sürümler** listesinden önceki bir metin tek tıkla geri yüklenir (o anki metin de geçmişe kaydedilir). "Taslak kopyasını oluştur" haberi fotoğrafsız yeni bir taslak olarak çoğaltır.
+
+Bu özellik `013_editorial.sql` migration'ını gerektirir: sunucuda güncellemeden sonra `npm run db:migrate` çalıştırın. Mevcut haberler bozulmaz: yayındakiler "Yayında", gizli olanlar "Taslak" olur.
 
 ## Kullanıcılar ve roller
 

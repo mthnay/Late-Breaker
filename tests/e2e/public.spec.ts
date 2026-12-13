@@ -52,6 +52,7 @@ test.describe("machine-readable files", () => {
     const body = await (await request.get("/robots.txt")).text();
     expect(body).toContain("Disallow: /admin");
     expect(body).toContain("/tr/registration/");
+    expect(body).toContain("/tr/preview/");
   });
 
   test("sitemap lists both languages", async ({ request }) => {
