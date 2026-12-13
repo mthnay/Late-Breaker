@@ -6,6 +6,7 @@ import { SeriesNav } from "@/components/weekend";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { DISCIPLINES, getDrivers } from "@/lib/drivers";
+import { load } from "@/lib/load";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/team">): Promise<Metadata> {
   const { lang } = await params;
@@ -45,7 +46,7 @@ export default async function TeamPage({ params }: PageProps<"/[lang]/team">) {
 }
 
 async function Roster({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const drivers = await getDrivers(lang);
+  const drivers = await load("team", () => getDrivers(lang), []);
   if (drivers.length === 0) {
     return (
       <div className="container-page pb-20">

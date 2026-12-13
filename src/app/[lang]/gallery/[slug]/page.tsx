@@ -12,11 +12,12 @@ import { mediaUrl } from "@/lib/media";
 import { site } from "@/lib/site";
 import { formatDay } from "@/lib/time";
 import { Arrow } from "@/components/icons";
+import { load } from "@/lib/load";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/gallery/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
-  const found = await getAlbum(lang, slug);
+  const found = await getAlbum(lang, slug).catch(() => null);
   if (!found) return {};
   const img = found.album.cover ? mediaUrl(found.album.cover.media_id) : null;
   return {
@@ -30,7 +31,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/gallery/[s
 export default async function AlbumPage({ params }: PageProps<"/[lang]/gallery/[slug]">) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, found, all] = await Promise.all([getDictionary(lang), getAlbum(lang, slug), getAlbums(lang)]);
+  const [dict, found, all] = await Promise.all([
+    getDictionary(lang),
+    load("album", () => getAlbum(lang, slug), null),
+    load("albums", () => getAlbums(lang), []),
+  ]);
   if (!found) notFound();
   const { album, photos } = found;
   const t = dict.gallery;

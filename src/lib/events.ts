@@ -216,7 +216,11 @@ async function cachedEvents(locale: Locale): Promise<PublicEvent[]> {
 /** All published events (oldest first), split into upcoming and past at request time. */
 export async function getEvents(locale: Locale) {
   await connection();
-  const all = await cachedEvents(locale);
+  // Public pages show an empty calendar instead of an error page when the database is down.
+  const all = await cachedEvents(locale).catch((err) => {
+    console.error("[events] could not load events", err);
+    return [] as Awaited<ReturnType<typeof cachedEvents>>;
+  });
   const now = Date.now();
   return {
     all,

@@ -7,6 +7,7 @@ import { EmptyState, NewsCard, PageHero } from "@/components/race";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { POST_CATEGORIES, getPosts, isPostCategory } from "@/lib/posts";
+import { load } from "@/lib/load";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/news">): Promise<Metadata> {
   const { lang } = await params;
@@ -35,7 +36,7 @@ export default async function NewsPage({ params, searchParams }: PageProps<"/[la
 async function NewsList({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const c = (await searchParams).c;
   const category = isPostCategory(c) ? c : undefined;
-  const all = await getPosts(lang);
+  const all = await load("news", () => getPosts(lang), []);
   const posts = category ? all.filter((p) => p.category === category) : all;
   const used = new Set(all.map((p) => p.category));
 

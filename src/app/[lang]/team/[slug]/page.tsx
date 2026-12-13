@@ -11,6 +11,7 @@ import { getDriverResults } from "@/lib/events";
 import { iconPath } from "@/lib/icons";
 import { mediaUrl } from "@/lib/media";
 import { formatDay } from "@/lib/time";
+import { load } from "@/lib/load";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/team/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/team/[slug
 export default async function DriverPage({ params }: PageProps<"/[lang]/team/[slug]">) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, driver] = await Promise.all([getDictionary(lang), getDriver(lang, slug)]);
+  const [dict, driver] = await Promise.all([getDictionary(lang), load("driver", () => getDriver(lang, slug), null)]);
   if (!driver) notFound();
   const results = await getDriverResults(lang, driver.id);
   const t = dict.team;

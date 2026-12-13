@@ -9,6 +9,7 @@ import { SeriesNav } from "@/components/weekend";
 import { getEvents, getRoundPoints, getSeasons, getStandings, type RoundPoints, type StandingRow } from "@/lib/events";
 import { formatDay, seasonOf } from "@/lib/time";
 import { Arrow } from "@/components/icons";
+import { load } from "@/lib/load";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/results">): Promise<Metadata> {
   const { lang } = await params;
@@ -36,7 +37,7 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
 
 async function Standings({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const t = dict.results;
-  const seasons = await getSeasons();
+  const seasons = await load("seasons", () => getSeasons(), []);
   if (seasons.length === 0) return <EmptyState>{t.empty}</EmptyState>;
 
   const requested = Number((await searchParams).season);

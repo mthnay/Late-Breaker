@@ -5,6 +5,7 @@ import { CtaBanner, EmptyState, PageHero, ProgramCard } from "@/components/race"
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getActiveServices } from "@/lib/services";
+import { load } from "@/lib/load";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/academy">): Promise<Metadata> {
   const { lang } = await params;
@@ -70,7 +71,7 @@ export default async function AcademyPage({ params }: PageProps<"/[lang]/academy
 }
 
 async function Programs({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const programs = await getActiveServices(lang);
+  const programs = await load("programs", () => getActiveServices(lang), []);
   if (programs.length === 0) return <EmptyState>{dict.academy.empty}</EmptyState>;
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

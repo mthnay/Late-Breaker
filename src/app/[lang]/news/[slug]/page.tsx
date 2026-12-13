@@ -13,6 +13,7 @@ import { getPosts } from "@/lib/posts";
 import { site } from "@/lib/site";
 import { parseVideo } from "@/lib/video";
 import { formatDay } from "@/lib/time";
+import { load } from "@/lib/load";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/news/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/news/[slug
 export default async function PostPage({ params }: PageProps<"/[lang]/news/[slug]">) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
-  const [dict, posts] = await Promise.all([getDictionary(lang), getPosts(lang)]);
+  const [dict, posts] = await Promise.all([getDictionary(lang), load("news", () => getPosts(lang), [])]);
   const post = posts.find((p) => p.slug === slug);
   if (!post) notFound();
   const img = mediaUrl(post.image_id);
