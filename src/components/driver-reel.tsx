@@ -346,7 +346,14 @@ function Stage({ item, dict, flip }: { item: ReelDriver; dict: Dictionary; flip:
       </div>
       {note?.photo?.credit && (
         <figcaption className="mt-2 text-[11px] text-white/40">
-          {dict.f1.photoCredit}: {note.photo.credit}
+          {dict.f1.photoCredit}:{" "}
+          {note.photo.href ? (
+            <a href={note.photo.href} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-white/70">
+              {note.photo.credit}
+            </a>
+          ) : (
+            note.photo.credit
+          )}
         </figcaption>
       )}
     </figure>

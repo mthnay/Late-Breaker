@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Fragment, Suspense, type CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { faceOf, getDriverFaces } from "@/lib/driver-faces";
+import { teamColorByName } from "@/lib/f1-teams";
 import { getLiveSeries, type LiveSeries } from "@/lib/live";
 import { getEvents, getRecentPodiums } from "@/lib/events";
 import { iconPath } from "@/lib/icons";
@@ -12,6 +14,7 @@ import { getSettings } from "@/lib/settings";
 import { getSponsors } from "@/lib/sponsors";
 import { formatDay, formatTime } from "@/lib/time";
 import { nextRace } from "./live";
+import { DriverFace } from "./driver-face";
 import { LocalTime } from "./weekend-client";
 import { Countdown } from "./motion";
 import {
@@ -403,6 +406,7 @@ function WorldNextCard({ series, now, lang, dict, index }: { series: LiveSeries;
 export async function F1Standings({ lang, dict }: P) {
   const { data } = await getLiveSeries("f1");
   if (!data || data.drivers.length === 0) return null;
+  const faces = await getDriverFaces();
   const t = dict.live;
   const h = dict.home.f1;
   const tables = [
@@ -424,6 +428,15 @@ export async function F1Standings({ lang, dict }: P) {
                 {tb.rows.map((r, i) => (
                   <li key={r.name} className="flex items-center gap-4 border-b border-white/[0.06] px-6 py-3.5 last:border-0">
                     <span className={`w-7 font-display text-xl font-bold italic ${["text-gold", "text-silver", "text-bronze"][i] ?? "text-white/40"}`}>{r.pos}</span>
+                    {tb.driver && (
+                      <DriverFace
+                        src={faceOf(faces, r.name)?.src}
+                        credit={faceOf(faces, r.name)?.credit}
+                        code={r.name.split(" ").at(-1)?.slice(0, 3).toUpperCase() ?? ""}
+                        color={teamColorByName(r.team)}
+                        className="h-10 w-12"
+                      />
+                    )}
                     <span className="min-w-0 flex-1">
                       <span lang="en" className="block truncate font-semibold text-white">
                         {r.name} {tb.driver && flag(r.country)}
@@ -437,6 +450,7 @@ export async function F1Standings({ lang, dict }: P) {
             </div>
           ))}
         </div>
+        {Object.keys(faces).length > 0 && <p className="mt-4 text-[11px] text-white/35">{dict.f1.facesCredit}</p>}
       </div>
     </section>
   );

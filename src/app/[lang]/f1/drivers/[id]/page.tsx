@@ -22,10 +22,11 @@ import { SeriesNav } from "@/components/weekend";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { teamColor } from "@/lib/f1-teams";
-import { F1_DRIVER_ID_RE, getF1Notes, noteFor, type F1NoteRow } from "@/lib/f1-notes";
+import { F1_DRIVER_ID_RE, getF1Notes, noteFor, withPhoto, type F1NoteRow } from "@/lib/f1-notes";
 import { getHeadlines } from "@/lib/live";
 import { normName } from "@/lib/live/http";
 import { cachedF1Driver, type F1DriverProfile } from "@/lib/live/f1-drivers";
+import { cachedWikiPhotos } from "@/lib/live/wiki-photos";
 import { load, requestNow } from "@/lib/load";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/f1/drivers/[id]">): Promise<Metadata> {
@@ -58,7 +59,8 @@ async function Profile({ id, lang, dict }: { id: string; lang: Locale; dict: Dic
   // Unknown id → 404; the data source being down → a notice (the page comes back by itself).
   if (profile === null) notFound();
   if (profile === "unavailable") return <Unavailable lang={lang} dict={dict} />;
-  const note = noteFor(notes.get(id), lang);
+  const photos = profile.wikipedia ? await load(`f1:wiki-photo:${id}`, () => cachedWikiPhotos([profile.wikipedia!]), {}) : {};
+  const note = withPhoto(noteFor(notes.get(id), lang), photos[profile.wikipedia ?? ""]);
   const now = await requestNow();
   const { driver: d, career } = profile;
   const surname = normName(d.familyName);

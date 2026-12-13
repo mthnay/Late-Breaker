@@ -2,12 +2,23 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { DriverFace } from "./driver-face";
 import { Arrow, LiveDot } from "./icons";
 import { Countdown, useNow, type CountdownLabels } from "./motion";
 import { LocalTime } from "./weekend-client";
 
 export type NextBarSession = { label: string; start: string; end: string };
-export type NextBarRow = { pos: number; name: string; team: string; points: number; wins: number | null; color: string; code: string; flag: string };
+export type NextBarRow = {
+  pos: number;
+  name: string;
+  team: string;
+  points: number;
+  wins: number | null;
+  color: string;
+  code: string;
+  flag: string;
+  photo?: { src: string; credit: string };
+};
 
 export type NextBarData = {
   href: string;
@@ -44,6 +55,7 @@ export type NextBarLabels = {
   wins: string;
   points: string;
   team: string;
+  faces: string;
   all: string;
 };
 
@@ -344,13 +356,7 @@ function CenterDialog({
                     >
                       <span className={`font-display text-lg font-bold italic ${["text-gold", "text-silver", "text-bronze"][i] ?? "text-white/45"}`}>{r.pos}</span>
                       <span className="flex min-w-0 items-center gap-3">
-                        <span
-                          className="grid h-8 w-10 shrink-0 place-items-center bg-(--team) font-display text-[11px] font-bold tracking-wider text-ink italic"
-                          style={{ clipPath: "polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%)" }}
-                          aria-hidden
-                        >
-                          {r.code}
-                        </span>
+                        <DriverFace src={r.photo?.src} credit={r.photo?.credit} code={r.code} color={r.color} className="h-9 w-11" />
                         <span className="min-w-0">
                           <span lang="en" className="block truncate font-semibold">
                             {r.name} {r.flag}
@@ -363,6 +369,7 @@ function CenterDialog({
                     </li>
                   ))}
                 </ol>
+                {tab === "drivers" && data.drivers.some((r) => r.photo) && <p className="px-5 pb-2 text-[10px] text-white/35">{labels.faces}</p>}
                 <Link
                   href={`/${lang}/f1`}
                   onClick={close}

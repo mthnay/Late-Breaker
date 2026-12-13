@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { confirmSubscription, EMAIL_RE, subscribe, unsubscribe, type ConfirmResult } from "@/lib/newsletter";
 import { sendNewsletterConfirmation } from "@/lib/newsletter-mail";
+import { newsletterLeft } from "@/lib/members";
 import { rateLimit } from "@/lib/rate-limit";
 
 export type NewsletterState = { status?: "ok" | "invalid" | "consent" | "limited" | "error"; email?: string };
@@ -33,8 +34,11 @@ export async function subscribeAction(_prev: NewsletterState, fd: FormData): Pro
 export type UnsubscribeState = { done?: boolean; missing?: boolean };
 
 export async function unsubscribeAction(_prev: UnsubscribeState, fd: FormData): Promise<UnsubscribeState> {
-  const ok = await unsubscribe(String(fd.get("token") ?? ""));
-  return ok ? { done: true } : { missing: true };
+  const email = await unsubscribe(String(fd.get("token") ?? ""));
+  if (!email) return { missing: true };
+  // A member who leaves by the link has withdrawn the newsletter permission in their account too.
+  await newsletterLeft(email);
+  return { done: true };
 }
 
 export type ConfirmState = { result?: ConfirmResult };

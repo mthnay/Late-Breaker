@@ -7,9 +7,10 @@ import { EmptyState, PageHero } from "@/components/race";
 import { SeriesNav } from "@/components/weekend";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
-import { getF1Notes, noteFor, type F1NoteRow } from "@/lib/f1-notes";
+import { getF1Notes, noteFor, withPhoto, type F1NoteRow } from "@/lib/f1-notes";
 import { load, requestNow } from "@/lib/load";
 import { cachedF1Grid } from "@/lib/live/f1-drivers";
+import { cachedWikiPhotos } from "@/lib/live/wiki-photos";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/f1/drivers">): Promise<Metadata> {
   const { lang } = await params;
@@ -51,7 +52,8 @@ async function Drivers({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       </>
     );
   }
-  const list = grid.drivers.map((driver) => ({ driver, note: noteFor(notes.get(driver.id), lang) }));
+  const photos = await load("f1:wiki-photos", () => cachedWikiPhotos(grid.drivers.map((d) => d.wikipedia ?? "")), {});
+  const list = grid.drivers.map((driver) => ({ driver, note: withPhoto(noteFor(notes.get(driver.id), lang), photos[driver.wikipedia ?? ""]) }));
   return (
     <>
       <DriverReel list={list} season={grid.season} lang={lang} dict={dict} now={await requestNow()} nav={<Navs lang={lang} dict={dict} />} />

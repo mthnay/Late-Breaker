@@ -27,6 +27,8 @@ const LINKS: { href: string; label: string; roles?: Role[] }[] = [
   { href: "/admin/ads", label: "Reklamlar", roles: ["admin"] },
   { href: "/admin/stats", label: "İstatistikler" },
   { href: "/admin/newsletter", label: "Bülten", roles: ["admin"] },
+  { href: "/admin/members", label: "Üyeler", roles: ["admin"] },
+  { href: "/admin/bulletins", label: "Üye bülteni" },
   { href: "/admin/settings", label: "Ayarlar", roles: ["admin"] },
   { href: "/admin/legal", label: "Yasal metinler", roles: ["admin"] },
   { href: "/admin/users", label: "Kullanıcılar", roles: ["admin"] },

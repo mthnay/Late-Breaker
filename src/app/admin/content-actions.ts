@@ -37,6 +37,7 @@ import { CORNER_TAG, gossip, videos } from "@/lib/corner";
 import { PAPER_TAG, papers } from "@/lib/paper";
 import { QUIZ_TAG, quizDrivers, quizQuestions } from "@/lib/quiz-data";
 import { SERIES_TAG, seriesRepo } from "@/lib/series";
+import { BULLETINS_TAG, bulletinsRepo } from "@/lib/bulletins";
 import { F1_NOTES_TAG, f1CircuitNotes, f1Notes } from "@/lib/f1-notes";
 import { GALLERY_TAG, addPhoto, albums, removePhoto, updatePhotos, type AlbumInput } from "@/lib/gallery";
 import { saveImage } from "@/lib/media";
@@ -709,6 +710,7 @@ const ENTITIES = {
   videos: { repo: videos, tag: CORNER_TAG, path: "/admin/videos" },
   papers: { repo: papers, tag: PAPER_TAG, path: "/admin/papers" },
   series: { repo: seriesRepo, tag: SERIES_TAG, path: "/admin/series" },
+  bulletins: { repo: bulletinsRepo, tag: BULLETINS_TAG, path: "/admin/bulletins" },
   quizDrivers: { repo: quizDrivers, tag: QUIZ_TAG, path: "/admin/quiz" },
   quizQuestions: { repo: quizQuestions, tag: QUIZ_TAG, path: "/admin/quiz" },
 } as const;

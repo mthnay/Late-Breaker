@@ -157,7 +157,14 @@ export function DriverHero({ profile, note, lang, dict, now }: { profile: F1Driv
             <img src={note.photo.src} srcSet={note.photo.srcSet} sizes="256px" alt={d.name} className="aspect-[4/5] w-full object-cover" />
             {note.photo.credit && (
               <figcaption className="absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1 text-[10px] text-white/70">
-                {t.photoCredit}: {note.photo.credit}
+                {t.photoCredit}:{" "}
+                {note.photo.href ? (
+                  <a href={note.photo.href} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">
+                    {note.photo.credit}
+                  </a>
+                ) : (
+                  note.photo.credit
+                )}
               </figcaption>
             )}
           </figure>

@@ -67,11 +67,11 @@ export async function confirmSubscription(token: string): Promise<ConfirmResult>
   return rows[0].was ? "already" : "confirmed";
 }
 
-/** Removes the subscriber with this unsubscribe token. Returns false if no such token. */
-export async function unsubscribe(token: string) {
-  if (!UUID_RE.test(token)) return false;
-  const { rowCount } = await query("DELETE FROM newsletter_subscribers WHERE token = $1", [token]);
-  return (rowCount ?? 0) > 0;
+/** Removes the subscriber with this unsubscribe token. Returns their address, or null if no such token. */
+export async function unsubscribe(token: string): Promise<string | null> {
+  if (!UUID_RE.test(token)) return null;
+  const { rows } = await query<{ email: string }>("DELETE FROM newsletter_subscribers WHERE token = $1 RETURNING email", [token]);
+  return rows[0]?.email ?? null;
 }
 
 export async function isSubscribedToken(token: string) {

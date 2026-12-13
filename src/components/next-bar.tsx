@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getEvents } from "@/lib/events";
 import { getLiveSeries } from "@/lib/live";
+import { faceOf, getDriverFaces, type DriverFaces } from "@/lib/driver-faces";
 import { teamColorByName } from "@/lib/f1-teams";
 import type { LiveStanding } from "@/lib/live";
 import { load } from "@/lib/load";
@@ -17,7 +18,7 @@ import { flag } from "./race";
 const code = (name: string) => (name.trim().split(/\s+/).at(-1) ?? "").normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
 const teamCode = (name: string) => name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
 
-function rows(list: LiveStanding[], driver: boolean): NextBarRow[] {
+function rows(list: LiveStanding[], driver: boolean, faces?: DriverFaces): NextBarRow[] {
   return list.slice(0, 22).map((r) => ({
     pos: r.pos,
     name: r.name,
@@ -27,6 +28,7 @@ function rows(list: LiveStanding[], driver: boolean): NextBarRow[] {
     color: teamColorByName(driver ? r.team : r.name),
     code: driver ? code(r.name) : teamCode(r.name),
     flag: driver ? flag(r.country) : "",
+    photo: driver ? faceOf(faces, r.name) : undefined,
   }));
 }
 
@@ -35,9 +37,10 @@ async function nextBarData(lang: Locale, dict: Dictionary): Promise<NextBarData 
   const b = dict.nextBar;
   const { data, now } = await getLiveSeries("f1");
   const race = data ? nextRace(data, now) : null;
+  const faces = data ? await getDriverFaces() : {};
   const standings = {
     season: data?.standingsSeason ?? null,
-    drivers: data ? rows(data.drivers, true) : [],
+    drivers: data ? rows(data.drivers, true, faces) : [],
     teams: data ? rows(data.teams, false) : [],
   };
   if (race) {
@@ -89,5 +92,5 @@ async function nextBarData(lang: Locale, dict: Dictionary): Promise<NextBarData 
 export async function NextBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const data = await nextBarData(lang, dict);
   if (!data) return null;
-  return <NextBarView data={data} lang={lang} labels={{ ...dict.nextBar, drivers: dict.live.drivers, teams: dict.live.constructors, pos: dict.live.pos, wins: dict.live.wins, points: dict.live.points, team: dict.live.team, all: dict.live.allData }} countdown={dict.countdown} />;
+  return <NextBarView data={data} lang={lang} labels={{ ...dict.nextBar, drivers: dict.live.drivers, teams: dict.live.constructors, pos: dict.live.pos, wins: dict.live.wins, points: dict.live.points, team: dict.live.team, faces: dict.f1.facesCredit, all: dict.live.allData }} countdown={dict.countdown} />;
 }

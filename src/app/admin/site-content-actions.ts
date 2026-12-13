@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { checked, checkLength, int, isUniqueViolation, text } from "@/lib/admin-form";
 import { requireAdmin } from "@/lib/auth";
+import { BULLETINS_TAG, bulletinsRepo, type BulletinInput } from "@/lib/bulletins";
 import { SLUG_RE } from "@/lib/contact";
 import { LEGAL_KINDS, type LegalKind } from "@/lib/legal-format";
 import { LEGAL_TAG, saveLegalDoc, type LegalInput } from "@/lib/legal";
@@ -11,6 +12,7 @@ import { parseAnswers, parsePoints } from "@/lib/quiz";
 import { QUIZ_TAG, quizDrivers, quizQuestions, type QuizDriverInput, type QuizQuestionInput } from "@/lib/quiz-data";
 import { parseMatchWords } from "@/lib/series-format";
 import { SERIES_TAG, seriesRepo, type SeriesInput } from "@/lib/series";
+import { fromLocalInput } from "@/lib/time";
 import type { ContentFormState } from "./content-actions";
 
 /** Panel actions for content that used to live in the code: series, the F1 quiz and the legal pages. */
@@ -162,4 +164,43 @@ export async function saveLegalAction(_prev: LegalFormState, fd: FormData): Prom
   }
   updateTag(LEGAL_TAG);
   return { saved: true, values };
+}
+
+/* ---------- Members' bulletin ---------- */
+
+export async function saveBulletinAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  if (id && !(await bulletinsRepo.get(id))) return { errors: { form: "Sayı bulunamadı." } };
+  const when = text(fd, "published_at");
+  const published = fromLocalInput(when);
+  const input: BulletinInput = {
+    slug: text(fd, "slug").toLowerCase(),
+    title_tr: text(fd, "title_tr"),
+    title_en: text(fd, "title_en"),
+    summary_tr: text(fd, "summary_tr"),
+    summary_en: text(fd, "summary_en"),
+    body_tr: text(fd, "body_tr"),
+    body_en: text(fd, "body_en"),
+    published_at: published ?? new Date(),
+    is_active: checked(fd, "is_active"),
+  };
+  const values = { ...input, published_at: when, id };
+  const errors: Errors = {};
+  if (!SLUG_RE.test(input.slug) || input.slug.length > 80) errors.slug = "Sadece küçük harf, rakam ve tire kullanın (ör. bahreyn-oncesi).";
+  checkLength(errors, input, ["title_tr"], 1, 160);
+  checkLength(errors, input, ["title_en"], 0, 160);
+  checkLength(errors, input, ["summary_tr", "summary_en"], 0, 400);
+  checkLength(errors, input, ["body_tr"], 1, 50000);
+  checkLength(errors, input, ["body_en"], 0, 50000);
+  if (!published) errors.published_at = "Geçerli bir tarih ve saat seçin.";
+  if (hasErrors(errors)) return { errors, values };
+  try {
+    if (id) await bulletinsRepo.update(id, input);
+    else await bulletinsRepo.create(input);
+  } catch (err) {
+    return failed(err, "bulletin", values, "slug", "Bu kısa ad zaten kullanılıyor.");
+  }
+  updateTag(BULLETINS_TAG);
+  redirect("/admin/bulletins");
 }

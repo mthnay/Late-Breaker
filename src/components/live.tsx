@@ -1,3 +1,5 @@
+import { faceOf, type DriverFace, type DriverFaces } from "@/lib/driver-faces";
+import { DriverFace as Face } from "./driver-face";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
@@ -144,8 +146,14 @@ export function SeasonOverCard({ series, dict }: { series: LiveSeries; dict: Dic
   );
 }
 
+/** A podium finisher's face, only when there is a photo (the tiles stay compact otherwise). */
+function PodiumFace({ face, size }: { face: DriverFace | undefined; size: string }) {
+  if (!face) return null;
+  return <Face src={face.src} credit={face.credit} code="" color="rgb(255 255 255 / 0.1)" className={size} />;
+}
+
 /** Season calendar as a grid of round tiles. */
-export function RaceGrid({ series, lang, dict, now }: { series: LiveSeries; lang: Locale; dict: Dictionary; now: number }) {
+export function RaceGrid({ series, lang, dict, now, faces }: { series: LiveSeries; lang: Locale; dict: Dictionary; now: number; faces?: DriverFaces }) {
   const t = dict.live;
   if (series.races.length === 0) return <EmptyState>{t.noCalendar}</EmptyState>;
   const next = nextRace(series, now);
@@ -178,10 +186,16 @@ export function RaceGrid({ series, lang, dict, now }: { series: LiveSeries; lang
               </span>
               {r.winner ? (
                 <span lang="en" className="flex min-w-0 flex-col items-end gap-1 text-right">
-                  <span className="max-w-full truncate text-xs font-bold tracking-[0.12em] text-gold uppercase">🏆 {r.winner}</span>
+                  <span className="flex max-w-full items-center gap-1.5 text-xs font-bold tracking-[0.12em] text-gold uppercase">
+                    <PodiumFace face={faceOf(faces, r.winner)} size="h-6 w-7" />
+                    <span className="truncate">🏆 {r.winner}</span>
+                  </span>
                   {r.podium.map((name, p) => (
-                    <span key={name} className="max-w-full truncate text-[11px] text-white/55">
-                      <span className="font-bold tabular-nums text-white/40">{p + 2}.</span> {name}
+                    <span key={name} className="flex max-w-full items-center gap-1.5 text-[11px] text-white/55">
+                      <PodiumFace face={faceOf(faces, name)} size="h-5 w-6" />
+                      <span className="truncate">
+                        <span className="font-bold tabular-nums text-white/40">{p + 2}.</span> {name}
+                      </span>
                     </span>
                   ))}
                 </span>

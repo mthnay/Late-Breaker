@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/tr";
-import { SearchIcon } from "./icons";
+import { SearchIcon, UserIcon } from "./icons";
 import Logo from "./Logo";
 import { MOTO_ENABLED } from "@/lib/features";
 
@@ -143,6 +143,15 @@ function HeaderView({
           >
             <SearchIcon />
           </Link>
+          <Link
+            href={`/${lang}/account`}
+            aria-label={nav.account}
+            title={nav.account}
+            aria-current={pathname?.startsWith(`/${lang}/account`) ? "page" : undefined}
+            className="grid size-11 place-items-center text-white/70 transition hover:text-white aria-[current=page]:text-brand-500"
+          >
+            <UserIcon />
+          </Link>
           <div className="hidden items-center gap-3 xl:flex">
             <Link
               href={switchHref}
@@ -215,7 +224,7 @@ function HeaderView({
             </li>
           ))}
         </ul>
-        <div className="relative flex items-center justify-between gap-4">
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
           <Link
             href={switchHref}
             hrefLang={other}
@@ -226,6 +235,13 @@ function HeaderView({
             className="font-display text-lg font-bold tracking-widest text-white/60 italic"
           >
             {nav.switchLanguageLabel}
+          </Link>
+          <Link
+            href={`/${lang}/account`}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 font-display text-lg font-bold tracking-widest text-white/60 uppercase italic"
+          >
+            <UserIcon className="size-5" /> {nav.account}
           </Link>
           <a
             href={`/${lang}/newsletter`}

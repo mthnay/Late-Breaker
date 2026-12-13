@@ -53,6 +53,8 @@ export type F1GridDriver = {
   pos: number | null;
   points: number;
   wins: number;
+  /** The driver's Wikipedia article, as the data source gives it (used to find a freely licensed photo). */
+  wikipedia: string | null;
 };
 
 export type F1Grid = { season: number; round: number; drivers: F1GridDriver[] };
@@ -108,6 +110,7 @@ const fromStanding = (s: JStanding, i: number): F1GridDriver => {
     pos: /^\d+$/.test(s.positionText) ? Number(s.position ?? i + 1) : null,
     points: Number(s.points),
     wins: Number(s.wins),
+    wikipedia: s.Driver.url ?? null,
   };
 };
 

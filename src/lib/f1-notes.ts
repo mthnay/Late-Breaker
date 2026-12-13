@@ -73,7 +73,8 @@ export function parseJuniorLines(text: string): JuniorSeason[] {
 }
 
 export type F1DriverNote = {
-  photo: { src: string; srcSet: string; credit: string } | null;
+  /** The editors' photo, else a free one from Wikimedia Commons (`href`: its page, with the licence). */
+  photo: { src: string; srcSet: string; credit: string; href?: string } | null;
   bio: string;
   highlight: string;
   news: { title: string; url: string } | null;
@@ -141,4 +142,10 @@ export function parseHotspots(text: string): Hotspot[] {
     .map((l) => l.split("|").map((p) => p.trim()))
     .filter((p) => p[0] && p[1] !== undefined && /^\d{1,3}(\.\d+)?$/.test(p[1]) && Number(p[1]) <= 100)
     .map(([name, at, tr = "", en = ""]) => ({ name, at: Number(at), tr, en }));
+}
+
+/** The note with a fallback photo (from Wikimedia Commons) when the editors have not uploaded one. */
+export function withPhoto(note: F1DriverNote | null, photo: F1DriverNote["photo"] | undefined): F1DriverNote | null {
+  if (note?.photo || !photo) return note;
+  return { ...(note ?? { bio: "", highlight: "", news: null, press: null, video: "", junior: [] }), photo };
 }

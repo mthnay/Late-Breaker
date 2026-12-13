@@ -11,6 +11,7 @@ import { TimeZoneSwitch } from "@/components/weekend-client";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getHeadlines, getLiveSeries, type LiveSeriesId } from "@/lib/live";
+import { getDriverFaces } from "@/lib/driver-faces";
 import { MOTO_ENABLED } from "@/lib/features";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/f1">): Promise<Metadata> {
@@ -71,7 +72,8 @@ async function SeriesData({ lang, dict, searchParams }: { lang: Locale; dict: Di
           })()}
 
           <LiveSection eyebrow={`${data.calendarSeason} ${t.season}`} title={t.calendar}>
-            <RaceGrid series={data} lang={lang} dict={dict} now={now} />
+            <RaceGrid series={data} lang={lang} dict={dict} now={now} faces={isF1 ? await getDriverFaces() : undefined} />
+            {isF1 && <p className="mt-3 text-[11px] text-white/35">{dict.f1.facesCredit}</p>}
           </LiveSection>
 
           <LiveSection eyebrow={`${data.standingsSeason} ${t.season}`} title={t.championship}>

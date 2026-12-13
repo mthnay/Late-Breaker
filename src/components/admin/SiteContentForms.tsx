@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { ContentFormState } from "@/app/admin/content-actions";
 import {
+  saveBulletinAction,
   saveLegalAction,
   saveQuizDriverAction,
   saveQuizQuestionAction,
@@ -190,6 +191,59 @@ export function LegalForm({ initial }: { initial: LegalFormValues }) {
           </p>
         )}
       </div>
+    </form>
+  );
+}
+
+/* ---------- Members' bulletin ---------- */
+
+export type BulletinFormValues = {
+  id?: number | null;
+  slug: string;
+  title_tr: string;
+  title_en: string;
+  summary_tr: string;
+  summary_en: string;
+  body_tr: string;
+  body_en: string;
+  /** datetime-local in Turkey time */
+  published_at: string;
+  is_active: boolean;
+};
+
+export function BulletinForm({ initial }: { initial: BulletinFormValues }) {
+  const [state, action, pending] = useActionState<ContentFormState, FormData>(saveBulletinAction, {});
+  const v = (state.values ?? initial) as BulletinFormValues;
+  const e = state.errors ?? {};
+  return (
+    <form action={action} className="space-y-6">
+      {v.id ? <input type="hidden" name="id" value={v.id} /> : null}
+      <Bilingual>
+        {(l) => (
+          <div className="space-y-5">
+            <Text name={`title_${l}`} label="Başlık" values={v} errors={e} required={l === "tr"} />
+            <Text name={`summary_${l}`} label="Kısa özet" hint="listede başlığın altında görünür" multiline rows={2} values={v} errors={e} />
+            <Text
+              name={`body_${l}`}
+              label="Yazı"
+              hint="paragraflar boş satırla; ## ara başlık, - liste, > alıntı, **kalın**, [bağlantı](https://…)"
+              multiline
+              rows={16}
+              values={v}
+              errors={e}
+              required={l === "tr"}
+            />
+          </div>
+        )}
+      </Bilingual>
+      <Section className="grid gap-5 sm:grid-cols-2">
+        <Text name="slug" label="Kısa ad (adres)" hint="/account/bulletin/… için, ör. bahreyn-oncesi" values={v} errors={e} required />
+        <Text name="published_at" label="Yayın zamanı" hint="Türkiye saati; ileri bir tarih seçilirse o an üyelere açılır" type="datetime-local" values={v} errors={e} required />
+        <div className="flex items-end">
+          <Check name="is_active" label="Yayında" defaultChecked={v.is_active} />
+        </div>
+      </Section>
+      <SubmitBar pending={pending} error={e.form} />
     </form>
   );
 }
