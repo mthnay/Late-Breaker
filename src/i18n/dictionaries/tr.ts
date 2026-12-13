@@ -52,6 +52,17 @@ const tr = {
   kinds: { race: "Yarış", trackday: "Pist günü", training: "Eğitim", other: "Etkinlik" },
   categories: { all: "Tümü", race: "Yarış", team: "Takım", academy: "Akademi", general: "Genel" },
   statuses: { finished: "", dnf: "DNF", dns: "DNS", dsq: "DSQ" },
+  nextBar: {
+    nextGp: "Sıradaki Grand Prix",
+    live: "Şu an canlı",
+    dayShort: "g",
+    schedule: "Program",
+    weekend: "Yarış haftasına git",
+    eventLabel: "Etkinlik",
+    event: "Etkinliğe git",
+    open: "Programı göster",
+    close: "Programı gizle",
+  },
   countdown: {
     title: "Sıradaki etkinlik",
     startsIn: "Başlamasına kalan",

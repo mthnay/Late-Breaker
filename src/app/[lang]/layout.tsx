@@ -1,3 +1,4 @@
+import { NextBar } from "@/components/next-bar";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Barlow, Barlow_Condensed } from "next/font/google";
@@ -79,6 +80,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         {/* Own hydration unit, see the note in [lang]/page.tsx */}
         <Suspense fallback={null}>
           <Footer lang={lang} dict={dict} />
+        </Suspense>
+        {/* Next race and countdown, fixed to the bottom of every page */}
+        <Suspense fallback={null}>
+          <NextBar lang={lang} dict={dict} />
         </Suspense>
         <ScrollScenes />
         <BackToTop label={dict.nav.backToTop} />

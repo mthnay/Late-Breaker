@@ -206,6 +206,9 @@ function subscribe(cb: () => void) {
 const getNow = () => now || Date.now();
 const getServerNow = () => null;
 
+/** The shared one-second clock: null on the server and during hydration, then Date.now(). */
+export const useNow = () => useSyncExternalStore(subscribe, getNow, getServerNow);
+
 export type CountdownLabels = { days: string; hours: string; minutes: string; seconds: string; live: string };
 
 /** Live countdown to an ISO date. Renders placeholders on the server, ticks in the browser. */

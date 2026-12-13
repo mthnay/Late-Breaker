@@ -54,6 +54,17 @@ const en: Dictionary = {
   kinds: { race: "Race", trackday: "Track day", training: "Training", other: "Event" },
   categories: { all: "All", race: "Racing", team: "Team", academy: "Academy", general: "General" },
   statuses: { finished: "", dnf: "DNF", dns: "DNS", dsq: "DSQ" },
+  nextBar: {
+    nextGp: "Next Grand Prix",
+    live: "Live now",
+    dayShort: "d",
+    schedule: "Schedule",
+    weekend: "Go to race week",
+    eventLabel: "Event",
+    event: "Go to the event",
+    open: "Show schedule",
+    close: "Hide schedule",
+  },
   countdown: {
     title: "Next event",
     startsIn: "Starts in",
