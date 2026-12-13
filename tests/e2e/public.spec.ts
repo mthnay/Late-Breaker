@@ -15,6 +15,8 @@ const PAGES = [
   "/tr/partners",
   "/tr/contact",
   "/tr/f1",
+  "/tr/f1/weekend",
+  "/en/f1/weekend?round=1",
   "/tr/f1/drivers",
   "/tr/search?q=pist",
   "/tr/privacy",

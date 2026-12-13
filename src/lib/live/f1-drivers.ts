@@ -1,51 +1,14 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { LIVE_CACHE, LIVE_TAG, getJson } from "./http";
+import { LIVE_CACHE, LIVE_TAG } from "./http";
+import { API, CAREER_CACHE, paced, type MR } from "./jolpica";
 
 /**
  * Formula 1 driver data from Jolpica (the open successor of the Ergast API): the current grid,
  * and each driver's career worked out from their race results and the yearly standings.
  * Every number here is counted from the data source; nothing is typed in by hand.
  */
-const API = "https://api.jolpi.ca/ergast/f1";
 const PAGE = 100;
-
-/* ---------- Gentle request pacing ---------- */
-
-// Jolpica allows a few requests a second and a few hundred an hour, so every request from this module
-// goes through one shared queue (on globalThis: route bundles each get their own module copy),
-// and a "429 Too Many Requests" is retried after a pause instead of failing the page.
-const GAP_MS = 350;
-const RETRY_MS = [2_000, 6_000, 15_000];
-const g = globalThis as typeof globalThis & { __jolpicaQueue?: Promise<unknown> };
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-async function fetchWithRetry<T>(url: string): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await getJson<T>(url);
-    } catch (err) {
-      if (attempt >= RETRY_MS.length || !String(err).includes("429")) throw err;
-      await sleep(RETRY_MS[attempt]);
-    }
-  }
-}
-
-function paced<T>(url: string): Promise<T> {
-  const run = (g.__jolpicaQueue ?? Promise.resolve()).then(async () => {
-    try {
-      return await fetchWithRetry<T>(url);
-    } finally {
-      await sleep(GAP_MS);
-    }
-  });
-  g.__jolpicaQueue = run.catch(() => undefined);
-  return run;
-}
-
-/** Driver careers change only on race weekends: refresh every 6 hours, keep the last copy for a week. */
-const CAREER_CACHE = { stale: 300, revalidate: 6 * 3600, expire: 7 * 86400 } as const;
 
 /* ---------- API shapes ---------- */
 
@@ -72,7 +35,6 @@ type JResult = {
   Constructor: JConstructor;
 };
 type JRace = { season: string; round: string; raceName: string; date: string; Circuit: { circuitId: string; circuitName: string; Location: { country: string } } };
-type MR<T> = { MRData: T & { total: string } };
 type StandingsData = MR<{ StandingsTable: { season: string; round?: string; StandingsLists: { season: string; round: string; DriverStandings: JStanding[] }[] } }>;
 
 /* ---------- Public types ---------- */

@@ -33,11 +33,12 @@ export function countryName(code: string, lang: Locale) {
 
 /* ---------- Sub-navigation ---------- */
 
-export type F1Tab = "overview" | "drivers";
+export type F1Tab = "overview" | "weekend" | "drivers";
 
 export function F1Nav({ lang, dict, active }: { lang: Locale; dict: Dictionary; active: F1Tab }) {
   const tabs: [F1Tab, string, string][] = [
     ["overview", dict.f1.overview, `/${lang}/f1`],
+    ["weekend", dict.f1.weekend, `/${lang}/f1/weekend`],
     ["drivers", dict.f1.drivers, `/${lang}/f1/drivers`],
   ];
   return (
