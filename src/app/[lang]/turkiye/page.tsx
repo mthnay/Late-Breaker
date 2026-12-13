@@ -6,12 +6,13 @@ import { AthleteCard } from "@/components/athletes";
 import { Arrow } from "@/components/icons";
 import { EmptyState, PageHero } from "@/components/race";
 import { SeriesSwitcher } from "@/components/series";
-import { SERIES, seriesOf } from "@/content/series";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getAthletes } from "@/lib/athletes";
 import { findStanding, getLiveSeries } from "@/lib/live";
 import { load } from "@/lib/load";
+import { getSeries } from "@/lib/series";
+import { seriesOf } from "@/lib/series-format";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/turkiye">): Promise<Metadata> {
   const { lang } = await params;
@@ -43,7 +44,7 @@ export default async function TurkishAthletesPage({ params }: PageProps<"/[lang]
 
 async function Groups({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const t = dict.turkish;
-  const [all, f1] = await Promise.all([load("athletes", () => getAthletes(lang), []), getLiveSeries("f1")]);
+  const [all, f1, series] = await Promise.all([load("athletes", () => getAthletes(lang), []), getLiveSeries("f1"), load("series", getSeries, [])]);
   const turkish = all.filter((a) => a.nationality === "TR");
   if (turkish.length === 0) {
     return (
@@ -53,8 +54,8 @@ async function Groups({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     );
   }
   const groups = [
-    ...SERIES.map((s) => ({ key: s.slug, title: s.name[lang], series: s, list: turkish.filter((a) => seriesOf(a.series)?.slug === s.slug) })),
-    { key: "other", title: t.other, series: undefined, list: turkish.filter((a) => !seriesOf(a.series)) },
+    ...series.map((s) => ({ key: s.slug, title: s.name[lang], series: s, list: turkish.filter((a) => seriesOf(series, a.series)?.slug === s.slug) })),
+    { key: "other", title: t.other, series: undefined, list: turkish.filter((a) => !seriesOf(series, a.series)) },
   ].filter((g) => g.list.length > 0);
   return (
     <div className="container-page space-y-20 py-14">

@@ -5,19 +5,16 @@ import { Suspense } from "react";
 import { AthleteCard } from "@/components/athletes";
 import { PageHero } from "@/components/race";
 import { SeriesSwitcher } from "@/components/series";
-import { SERIES, seriesBySlug, seriesOf } from "@/content/series";
 import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
 import { getAthletes } from "@/lib/athletes";
 import { load } from "@/lib/load";
-
-export function generateStaticParams() {
-  return SERIES.filter((s) => !s.live).map((s) => ({ slug: s.slug }));
-}
+import { getSeries, getSeriesBySlug } from "@/lib/series";
+import { seriesOf } from "@/lib/series-format";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/series/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
-  const s = seriesBySlug(slug);
+  const s = hasLocale(lang) ? await getSeriesBySlug(slug).catch(() => undefined) : undefined;
   if (!hasLocale(lang) || !s) return {};
   const dict = await getDictionary(lang);
   return { title: `${s.name[lang]} · ${dict.series.comingTitle}`, description: s.blurb[lang], alternates: alternatesFor(lang, `/series/${slug}`) };
@@ -25,8 +22,9 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/series/[sl
 
 export default async function ComingSeriesPage({ params }: PageProps<"/[lang]/series/[slug]">) {
   const { lang, slug } = await params;
-  const s = seriesBySlug(slug);
-  if (!hasLocale(lang) || !s) notFound();
+  if (!hasLocale(lang)) notFound();
+  const s = await load("series", () => getSeriesBySlug(slug), undefined);
+  if (!s) notFound();
   if (s.live) redirect(`/${lang}${s.live}`);
   const dict = await getDictionary(lang);
   const t = dict.series;
@@ -71,7 +69,8 @@ export default async function ComingSeriesPage({ params }: PageProps<"/[lang]/se
 }
 
 async function Followed({ lang, dict, slug }: { lang: Locale; dict: Dictionary; slug: string }) {
-  const athletes = (await load("athletes", () => getAthletes(lang), [])).filter((a) => seriesOf(a.series)?.slug === slug).sort((a, b) => Number(b.nationality === "TR") - Number(a.nationality === "TR"));
+  const [all, series] = await Promise.all([load("athletes", () => getAthletes(lang), []), load("series", getSeries, [])]);
+  const athletes = all.filter((a) => seriesOf(series, a.series)?.slug === slug).sort((a, b) => Number(b.nationality === "TR") - Number(a.nationality === "TR"));
   if (athletes.length === 0) return null;
   return (
     <section aria-labelledby="series-athletes" className="mt-16">

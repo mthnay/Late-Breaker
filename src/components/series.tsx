@@ -1,16 +1,27 @@
 import Link from "next/link";
-import { SERIES } from "@/content/series";
+import { Suspense } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { load } from "@/lib/load";
+import { getSeries } from "@/lib/series";
 
 /**
  * One-tap switching between series (and the Turkish athletes page), like a league bar on a sports site.
  * Series that are not built yet are shown with a "soon" tag and lead to their coming-soon page.
  */
-export function SeriesSwitcher({ lang, dict, active }: { lang: Locale; dict: Dictionary; active: string }) {
+export function SeriesSwitcher(props: { lang: Locale; dict: Dictionary; active: string }) {
+  return (
+    <Suspense fallback={<div className="h-[49px] border-b border-white/[0.06] bg-black/40" aria-hidden />}>
+      <SeriesBar {...props} />
+    </Suspense>
+  );
+}
+
+async function SeriesBar({ lang, dict, active }: { lang: Locale; dict: Dictionary; active: string }) {
   const t = dict.series;
+  const series = await load("series", getSeries, []);
   const items = [
-    ...SERIES.map((s) => ({ key: s.slug, label: s.short, title: s.name[lang], href: `/${lang}${s.live ?? `/series/${s.slug}`}`, color: s.color, soon: !s.live })),
+    ...series.map((s) => ({ key: s.slug, label: s.short, title: s.name[lang], href: `/${lang}${s.live ?? `/series/${s.slug}`}`, color: s.color, soon: !s.live })),
     { key: "turkiye", label: t.turkishShort, title: dict.turkish.title, href: `/${lang}/turkiye`, color: "#e30a17", soon: false },
   ];
   return (

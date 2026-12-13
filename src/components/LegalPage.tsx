@@ -1,27 +1,30 @@
 import { Suspense } from "react";
-import { getLegalDoc } from "@/content/legal";
 import type { Locale } from "@/i18n/config";
+import { getLegalDoc } from "@/lib/legal";
+import { load } from "@/lib/load";
 import { getSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
 import { PageHero } from "./race";
 
 async function LegalBody({ kind, lang }: { kind: "privacy" | "cookies"; lang: Locale }) {
-  const doc = getLegalDoc(kind, lang, await getSettings(), site.name);
+  const settings = await getSettings();
+  const doc = await load("legal", () => getLegalDoc(kind, lang, settings, site.name), null);
+  if (!doc) return null;
   return (
     <div className="max-w-3xl space-y-8 leading-7 text-white/70">
       <p className="text-lg">{doc.intro}</p>
-      {doc.sections.map((s) => (
-        <section key={s.heading}>
-          <h2 className="display text-3xl text-white">{s.heading}</h2>
-          {s.paragraphs?.map((p) => (
-            <p key={p} className="mt-3">
+      {doc.sections.map((s, i) => (
+        <section key={i}>
+          {s.heading && <h2 className="display text-3xl text-white">{s.heading}</h2>}
+          {s.paragraphs?.map((p, j) => (
+            <p key={j} className="mt-3">
               {p}
             </p>
           ))}
           {s.items && (
             <ul className="mt-3 list-disc space-y-1.5 pl-6 marker:text-brand-500">
-              {s.items.map((i) => (
-                <li key={i}>{i}</li>
+              {s.items.map((item, j) => (
+                <li key={j}>{item}</li>
               ))}
             </ul>
           )}

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { F1Nav } from "@/components/f1";
 import { DriverQuiz, ReactionGame } from "@/components/games";
 import { PageHero } from "@/components/race";
 import { SeriesNav } from "@/components/weekend";
-import { alternatesFor, hasLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
+import { alternatesFor, hasLocale, type Locale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
+import { load } from "@/lib/load";
+import { getQuiz } from "@/lib/quiz-data";
 
 export async function generateMetadata({
   params,
@@ -33,12 +36,9 @@ export default async function F1PlayPage({
       <SeriesNav lang={lang} dict={dict} active="f1" />
       <F1Nav lang={lang} dict={dict} active="play" />
       <div className="container-page space-y-20 py-12">
-        <section aria-labelledby="quiz-title">
-          <h2 id="quiz-title" className="display mb-6 text-4xl sm:text-5xl">
-            {t.quiz.title}
-          </h2>
-          <DriverQuiz lang={lang} labels={t.quiz} />
-        </section>
+        <Suspense fallback={<div className="h-72 animate-pulse bg-white/[0.04]" aria-hidden />}>
+          <QuizSection lang={lang} dict={dict} />
+        </Suspense>
         <section aria-labelledby="reaction-title">
           <h2 id="reaction-title" className="display mb-6 text-4xl sm:text-5xl">
             {t.reaction.title}
@@ -47,5 +47,19 @@ export default async function F1PlayPage({
         </section>
       </div>
     </>
+  );
+}
+
+async function QuizSection({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const t = dict.play;
+  const quiz = await load("quiz", getQuiz, { drivers: [], questions: [] });
+  if (quiz.drivers.length === 0 || quiz.questions.length === 0) return null;
+  return (
+    <section aria-labelledby="quiz-title">
+      <h2 id="quiz-title" className="display mb-6 text-4xl sm:text-5xl">
+        {t.quiz.title}
+      </h2>
+      <DriverQuiz lang={lang} labels={t.quiz} quiz={quiz} />
+    </section>
   );
 }

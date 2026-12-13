@@ -8,9 +8,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { QUIZ_DRIVERS, QUIZ_QUESTIONS, quizResult } from "@/content/quiz";
 import type { Locale } from "@/i18n/config";
 import { teamColor } from "@/lib/f1-teams";
+import { quizResult, type Quiz } from "@/lib/quiz";
 
 /* The fun corner: "Which F1 driver are you?" (answered once per browser) and the start-lights reaction game. */
 
@@ -73,14 +73,16 @@ export const QUIZ_KEY = "lb-quiz";
 export function DriverQuiz({
   lang,
   labels,
+  quiz,
 }: {
   lang: Locale;
   labels: QuizLabels;
+  quiz: Quiz;
 }) {
   const [saved, save] = useStored(QUIZ_KEY);
   const [step, setStep] = useState<number | null>(null);
   const [choices, setChoices] = useState<number[]>([]);
-  const result = QUIZ_DRIVERS.find((d) => d.id === saved);
+  const result = quiz.drivers.find((d) => d.id === saved);
 
   if (result) {
     return (
@@ -127,10 +129,14 @@ export function DriverQuiz({
     );
   }
 
-  const q = QUIZ_QUESTIONS[step];
+  const questions = quiz.questions;
+  const q = questions[step];
   const pick = (i: number) => {
     const next = [...choices, i];
-    if (next.length === QUIZ_QUESTIONS.length) save(quizResult(next).id);
+    if (next.length === questions.length) {
+      const r = quizResult(quiz, next);
+      if (r) save(r.id);
+    }
     else {
       setChoices(next);
       setStep(step + 1);
@@ -140,12 +146,12 @@ export function DriverQuiz({
     <div className="border border-white/10 bg-carbon-900 p-6 sm:p-10">
       <div className="flex items-center gap-4">
         <p className="text-xs font-bold tracking-[0.2em] text-white/50 uppercase">
-          {fill(labels.question, { n: step + 1, total: QUIZ_QUESTIONS.length })}
+          {fill(labels.question, { n: step + 1, total: questions.length })}
         </p>
         <div className="h-1 flex-1 bg-white/10" aria-hidden>
           <div
             className="h-full bg-brand-600 transition-[width] duration-500"
-            style={{ width: `${(step / QUIZ_QUESTIONS.length) * 100}%` }}
+            style={{ width: `${(step / questions.length) * 100}%` }}
           />
         </div>
       </div>

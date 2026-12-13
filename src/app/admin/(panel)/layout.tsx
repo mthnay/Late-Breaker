@@ -18,6 +18,8 @@ const LINKS: { href: string; label: string; roles?: Role[] }[] = [
   { href: "/admin/gossip", label: "Dedikodu köşesi" },
   { href: "/admin/papers", label: "Haftalık gazete" },
   { href: "/admin/athletes", label: "Takip edilen sporcular" },
+  { href: "/admin/series", label: "Seriler" },
+  { href: "/admin/quiz", label: "F1 testi" },
   { href: "/admin/news", label: "Haberler" },
   { href: "/admin/services", label: "Programlar" },
   { href: "/admin/sponsors", label: "Sponsorlar" },
@@ -26,6 +28,7 @@ const LINKS: { href: string; label: string; roles?: Role[] }[] = [
   { href: "/admin/stats", label: "İstatistikler" },
   { href: "/admin/newsletter", label: "Bülten", roles: ["admin"] },
   { href: "/admin/settings", label: "Ayarlar", roles: ["admin"] },
+  { href: "/admin/legal", label: "Yasal metinler", roles: ["admin"] },
   { href: "/admin/users", label: "Kullanıcılar", roles: ["admin"] },
 ];
 
