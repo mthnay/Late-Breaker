@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { nationalityCode } from "@/lib/f1-teams";
-import { cachedAllBirthdays, cachedAllWins, onThisDay } from "@/lib/live/f1-history";
-import { load, requestNow } from "@/lib/load";
+import { historySnapshot, onThisDay } from "@/lib/live/f1-history";
+import { requestNow } from "@/lib/load";
 import { fill } from "./f1";
 import { flag } from "./race";
 
@@ -11,8 +11,9 @@ import { flag } from "./race";
 export async function OnThisDayBox({ lang, dict, limit = 6 }: { lang: Locale; dict: Dictionary; limit?: number }) {
   const t = dict.onThisDay;
   const now = await requestNow();
-  const [wins, birthdays] = await Promise.all([load("f1:history:wins", cachedAllWins, []), load("f1:history:birthdays", cachedAllBirthdays, [])]);
-  if (!wins.length) return null;
+  const history = historySnapshot(now);
+  if (!history?.wins.length) return null;
+  const { wins, birthdays } = history;
   const year = new Date(now).getUTCFullYear();
   const d = onThisDay(wins, birthdays, now, year);
   const [m, day] = d.day.split("-").map(Number);
