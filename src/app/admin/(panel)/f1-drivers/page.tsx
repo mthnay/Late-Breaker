@@ -5,13 +5,13 @@ import ConfirmButton from "@/components/admin/ConfirmButton";
 import { ContentHeader } from "@/components/admin/ContentList";
 import { requireAdmin } from "@/lib/auth";
 import { f1Notes } from "@/lib/f1-notes";
-import { cachedF1Grid, type F1Grid } from "@/lib/live/f1-drivers";
+import { f1GridWithin } from "@/lib/live/f1-drivers";
 
 export const metadata: Metadata = { title: "F1 pilotları" };
 
 export default async function AdminF1DriversPage() {
   await requireAdmin();
-  const [grid, notes] = await Promise.all([cachedF1Grid().catch((): F1Grid | null => null), f1Notes.list()]);
+  const [grid, notes] = await Promise.all([f1GridWithin(), f1Notes.list()]);
   const byId = new Map(notes.map((n) => [n.driver_id, n]));
   // Notes for drivers no longer on the grid stay editable too.
   const rows = [

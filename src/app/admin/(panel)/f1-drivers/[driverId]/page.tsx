@@ -4,7 +4,7 @@ import { BackLink } from "@/components/admin/ContentList";
 import F1NoteForm from "@/components/admin/F1NoteForm";
 import { requireAdmin } from "@/lib/auth";
 import { F1_DRIVER_ID_RE, getF1NoteFresh } from "@/lib/f1-notes";
-import { cachedF1Grid } from "@/lib/live/f1-drivers";
+import { f1GridWithin } from "@/lib/live/f1-drivers";
 
 export const metadata: Metadata = { title: "F1 pilotunu düzenle" };
 
@@ -12,7 +12,7 @@ export default async function EditF1DriverPage({ params }: PageProps<"/admin/f1-
   await requireAdmin();
   const { driverId } = await params;
   if (!F1_DRIVER_ID_RE.test(driverId)) notFound();
-  const [grid, row] = await Promise.all([cachedF1Grid().catch(() => null), getF1NoteFresh(driverId)]);
+  const [grid, row] = await Promise.all([f1GridWithin(), getF1NoteFresh(driverId)]);
   const d = grid?.drivers.find((x) => x.id === driverId);
   if (!d && !row) notFound();
   const name = d?.name ?? driverId;

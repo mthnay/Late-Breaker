@@ -132,6 +132,14 @@ export async function cachedF1Grid(): Promise<F1Grid> {
   };
 }
 
+/**
+ * The grid for the admin panel: null if the data service is down or slower than `ms` (the panel must stay
+ * usable while it is rate-limited; the cached grid normally answers at once).
+ */
+export function f1GridWithin(ms = 4000): Promise<F1Grid | null> {
+  return Promise.race([cachedF1Grid().catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+}
+
 /* ---------- Season standings (shared by every driver) ---------- */
 
 async function cachedSeasonStandings(season: number, finished: boolean) {
