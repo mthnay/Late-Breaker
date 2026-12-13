@@ -239,7 +239,10 @@ test("series bar: switching to a coming-soon series and back to F1", async ({ pa
   await page.locator('nav[aria-label="Seriler"]:visible').getByRole("link", { name: "F1", exact: true }).click();
   await expect(page).toHaveURL(/\/tr\/f1$/, { timeout: 30_000 });
   expect((await page.goto("/tr/series/f1"))?.url()).toMatch(/\/tr\/f1$/);
-  expect((await page.goto("/tr/series/nope"))?.status()).toBe(404);
+  // An unknown series streams the not-found page (status 200 with noindex, as for other unknown slugs).
+  await page.goto("/tr/series/nope");
+  await expect(page.locator("[data-coming-soon]")).toHaveCount(0);
+  expect(await page.locator('meta[name="robots"]').first().getAttribute("content")).toContain("noindex");
 });
 
 test("motorcycle pages are hidden while motorcycles are off", async ({ page, request }) => {

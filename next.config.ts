@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
       { source: "/:lang(tr|en)/projects/:slug", destination: "/:lang/news/:slug", permanent: true },
       { source: "/:lang(tr|en)/about", destination: "/:lang/team", permanent: true },
       { source: "/:lang(tr|en)/world", destination: "/:lang/f1", permanent: true },
+      { source: "/:lang(tr|en)/series/f1", destination: "/:lang/f1", permanent: true },
       { source: "/admin/projects/:path*", destination: "/admin/news", permanent: false },
     ];
   },
