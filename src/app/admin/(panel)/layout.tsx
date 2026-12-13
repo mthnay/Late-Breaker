@@ -16,6 +16,7 @@ const LINKS: { href: string; label: string; roles?: Role[] }[] = [
   { href: "/admin/f1-circuits", label: "F1 pistleri" },
   { href: "/admin/videos", label: "Videolar" },
   { href: "/admin/gossip", label: "Dedikodu köşesi" },
+  { href: "/admin/papers", label: "Haftalık gazete" },
   { href: "/admin/athletes", label: "Takip edilen sporcular" },
   { href: "/admin/news", label: "Haberler" },
   { href: "/admin/services", label: "Programlar" },

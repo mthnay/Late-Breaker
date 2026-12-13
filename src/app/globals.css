@@ -1252,3 +1252,56 @@ html.intro-go .start-lights-pod span {
     transform: scaleY(1);
   }
 }
+
+/* ---------- Quiz step slide-in ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-step {
+    animation: quiz-in 0.35s ease-out;
+  }
+}
+@keyframes quiz-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* ---------- Newspaper corner ---------- */
+.paper-sheet {
+  background: #f4efe1;
+  color: #1b1b1b;
+  font-family: Georgia, "Times New Roman", serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-kid-body {
+    transform-origin: 50% 100%;
+    animation: paper-sway 2.4s ease-in-out infinite;
+  }
+  .paper-kid-arm {
+    transform-box: fill-box;
+    transform-origin: 80% 100%;
+    animation: paper-wave 0.9s ease-in-out infinite alternate;
+  }
+  .paper-shout {
+    animation: paper-shout 2.4s ease-in-out infinite;
+  }
+}
+@keyframes paper-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-4px);
+  }
+}
+@keyframes paper-wave {
+  to {
+    transform: rotate(-14deg);
+  }
+}
+@keyframes paper-shout {
+  50% {
+    scale: 1.08;
+  }
+}

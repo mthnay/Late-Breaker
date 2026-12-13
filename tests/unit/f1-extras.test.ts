@@ -6,6 +6,7 @@ import {
   type HistoryWin,
 } from "@/lib/live/f1-history";
 import { parseVideo } from "@/lib/video";
+import { QUIZ_DRIVERS, QUIZ_QUESTIONS, quizResult } from "@/content/quiz";
 
 const win = (date: string, driver = "X"): HistoryWin => ({
   date,
@@ -80,5 +81,27 @@ describe("video links", () => {
 
   it("rejects other Instagram pages", () => {
     expect(parseVideo("https://www.instagram.com/someprofile/")).toBeNull();
+  });
+});
+
+describe("which F1 driver are you", () => {
+  it("every driver is someone's result, and every answer set gives one", () => {
+    const n = QUIZ_QUESTIONS.length;
+    const seen = new Set<string>();
+    for (let x = 0; x < 4 ** n; x++) {
+      seen.add(
+        quizResult(
+          Array.from({ length: n }, (_, i) => Math.floor(x / 4 ** i) % 4),
+        ).id,
+      );
+    }
+    expect([...seen].sort()).toEqual(QUIZ_DRIVERS.map((d) => d.id).sort());
+  });
+
+  it("all questions have four answers in both languages", () => {
+    for (const q of QUIZ_QUESTIONS) {
+      expect(q.answers).toHaveLength(4);
+      for (const a of q.answers) expect(a.text.tr && a.text.en).toBeTruthy();
+    }
   });
 });

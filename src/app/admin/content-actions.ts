@@ -34,6 +34,7 @@ import {
   type SessionInput,
 } from "@/lib/events";
 import { CORNER_TAG, gossip, videos } from "@/lib/corner";
+import { PAPER_TAG, papers } from "@/lib/paper";
 import { F1_NOTES_TAG, f1CircuitNotes, f1Notes } from "@/lib/f1-notes";
 import { GALLERY_TAG, addPhoto, albums, removePhoto, updatePhotos, type AlbumInput } from "@/lib/gallery";
 import { saveImage } from "@/lib/media";
@@ -704,6 +705,7 @@ const ENTITIES = {
   f1circuits: { repo: f1CircuitNotes, tag: F1_NOTES_TAG, path: "/admin/f1-circuits" },
   gossip: { repo: gossip, tag: CORNER_TAG, path: "/admin/gossip" },
   videos: { repo: videos, tag: CORNER_TAG, path: "/admin/videos" },
+  papers: { repo: papers, tag: PAPER_TAG, path: "/admin/papers" },
 } as const;
 
 function entityOf(fd: FormData) {

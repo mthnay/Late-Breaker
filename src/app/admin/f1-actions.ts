@@ -17,6 +17,7 @@ import {
   type F1CircuitNoteInput,
   type F1NoteInput,
 } from "@/lib/f1-notes";
+import { PAPER_TAG, paperGet, papers, type PaperInput } from "@/lib/paper";
 import { parseVideo } from "@/lib/video";
 import type { ContentFormState } from "./content-actions";
 
@@ -178,4 +179,47 @@ export async function saveVideoAction(_prev: ContentFormState, fd: FormData): Pr
   }
   updateTag(CORNER_TAG);
   redirect("/admin/videos");
+}
+
+/** Saves one issue of the weekly newspaper corner (with its optional illustration). */
+export async function savePaperAction(_prev: ContentFormState, fd: FormData): Promise<ContentFormState> {
+  await requireAdmin();
+  const id = fd.get("id") ? Number(fd.get("id")) : null;
+  const existing = id ? await paperGet(id) : null;
+  if (id && !existing) return { errors: { form: "Kayıt bulunamadı." } };
+  const input: PaperInput = {
+    week_of: text(fd, "week_of"),
+    title_tr: text(fd, "title_tr"),
+    title_en: text(fd, "title_en"),
+    lead_tr: text(fd, "lead_tr"),
+    lead_en: text(fd, "lead_en"),
+    items_tr: text(fd, "items_tr"),
+    items_en: text(fd, "items_en"),
+    image_id: existing?.image_id ?? null,
+    is_active: checked(fd, "is_active"),
+  };
+  const values = { ...input, id };
+  const errors: Record<string, string | undefined> = {};
+  checkLength(errors, input, ["title_tr"], 3, 160);
+  checkLength(errors, input, ["title_en"], 0, 160);
+  checkLength(errors, input, ["lead_tr", "lead_en"], 0, 1000);
+  checkLength(errors, input, ["items_tr", "items_en"], 0, 6000);
+  if (!DAY_RE.test(input.week_of)) errors.week_of = "Geçerli bir tarih seçin.";
+  if (Object.values(errors).some(Boolean)) return { errors, values };
+
+  const image = await takeImage(fd, "image", input.image_id);
+  if ("error" in image) return { errors: { image: image.error }, values };
+  const previous = input.image_id;
+  input.image_id = image.id;
+  try {
+    if (id) await papers.update(id, input);
+    else await papers.create(input);
+  } catch (err) {
+    await discardImage(previous, input.image_id);
+    console.error("[admin] save paper failed", err);
+    return { errors: { form: "Kaydedilemedi. Lütfen tekrar deneyin." }, values };
+  }
+  await commitImage(previous, input.image_id);
+  updateTag(PAPER_TAG);
+  redirect("/admin/papers");
 }
