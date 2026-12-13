@@ -1538,3 +1538,80 @@ html.intro-go .start-lights-pod span {
     opacity: 0;
   }
 }
+
+/* F1 driver cards without a photo: the helmet figure breathes, looks around and catches the light.
+   Only transform and opacity move; every helmet runs on its own beat (--helmet-delay). */
+@media (prefers-reduced-motion: no-preference) {
+  .helmet-breath,
+  .helmet-head,
+  .helmet-glint,
+  .helmet-stripe {
+    animation-delay: var(--helmet-delay, 0s);
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  .helmet-breath {
+    transform-box: view-box;
+    transform-origin: 100px 220px;
+    animation-name: helmet-breath;
+    animation-duration: 4.2s;
+  }
+  .helmet-head {
+    transform-box: view-box;
+    transform-origin: 100px 150px;
+    animation-name: helmet-head;
+    animation-duration: 8.4s;
+  }
+  .helmet-glint {
+    animation-name: helmet-glint;
+    animation-duration: 5.6s;
+  }
+  .helmet-stripe {
+    animation-name: helmet-stripe;
+    animation-duration: 2.8s;
+  }
+  /* a little livelier when the card is hovered or focused */
+  :is(a, li, figure):is(:hover, :focus-visible) .helmet-head {
+    animation-duration: 4.2s;
+  }
+}
+@keyframes helmet-breath {
+  50% {
+    transform: translateY(-2px) scaleY(1.015);
+  }
+}
+@keyframes helmet-head {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(-3deg) translateY(-2px);
+  }
+  50% {
+    transform: rotate(0deg) translateY(-3px);
+  }
+  75% {
+    transform: rotate(2.5deg) translateY(-1px);
+  }
+}
+@keyframes helmet-glint {
+  0%,
+  55% {
+    opacity: 0;
+    transform: skewX(-24deg) translateX(0);
+  }
+  62% {
+    opacity: 0.55;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: skewX(-24deg) translateX(190px);
+  }
+}
+@keyframes helmet-stripe {
+  50% {
+    opacity: 0.55;
+  }
+}

@@ -142,9 +142,26 @@ export function SubmitBar({ pending, busy, error }: { pending: boolean; busy?: b
 
 const MAX_SIDE = 1600;
 
+/**
+ * Whether a file is a moving image (GIF, animated WebP or PNG). A canvas would keep only its first
+ * frame, so these are uploaded as they are; the server makes smaller animated copies.
+ */
+async function isAnimatedFile(file: File): Promise<boolean> {
+  if (file.type === "image/gif") return true;
+  if (file.type !== "image/webp" && file.type !== "image/png") return false;
+  const head = new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer());
+  const ascii = (from: number, to: number) => String.fromCharCode(...head.subarray(from, to));
+  if (file.type === "image/webp") return ascii(12, 16) === "VP8X" && (head[20] & 0x02) !== 0;
+  const text = new TextDecoder("latin1").decode(head);
+  const actl = text.indexOf("acTL");
+  const idat = text.indexOf("IDAT");
+  return actl !== -1 && (idat === -1 || actl < idat);
+}
+
 /** Shrinks large photos in the browser (max 1600px, WebP) so uploads stay small and pages stay fast. */
 export async function resizeImage(file: File, maxSide = MAX_SIDE, quality = 0.85): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
+  if (await isAnimatedFile(file).catch(() => false)) return file;
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
@@ -176,6 +193,7 @@ export function ImageField({
   contain = false,
   resetKey,
   onBusyChange,
+  animated = false,
 }: {
   name?: string;
   title?: string;
@@ -186,6 +204,8 @@ export function ImageField({
   contain?: boolean;
   resetKey: unknown;
   onBusyChange?: (busy: boolean) => void;
+  /** Also take GIFs (animated WebP / PNG are taken everywhere and keep their animation). */
+  animated?: boolean;
 }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -222,7 +242,13 @@ export function ImageField({
           {current ? <img src={current} alt="" className={`size-full ${contain ? "object-contain" : "object-cover"}`} /> : "Görsel yok"}
         </div>
         <div className="space-y-3 text-sm">
-          <input name={name} type="file" accept="image/jpeg,image/png,image/webp" onChange={onChange} className="block text-sm" />
+          <input
+            name={name}
+            type="file"
+            accept={animated ? "image/jpeg,image/png,image/webp,image/gif" : "image/jpeg,image/png,image/webp"}
+            onChange={onChange}
+            className="block text-sm"
+          />
           <p className="max-w-sm text-slate-500">{hint}</p>
           {processing && <p className="text-slate-500">Görsel hazırlanıyor…</p>}
           {imageId && !preview && (

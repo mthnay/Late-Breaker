@@ -353,7 +353,7 @@ function Stage({ item, dict, flip }: { item: ReelDriver; dict: Dictionary; flip:
   );
 }
 
-/** The editors' photo, or a helmet-and-shoulders silhouette in the team's dark tone. */
+/** The editors' photo (animated GIF / WebP keep moving), or an animated helmet-and-shoulders figure in the team's colours. */
 function Portrait({ item, sizes, large }: { item: ReelDriver; sizes: string; large?: boolean }) {
   const { driver: d, note } = item;
   if (note?.photo) {
@@ -372,32 +372,49 @@ function Portrait({ item, sizes, large }: { item: ReelDriver; sizes: string; lar
   }
   const ink = "color-mix(in oklab, var(--team, #e10600) 28%, black)";
   const rim = "color-mix(in oklab, var(--team, #e10600) 55%, white)";
+  // Clip id for the visor reflection; a driver can be on the page as a thumbnail and on the stage.
+  const visor = `visor-${d.id}-${large ? "l" : "s"}`;
+  // Each driver moves on a slightly different beat, so a row of helmets does not bob in step.
+  const beat = vars({ "--helmet-delay": `${-((d.number ?? d.id.length) % 7) * 0.45}s` });
   return (
-    <svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMax meet" className="absolute inset-x-0 bottom-0 mx-auto h-[94%] w-full" aria-hidden>
-      {/* race suit: shoulders, collar and a stripe down the chest */}
-      <path d="M8 220 C 12 176, 44 156, 78 150 L 122 150 C 156 156, 188 176, 192 220 Z" fill={ink} />
-      <path d="M8 220 C 12 176, 44 156, 78 150" fill="none" stroke={rim} strokeOpacity="0.45" strokeWidth="2" />
-      <path d="M92 152 L 108 152 L 104 220 L 96 220 Z" fill={rim} opacity="0.18" />
-      {/* HANS collar behind the neck */}
-      <path d="M58 158 C 64 138, 136 138, 142 158 C 128 166, 72 166, 58 158 Z" fill="black" opacity="0.55" />
-      {/* helmet shell with a forward chin bar */}
-      <path
-        d="M100 22 C 148 22, 166 58, 164 96 C 163 118, 154 136, 136 146 C 124 152, 110 154, 98 154 L 74 154 C 52 152, 38 136, 36 114 C 33 80, 46 22, 100 22 Z"
-        fill={ink}
-      />
-      <path d="M100 22 C 148 22, 166 58, 164 96" fill="none" stroke={rim} strokeOpacity="0.5" strokeWidth="2.5" />
-      {/* air intake on top */}
-      <path d="M86 22 C 92 14, 108 14, 114 22 Z" fill={ink} />
-      {/* visor: dark tinted glass with a sheen */}
-      <path d="M44 84 C 66 72, 140 70, 162 84 L 160 108 C 132 100, 74 100, 44 110 Z" fill="black" opacity="0.6" />
-      <path d="M60 82 C 84 76, 120 75, 146 80 L 144 86 C 118 81, 86 82, 62 88 Z" fill="white" opacity="0.22" />
-      {/* livery stripe */}
-      <path d="M40 120 C 80 112, 130 112, 160 122 L 156 130 C 128 122, 82 122, 42 130 Z" fill={rim} opacity="0.25" />
-      {d.number !== null && (
-        <text x="100" y="62" textAnchor="middle" fontSize="28" fontWeight="900" fontStyle="italic" fill="white" opacity="0.4" fontFamily="var(--font-display, sans-serif)">
-          {d.number}
-        </text>
-      )}
+    <svg viewBox="0 0 200 220" preserveAspectRatio="xMidYMax meet" className="helmet absolute inset-x-0 bottom-0 mx-auto h-[94%] w-full" style={beat} aria-hidden>
+      <defs>
+        <clipPath id={visor}>
+          <path d="M44 84 C 66 72, 140 70, 162 84 L 160 108 C 132 100, 74 100, 44 110 Z" />
+        </clipPath>
+      </defs>
+      {/* race suit: shoulders, collar and a stripe down the chest (they rise and fall with each breath) */}
+      <g className="helmet-breath">
+        <path d="M8 220 C 12 176, 44 156, 78 150 L 122 150 C 156 156, 188 176, 192 220 Z" fill={ink} />
+        <path d="M8 220 C 12 176, 44 156, 78 150" fill="none" stroke={rim} strokeOpacity="0.45" strokeWidth="2" />
+        <path d="M92 152 L 108 152 L 104 220 L 96 220 Z" fill={rim} opacity="0.18" />
+        {/* HANS collar behind the neck */}
+        <path d="M58 158 C 64 138, 136 138, 142 158 C 128 166, 72 166, 58 158 Z" fill="black" opacity="0.55" />
+      </g>
+      {/* the head: tilts and looks around a little */}
+      <g className="helmet-head">
+        {/* helmet shell with a forward chin bar */}
+        <path
+          d="M100 22 C 148 22, 166 58, 164 96 C 163 118, 154 136, 136 146 C 124 152, 110 154, 98 154 L 74 154 C 52 152, 38 136, 36 114 C 33 80, 46 22, 100 22 Z"
+          fill={ink}
+        />
+        <path d="M100 22 C 148 22, 166 58, 164 96" fill="none" stroke={rim} strokeOpacity="0.5" strokeWidth="2.5" />
+        {/* air intake on top */}
+        <path d="M86 22 C 92 14, 108 14, 114 22 Z" fill={ink} />
+        {/* visor: dark tinted glass, a fixed sheen and a light that sweeps across it */}
+        <path d="M44 84 C 66 72, 140 70, 162 84 L 160 108 C 132 100, 74 100, 44 110 Z" fill="black" opacity="0.6" />
+        <path d="M60 82 C 84 76, 120 75, 146 80 L 144 86 C 118 81, 86 82, 62 88 Z" fill="white" opacity="0.22" />
+        <g clipPath={`url(#${visor})`}>
+          <rect className="helmet-glint" x="20" y="60" width="26" height="70" fill="white" opacity="0" transform="skewX(-24)" />
+        </g>
+        {/* livery stripe, glowing in the team colour */}
+        <path className="helmet-stripe" d="M40 120 C 80 112, 130 112, 160 122 L 156 130 C 128 122, 82 122, 42 130 Z" fill={rim} opacity="0.25" />
+        {d.number !== null && (
+          <text x="100" y="62" textAnchor="middle" fontSize="28" fontWeight="900" fontStyle="italic" fill="white" opacity="0.4" fontFamily="var(--font-display, sans-serif)">
+            {d.number}
+          </text>
+        )}
+      </g>
     </svg>
   );
 }

@@ -42,13 +42,14 @@ export default function F1NoteForm({ initial, summary }: { initial: F1NoteFormVa
         </p>
       </Section>
       <ImageField
-        title="Fotoğraf"
+        title="Fotoğraf ya da hareketli görsel"
         imageId={v.photo_id}
         error={e.image}
         resetKey={state}
         onBusyChange={setBusy}
         aspect="aspect-[4/5]"
-        hint="Yalnızca kullanma hakkınız olan fotoğrafları yükleyin (F1 / takım basın fotoğrafları genellikle izin gerektirir). Kaynağı aşağıya yazın."
+        animated
+        hint="JPG, PNG, WebP ya da hareketli GIF / WebP (en fazla 4 MB); hareketli görseller pilot kartında oynar. Yalnızca kullanma hakkınız olan görselleri yükleyin (F1 / takım basın görselleri genellikle izin gerektirir). Kaynağı aşağıya yazın. Görsel yoksa kartta pilotun numarasıyla takım renginde hareketli bir kask gösterilir."
       />
       <Section>
         <Text name="photo_credit" label="Fotoğraf kaynağı / sahibi" hint="sitede fotoğrafın üzerinde gösterilir, ör. © Ad Soyad" values={v} errors={e} />
