@@ -55,6 +55,10 @@ const en: Dictionary = {
   categories: { all: "All", race: "Racing", team: "Team", academy: "Academy", general: "General" },
   statuses: { finished: "", dnf: "DNF", dns: "DNS", dsq: "DSQ" },
   nextBar: {
+    center: "F1 Centre",
+    centerEyebrow: "Calendar · Results · Standings",
+    startsIn: "{s} · Starts in",
+    standings: "Standings",
     nextGp: "Next Grand Prix",
     live: "Live now",
     dayShort: "d",
@@ -62,8 +66,8 @@ const en: Dictionary = {
     weekend: "Go to race week",
     eventLabel: "Event",
     event: "Go to the event",
-    open: "Show schedule",
-    close: "Hide schedule",
+    open: "Open the F1 centre",
+    close: "Close",
   },
   countdown: {
     title: "Next event",

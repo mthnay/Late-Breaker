@@ -53,6 +53,10 @@ const tr = {
   categories: { all: "Tümü", race: "Yarış", team: "Takım", academy: "Akademi", general: "Genel" },
   statuses: { finished: "", dnf: "DNF", dns: "DNS", dsq: "DSQ" },
   nextBar: {
+    center: "F1 Merkezi",
+    centerEyebrow: "Takvim · Sonuçlar · Puan durumu",
+    startsIn: "{s} · Kalan süre",
+    standings: "Puan durumu",
     nextGp: "Sıradaki Grand Prix",
     live: "Şu an canlı",
     dayShort: "g",
@@ -60,8 +64,8 @@ const tr = {
     weekend: "Yarış haftasına git",
     eventLabel: "Etkinlik",
     event: "Etkinliğe git",
-    open: "Programı göster",
-    close: "Programı gizle",
+    open: "F1 Merkezi'ni aç",
+    close: "Kapat",
   },
   countdown: {
     title: "Sıradaki etkinlik",

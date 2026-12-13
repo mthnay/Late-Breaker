@@ -70,3 +70,15 @@ export const PICKABLE_TEAMS: { id: string; name: string; accent: string; deep: s
 ];
 
 export const TEAM_STORAGE_KEY = "lb-team";
+
+/** Colour from a constructor's display name ("Red Bull", "RB F1 Team", "Haas F1 Team"), for data that has no id. */
+export function teamColorByName(name: string | null | undefined) {
+  const key = (name ?? "").toLowerCase().replace(/[^a-z]+/g, "_");
+  if (!key) return FALLBACK_TEAM_COLOR;
+  if (key === "rb" || key.startsWith("rb_") || key.startsWith("racing_bulls")) return TEAM_COLORS.rb;
+  const id = Object.keys(TEAM_COLORS)
+    .filter((k) => k.length > 2)
+    .sort((a, b) => b.length - a.length)
+    .find((k) => key.includes(k));
+  return teamColor(id);
+}
