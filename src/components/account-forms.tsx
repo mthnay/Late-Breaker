@@ -154,6 +154,28 @@ export function SignupForm({ lang, t }: { lang: Locale; t: T }) {
 
 export function LoginForm({ lang, t, next }: { lang: Locale; t: T; next: string }) {
   const [state, action, pending] = useActionState<AccountState, FormData>(loginAction, {});
+  // Accounts with two-step sign-in: after the password, the code from the authenticator app.
+  if (state.ticket) {
+    return (
+      <form action={action} className="grid gap-6" noValidate>
+        <input type="hidden" name="lang" value={lang} />
+        <input type="hidden" name="next" value={next} />
+        <input type="hidden" name="ticket" value={state.ticket} />
+        <div>
+          <p className="font-display text-2xl font-bold text-white uppercase italic">{t.codeTitle}</p>
+          <p className="mt-2 text-sm text-white/55">{t.codeText}</p>
+        </div>
+        <label className={labelCls}>
+          {t.codeLabel}
+          <input name="code" autoComplete="one-time-code" inputMode="text" autoFocus required aria-invalid={!!state.error || undefined} className="field-dark font-mono tracking-[0.3em]" />
+        </label>
+        <Message state={state} t={t} />
+        <div>
+          <Submit pending={pending}>{t.codeButton}</Submit>
+        </div>
+      </form>
+    );
+  }
   return (
     <form action={action} className="grid gap-6" noValidate>
       <input type="hidden" name="lang" value={lang} />

@@ -66,7 +66,7 @@ const GROUPS: { title: string | null; links: NavLink[] }[] = [
       { href: "/admin/activity", label: "İşlem geçmişi", roles: ["admin"] },
       { href: "/admin/settings", label: "Ayarlar", roles: ["admin"] },
       { href: "/admin/legal", label: "Yasal metinler", roles: ["admin"] },
-      { href: "/admin/users", label: "Kullanıcılar", roles: ["admin"] },
+      { href: "/admin/users", label: "Adminler", roles: ["admin"] },
     ],
   },
 ];

@@ -3,7 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { completeTwoFactor, login, logout, requireAdmin, ticketUser } from "@/lib/auth";
+import { logout, requireAdmin } from "@/lib/auth";
 import { logFromSession } from "@/lib/activity";
 import { isFixedTopic, SLUG_RE } from "@/lib/contact";
 import { isServiceIcon } from "@/lib/icons";
@@ -18,41 +18,12 @@ import {
   type ServiceInput,
 } from "@/lib/services";
 
-/* ---------- Auth ---------- */
+/* ---------- Sign-out ---------- */
 
-export type LoginState = { error?: string; username?: string; ticket?: string };
-
-export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (!rateLimit(`login:${ip}`, 10, 15 * 60_000).ok) {
-    return { error: "Çok fazla deneme. 15 dakika sonra tekrar deneyin." };
-  }
-
-  // Second step: the code from the authenticator app (or a recovery code).
-  const ticket = String(formData.get("ticket") ?? "");
-  if (ticket) {
-    const uid = ticketUser(ticket);
-    if (uid === null) return { error: "Süre doldu. Lütfen yeniden giriş yapın." };
-    // Per account as well as per IP, so a code cannot be guessed from many addresses.
-    if (!rateLimit(`2fa:${uid}`, 6, 15 * 60_000).ok) {
-      return { error: "Çok fazla hatalı kod. 15 dakika sonra tekrar deneyin." };
-    }
-    const result = await completeTwoFactor(ticket, String(formData.get("code") ?? "").trim());
-    if (result === "expired") return { error: "Süre doldu. Lütfen yeniden giriş yapın." };
-    if (result === "invalid") return { error: "Kod hatalı ya da süresi geçmiş.", ticket };
-    redirect(result === "recovery" ? "/admin/account?recovery=1" : "/admin");
-  }
-
-  const username = String(formData.get("username") ?? "");
-  const result = await login(username, String(formData.get("password") ?? ""));
-  if ("ticket" in result) return { ticket: result.ticket, username };
-  if (!result.ok) return { error: "Kullanıcı adı veya şifre hatalı.", username };
-  redirect("/admin");
-}
-
+/** Signs out of the whole site (there is one sign-in for the site and the panel). */
 export async function logoutAction() {
   await logout();
-  redirect("/admin/login");
+  redirect("/tr");
 }
 
 /* ---------- Contact requests ---------- */

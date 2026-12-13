@@ -39,7 +39,10 @@ export default async function MemberPage({ params, searchParams }: PageProps<"/a
   return (
     <>
       <BackLink href="/admin/members">Üyeler</BackLink>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight break-all">{m.displayName || m.email}</h1>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight break-all">
+        {m.displayName || m.email}
+        {m.role === "admin" && <span className="ml-3 rounded-full bg-slate-900 px-2.5 py-0.5 align-middle text-xs font-semibold text-white">Admin</span>}
+      </h1>
       <p className="mt-1 text-sm text-slate-500 break-all">{m.email}</p>
       {done && (
         <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">

@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { Locale } from "@/i18n/config";
-import { hashPassword, secret, verifyPassword } from "./auth";
+import { hashPassword, secret, verifyPassword } from "./passwords";
+import { hashRecoveryCode, openSecret, verifyTotp } from "./totp";
 import { query, withTransaction, type TxQuery } from "./db";
 import { memberPasswordProblem, type PasswordProblem } from "./member-rules";
 
@@ -16,6 +17,11 @@ import { memberPasswordProblem, type PasswordProblem } from "./member-rules";
 
 export const MEMBER_COOKIE = "lb_member";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+/** Admins are signed in for a working day at most: the panel holds personal data. */
+const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 12;
+const TICKET_TTL_SECONDS = 5 * 60; // between the password step and the code step
+
+export type MemberRole = "user" | "admin";
 
 export const MARKETING = ["newsletter", "race_alerts", "partners"] as const;
 export type MarketingKind = (typeof MARKETING)[number];
@@ -33,6 +39,9 @@ export type Member = {
   pendingEmail: string | null;
   marketing: Marketing;
   createdAt: Date;
+  role: MemberRole;
+  /** Two-step sign-in (authenticator app) is on. */
+  twoFactor: boolean;
 };
 
 type MemberRow = {
@@ -50,6 +59,10 @@ type MemberRow = {
   mkt_race_alerts: boolean;
   mkt_partners: boolean;
   created_at: Date;
+  role: MemberRole;
+  totp_secret: string | null;
+  totp_enabled_at: Date | null;
+  totp_last_step: string;
 };
 
 const toMember = (r: MemberRow): Member => ({
@@ -63,18 +76,25 @@ const toMember = (r: MemberRow): Member => ({
   pendingEmail: r.pending_email,
   marketing: { newsletter: r.mkt_newsletter, race_alerts: r.mkt_race_alerts, partners: r.mkt_partners },
   createdAt: r.created_at,
+  role: r.role,
+  twoFactor: r.totp_enabled_at !== null,
 });
 
 export { EMAIL_RE, memberPasswordProblem, normEmail, safeNext, validEmail, type PasswordProblem } from "./member-rules";
 /* ---------- Session cookie ---------- */
 
-const sign = (payload: string) => createHmac("sha256", secret()).update(`member.${payload}`).digest("base64url");
+const sign = (kind: string, payload: string) => createHmac("sha256", secret()).update(`${kind}.${payload}`).digest("base64url");
 
-function readCookie(token: string | undefined): { uid: number; sv: number } | null {
+function encodeToken(kind: string, data: { uid: number; sv: number }, ttl: number) {
+  const payload = Buffer.from(JSON.stringify({ ...data, exp: Math.floor(Date.now() / 1000) + ttl })).toString("base64url");
+  return `${payload}.${sign(kind, payload)}`;
+}
+
+function decodeToken(kind: string, token: string | undefined): { uid: number; sv: number } | null {
   if (!token) return null;
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return null;
-  const expected = Buffer.from(sign(payload));
+  const expected = Buffer.from(sign(kind, payload));
   const given = Buffer.from(sig);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
   try {
@@ -86,15 +106,23 @@ function readCookie(token: string | undefined): { uid: number; sv: number } | nu
   }
 }
 
-async function startSession(user: { id: number; session_version: number }) {
-  const payload = Buffer.from(JSON.stringify({ uid: user.id, sv: user.session_version, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS })).toString("base64url");
-  (await cookies()).set(MEMBER_COOKIE, `${payload}.${sign(payload)}`, {
+const readCookie = (token: string | undefined) => decodeToken("member", token);
+
+async function startSession(user: { id: number; session_version: number; role: MemberRole }) {
+  const ttl = user.role === "admin" ? ADMIN_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS;
+  (await cookies()).set(MEMBER_COOKIE, encodeToken("member", { uid: user.id, sv: user.session_version }, ttl), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: ttl,
   });
+}
+
+/** Signs out every other browser of this member and keeps this one signed in. */
+export async function rotateSession(memberId: number) {
+  const { rows } = await query<MemberRow>("UPDATE members SET session_version = session_version + 1 WHERE id = $1 RETURNING *", [memberId]);
+  if (rows[0]) await startSession(rows[0]);
 }
 
 export async function logoutMember() {
@@ -178,21 +206,64 @@ export async function signUp(input: SignupInput): Promise<{ verifyToken: string 
     return { row, verifyToken: await issueToken(row.id, "verify", q) };
   });
   if (result === "exists") return "exists";
-  await startSession(result.row);
+  await startSession({ ...result.row, role: "user" });
   return { verifyToken: result.verifyToken };
 }
 
 const DUMMY_HASH = `scrypt$${"0".repeat(32)}$${"0".repeat(128)}`;
 
-export async function signIn(email: string, password: string): Promise<boolean> {
+export type SignInResult = "ok" | "invalid" | { ticket: string };
+
+/** Password step. Accounts with two-step sign-in get a short ticket for the code step instead of a session. */
+export async function signIn(email: string, password: string): Promise<SignInResult> {
   const { rows } = await query<MemberRow>("SELECT * FROM members WHERE email = $1", [email]);
   const r = rows[0];
   // Hash even for unknown addresses, so the timing does not reveal who has an account.
   const ok = await verifyPassword(password, r?.password_hash ?? DUMMY_HASH);
-  if (!r || !ok) return false;
+  if (!r || !ok) return "invalid";
+  if (r.totp_enabled_at) return { ticket: encodeToken("member-2fa", { uid: r.id, sv: r.session_version }, TICKET_TTL_SECONDS) };
+  await finishSignIn(r);
+  return "ok";
+}
+
+/** The account a 2FA ticket belongs to (for rate limiting), or null if it is invalid or expired. */
+export const ticketMember = (ticket: string) => decodeToken("member-2fa", ticket)?.uid ?? null;
+
+/** Code step: a code from the authenticator app, or one of the recovery codes. */
+export async function completeTwoFactor(ticket: string, code: string): Promise<"ok" | "invalid" | "expired" | "recovery"> {
+  const t = decodeToken("member-2fa", ticket);
+  if (!t) return "expired";
+  const { rows } = await query<MemberRow>("SELECT * FROM members WHERE id = $1", [t.uid]);
+  const r = rows[0];
+  if (!r || r.session_version !== t.sv || !r.totp_enabled_at || !r.totp_secret) return "expired";
+  const plain = openSecret(r.totp_secret, secret());
+  const step = plain ? verifyTotp(plain, code, Number(r.totp_last_step)) : null;
+  if (step !== null) {
+    // Conditional update: two requests racing with the same code cannot both pass.
+    const u = await query("UPDATE members SET totp_last_step = $2 WHERE id = $1 AND totp_last_step < $2", [r.id, step]);
+    if (u.rowCount !== 1) return "invalid";
+    await finishSignIn(r);
+    return "ok";
+  }
+  if (/[a-z]/i.test(code)) {
+    const u = await query("UPDATE members SET recovery_codes = array_remove(recovery_codes, $2) WHERE id = $1 AND $2 = ANY (recovery_codes)", [
+      r.id,
+      hashRecoveryCode(code),
+    ]);
+    if (u.rowCount === 1) {
+      await finishSignIn(r);
+      return "recovery";
+    }
+  }
+  return "invalid";
+}
+
+async function finishSignIn(r: MemberRow) {
   await query("UPDATE members SET last_login_at = now() WHERE id = $1", [r.id]);
+  if (r.role === "admin") {
+    await query("INSERT INTO admin_activity (admin_id, username, action) VALUES ($1, $2, 'Panele giriş yaptı')", [r.id, r.email]).catch(() => {});
+  }
   await startSession(r);
-  return true;
 }
 
 /** A new verification link for the signed-in member (null if already verified). */
@@ -341,6 +412,15 @@ export async function newsletterLeft(email: string) {
   if (rows[0]) await setMarketing(toMember(rows[0]), { ...toMember(rows[0]).marketing, newsletter: false }, "unsubscribe");
 }
 
+/** True when this is the only admin account: it may not be deleted or lose the role, or no one could open the panel. */
+export async function isLastAdmin(id: number) {
+  const { rows } = await query<{ last: boolean }>(
+    "SELECT (SELECT role FROM members WHERE id = $1) = 'admin' AND (SELECT count(*) FROM members WHERE role = 'admin' AND id <> $1) = 0 AS last",
+    [id],
+  );
+  return rows[0]?.last === true;
+}
+
 /** Deletes the account and everything tied to it (tokens, consent log, newsletter entry). */
 export async function deleteMember(m: Member) {
   await withTransaction(async (q) => {
@@ -366,6 +446,7 @@ export async function exportMember(m: Member) {
       favoriteTeam: m.favoriteTeam,
       favoriteDriver: m.favoriteDriver,
       language: m.locale,
+      role: m.role,
       emailVerified: m.verified,
       pendingEmail: m.pendingEmail,
       createdAt: m.createdAt,
@@ -383,6 +464,7 @@ export type MemberListRow = {
   email: string;
   display_name: string;
   favorite_team: string;
+  role: MemberRole;
   email_verified_at: Date | null;
   mkt_newsletter: boolean;
   mkt_race_alerts: boolean;
@@ -393,7 +475,7 @@ export type MemberListRow = {
 
 export async function listMembers() {
   const { rows } = await query<MemberListRow>(
-    `SELECT id, email, display_name, favorite_team, email_verified_at, mkt_newsletter, mkt_race_alerts, mkt_partners, created_at, last_login_at
+    `SELECT id, email, display_name, favorite_team, role, email_verified_at, mkt_newsletter, mkt_race_alerts, mkt_partners, created_at, last_login_at
        FROM members ORDER BY created_at DESC`,
   );
   return rows;
@@ -404,9 +486,13 @@ export async function countMembers() {
   return rows[0].n;
 }
 
+/** Deletes a member from the panel. Never the last admin (checked in the same statement). */
 export async function adminDeleteMember(id: number) {
   await withTransaction(async (q) => {
-    const { rows } = await q("DELETE FROM members WHERE id = $1 RETURNING email", [id]);
+    const { rows } = await q(
+      "DELETE FROM members WHERE id = $1 AND (role <> 'admin' OR (SELECT count(*) FROM members WHERE role = 'admin' AND id <> $1) > 0) RETURNING email",
+      [id],
+    );
     if (rows[0]) await q("DELETE FROM newsletter_subscribers WHERE email = $1", [rows[0].email]);
   });
 }
@@ -451,4 +537,29 @@ export async function adminVerifyToken(m: Member) {
 /** Ends every session of the member (e.g. after a report of misuse). */
 export async function adminSignOut(m: Member) {
   await query("UPDATE members SET session_version = session_version + 1 WHERE id = $1", [m.id]);
+}
+
+/* ---------- Admin: roles and two-step sign-in ---------- */
+
+/** Gives or takes the admin role. Taking it from the last admin is refused (same statement, so two admins cannot demote each other at once). */
+export async function setMemberRole(id: number, role: MemberRole) {
+  const r = await query(
+    `UPDATE members SET role = $2, session_version = session_version + 1, updated_at = now()
+      WHERE id = $1 AND role <> $2 AND ($2 = 'admin' OR (SELECT count(*) FROM members WHERE role = 'admin' AND id <> $1) > 0)`,
+    [id, role],
+  );
+  return r.rowCount === 1;
+}
+
+export async function findMemberByEmail(email: string) {
+  const { rows } = await query<{ id: number }>("SELECT id FROM members WHERE email = $1", [email]);
+  return rows[0]?.id ?? null;
+}
+
+/** For an admin who lost their phone and recovery codes: removes 2FA and signs them out. */
+export async function resetMemberTwoFactor(id: number) {
+  await query(
+    `UPDATE members SET totp_secret = NULL, totp_enabled_at = NULL, recovery_codes = '{}', session_version = session_version + 1 WHERE id = $1`,
+    [id],
+  );
 }

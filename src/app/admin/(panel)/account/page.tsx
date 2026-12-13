@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import QRCode from "qrcode";
-import { PasswordConfirmForm, ConfirmTotpForm, PasswordForm } from "@/components/admin/AccountForms";
+import { PasswordConfirmForm, ConfirmTotpForm } from "@/components/admin/AccountForms";
 import { startTotpAction } from "@/app/admin/account-actions";
 import { getAccount, pendingTotpSecret } from "@/lib/admin-users";
 import { requireAdmin, ROLE_LABELS } from "@/lib/auth";
@@ -21,7 +22,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/admin/ac
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Hesabım</h1>
       <p className="mt-2 text-sm text-slate-500">
-        <strong className="text-slate-700">{account.username}</strong> · {ROLE_LABELS[account.role]}
+        <strong className="text-slate-700">{account.username}</strong> · {ROLE_LABELS.admin}
         {account.last_login_at && <> · son giriş {formatDate(account.last_login_at)}</>}
       </p>
 
@@ -32,11 +33,14 @@ export default async function AccountPage({ searchParams }: PageProps<"/admin/ac
       )}
 
       <section className={`${card} mt-6`}>
-        <h2 className="font-semibold">Şifre</h2>
+        <h2 className="font-semibold">Şifre ve profil</h2>
         <p className="mt-1 text-sm text-slate-500">
-          {account.password_changed_at ? `Son değişiklik: ${formatDate(account.password_changed_at)}.` : "Şifre bu panelden henüz değiştirilmedi."} Şifre değişince diğer cihazlardaki oturumlar kapanır.
+          Panel ve site için tek hesabınız var. Şifrenizi, e-posta adresinizi ve profilinizi sitedeki hesap sayfanızdan değiştirirsiniz; şifre değişince diğer
+          cihazlardaki oturumlar kapanır.
         </p>
-        <PasswordForm />
+        <Link href="/tr/account/settings" className="btn-ghost mt-4 inline-block">
+          Hesap ayarlarını aç
+        </Link>
       </section>
 
       <section className={`${card} mt-6`}>

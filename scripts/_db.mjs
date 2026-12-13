@@ -1,4 +1,4 @@
-// Shared helpers for the CLI scripts (migrate, seed, create-admin).
+// Shared helpers for the CLI scripts (migrate, seed, account).
 import pg from "pg";
 
 for (const file of [".env.local", ".env"]) {

@@ -7,10 +7,12 @@ import { PICKABLE_TEAMS } from "@/lib/f1-teams";
 import { sendMemberMail } from "@/lib/member-mail";
 import {
   changePassword,
+  completeTwoFactor,
   confirmEmailToken,
   deleteMember,
   finishPasswordReset,
   getMember,
+  isLastAdmin,
   logoutMember,
   MARKETING,
   memberPasswordProblem,
@@ -23,6 +25,7 @@ import {
   signIn,
   signOutEverywhere,
   signUp,
+  ticketMember,
   startPasswordReset,
   updateProfile,
   validEmail,
@@ -31,7 +34,7 @@ import {
 import { rateLimit } from "@/lib/rate-limit";
 
 /** Error and notice codes are keys of dict.account.errors (or "ok"); the forms show the text. */
-export type AccountState = { error?: string; ok?: boolean; email?: string };
+export type AccountState = { error?: string; ok?: boolean; email?: string; ticket?: string };
 
 const langOf = (fd: FormData): Locale => {
   const l = String(fd.get("lang") ?? "");
@@ -78,20 +81,37 @@ export async function signupAction(_prev: AccountState, fd: FormData): Promise<A
 
 export async function loginAction(_prev: AccountState, fd: FormData): Promise<AccountState> {
   const lang = langOf(fd);
+  const next = safeNext(fd.get("next"), lang);
+  if (await limited("login", 20)) return { error: "limited" };
+
+  // Second step for accounts with two-step sign-in: the code from the app (or a recovery code).
+  const ticket = String(fd.get("ticket") ?? "");
+  if (ticket) {
+    const uid = ticketMember(ticket);
+    if (uid === null) return { error: "codeExpired" };
+    // Per account as well as per connection, so a code cannot be guessed from many addresses.
+    if (!rateLimit(`member-2fa:${uid}`, 6, 15 * 60_000).ok) return { error: "limited", ticket };
+    const r = await completeTwoFactor(ticket, String(fd.get("code") ?? "").trim());
+    if (r === "expired") return { error: "codeExpired" };
+    if (r === "invalid") return { error: "code", ticket };
+    redirect(r === "recovery" && next.startsWith("/admin") ? "/admin/account?recovery=1" : next);
+  }
+
   const email = normEmail(fd.get("email"));
   const password = String(fd.get("password") ?? "");
   if (!validEmail(email) || !password) return { error: "credentials", email };
-  // Per address and per connection, so one attacker can't lock out everybody, nor try one account forever.
-  if ((await limited("login", 20)) || !rateLimit(`member-login:${email}`, 8, 15 * 60_000).ok) return { error: "limited", email };
-  let ok = false;
+  // Per address as well, so one attacker can't lock out everybody, nor try one account forever.
+  if (!rateLimit(`member-login:${email}`, 8, 15 * 60_000).ok) return { error: "limited", email };
+  let r: Awaited<ReturnType<typeof signIn>>;
   try {
-    ok = await signIn(email, password);
+    r = await signIn(email, password);
   } catch (err) {
     console.error("[members] sign-in failed", err);
     return { error: "error", email };
   }
-  if (!ok) return { error: "credentials", email };
-  redirect(safeNext(fd.get("next"), lang));
+  if (r === "invalid") return { error: "credentials", email };
+  if (r !== "ok") return { ticket: r.ticket, email };
+  redirect(next);
 }
 
 export async function logoutAction(fd: FormData) {
@@ -203,6 +223,7 @@ export async function deleteAccountAction(_prev: AccountState, fd: FormData): Pr
   const m = await member();
   if (!rateLimit(`member-delete:${m.id}`, 5, 15 * 60_000).ok) return { error: "limited" };
   if (!(await passwordMatches(m, String(fd.get("password") ?? "")))) return { error: "wrongPassword" };
+  if (await isLastAdmin(m.id)) return { error: "lastAdmin" };
   await deleteMember(m);
   redirect(`/${langOf(fd)}`);
 }

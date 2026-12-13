@@ -2,7 +2,6 @@
 
 import { useActionState, useState } from "react";
 import {
-  changePasswordAction,
   confirmTotpAction,
   disableTotpAction,
   finishTotpSetupAction,
@@ -47,33 +46,6 @@ export function RecoveryCodes({ codes }: { codes: string[] }) {
         </a>
       </div>
     </div>
-  );
-}
-
-export function PasswordForm() {
-  const [state, action, pending] = useActionState<AccountState, FormData>(changePasswordAction, {});
-  return (
-    <form action={action} className="mt-4 grid max-w-md gap-4">
-      <label className="block text-sm font-medium">
-        Mevcut şifre
-        <input name="current" type="password" autoComplete="current-password" required className="field" />
-      </label>
-      <label className="block text-sm font-medium">
-        Yeni şifre
-        <input name="next" type="password" autoComplete="new-password" minLength={10} required className="field" />
-        <span className="mt-1 block text-xs font-normal text-slate-500">En az 10 karakter. Uzun bir cümle iyi bir şifredir.</span>
-      </label>
-      <label className="block text-sm font-medium">
-        Yeni şifre (tekrar)
-        <input name="confirm" type="password" autoComplete="new-password" minLength={10} required className="field" />
-      </label>
-      <Message state={state} />
-      <div>
-        <button type="submit" disabled={pending} className="btn-primary">
-          {pending ? "Kaydediliyor…" : "Şifreyi değiştir"}
-        </button>
-      </div>
-    </form>
   );
 }
 

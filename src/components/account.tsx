@@ -71,7 +71,14 @@ export function AccountHeader({ lang, t, member, tab, signOut }: { lang: Locale;
               <h1 className="display mt-2 text-4xl break-all sm:text-6xl">{t.hello.replace("{name}", name)}</h1>
             </div>
           </div>
-          {signOut}
+          <div className="flex flex-wrap items-center gap-3">
+            {member.role === "admin" && (
+              <Link href="/admin" className="btn-race px-5 py-2.5 text-sm">
+                {t.adminPanel}
+              </Link>
+            )}
+            {signOut}
+          </div>
         </div>
         {!member.verified && (
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 bg-amber-400/10 px-5 py-4 text-sm text-amber-100 ring-1 ring-amber-300/25">

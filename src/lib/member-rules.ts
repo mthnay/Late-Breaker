@@ -19,8 +19,8 @@ export function memberPasswordProblem(password: string, email: string): Password
   return null;
 }
 
-/** A path on this site to return to after signing in; anything else falls back to the account page. */
+/** A path on this site (a page or the panel) to return to after signing in; anything else falls back to the account page. */
 export function safeNext(next: unknown, lang: Locale) {
   const v = String(next ?? "");
-  return /^\/(tr|en)(\/[\w\-/]*)?(\?[\w=&%-]*)?$/.test(v) && !v.startsWith("//") ? v : `/${lang}/account`;
+  return /^\/(tr|en|admin)(\/[\w\-/]*)?(\?[\w=&%-]*)?$/.test(v) && !v.startsWith("//") ? v : `/${lang}/account`;
 }

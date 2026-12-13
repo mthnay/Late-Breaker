@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { deleteUserAction, resetUser2faAction, setRoleAction } from "@/app/admin/account-actions";
+import { removeAdminAction, resetUser2faAction } from "@/app/admin/account-actions";
 import ConfirmButton from "@/components/admin/ConfirmButton";
-import { CreateUserForm, ResetPasswordButton } from "@/components/admin/UserForms";
+import { MakeAdminForm } from "@/components/admin/UserForms";
 import { listUsers } from "@/lib/admin-users";
-import { requireAdmin, ROLE_LABELS } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Kullanıcılar" };
+export const metadata: Metadata = { title: "Adminler" };
 
 export default async function UsersPage() {
-  const me = await requireAdmin("admin");
+  const me = await requireAdmin();
   const users = await listUsers();
-  const admins = users.filter((u) => u.role === "admin").length;
-
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Kullanıcılar</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Adminler</h1>
       <p className="mt-2 max-w-3xl text-sm text-slate-500">
-        <strong className="text-slate-700">Yönetici</strong> her şeye erişir. <strong className="text-slate-700">Editör</strong> takvim, sonuçlar, takım, haberler,
-        programlar, sponsorlar, galeri ve istatistikleri düzenler; kişisel veri içeren talepler, kayıtlar ve bülten aboneleriyle ayarlar ve kullanıcılar ona kapalıdır.
-        Her kullanıcının{" "}
+        Sitede herkes aynı hesapla giriş yapar ve her hesabın iki rolünden biri vardır: <strong className="text-slate-700">Kullanıcı</strong> (sitedeki
+        üye) ya da <strong className="text-slate-700">Admin</strong>. Yönetim paneline yalnızca Admin rolündeki hesaplar girebilir; panelin ayrı bir girişi
+        yoktur. Birini admin yapmak için önce sitede üye olması gerekir. Tüm adminlerin{" "}
         <Link href="/admin/account" className="underline underline-offset-2">
           Hesabım
         </Link>{" "}
@@ -28,20 +26,23 @@ export default async function UsersPage() {
       </p>
 
       <section className="mt-6 rounded-2xl bg-white p-6 ring-1 ring-slate-200">
-        <h2 className="mb-4 font-semibold">Yeni kullanıcı</h2>
-        <CreateUserForm />
+        <h2 className="mb-4 font-semibold">Admin ekle</h2>
+        <MakeAdminForm />
       </section>
 
       <ul className="mt-6 space-y-3">
         {users.map((u) => {
           const self = u.id === me.id;
-          const lastAdmin = u.role === "admin" && admins <= 1;
+          const lastAdmin = users.length <= 1;
           return (
             <li key={u.id} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="font-semibold">
-                    {u.username}
+                    <Link href={`/admin/members/${u.id}`} className="hover:underline">
+                      {u.username}
+                    </Link>
+                    {u.display_name && <span className="ml-2 font-normal text-slate-500">{u.display_name}</span>}
                     {self && <span className="ml-2 text-xs font-normal text-slate-500">(siz)</span>}
                   </p>
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -50,30 +51,17 @@ export default async function UsersPage() {
                     ) : (
                       <span className="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-800 ring-1 ring-amber-200">2FA kapalı</span>
                     )}
+                    {!u.has_password && (
+                      <span className="rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700 ring-1 ring-red-200">şifre belirlenmedi</span>
+                    )}
                     <span>{u.last_login_at ? `son giriş ${formatDate(u.last_login_at)}` : "henüz giriş yapmadı"}</span>
-                    <span>· eklendi {formatDate(u.created_at)}</span>
+                    <span>· hesap {formatDate(u.created_at)}</span>
                   </p>
                 </div>
-                <form action={setRoleAction.bind(null, u.id)} className="flex items-center gap-2">
-                  <label className="sr-only" htmlFor={`role-${u.id}`}>
-                    Rol
-                  </label>
-                  <select id={`role-${u.id}`} name="role" defaultValue={u.role} disabled={lastAdmin} className="field mt-0 w-36 py-1.5">
-                    {Object.entries(ROLE_LABELS).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="submit" disabled={lastAdmin} className="btn-ghost py-1.5">
-                    Kaydet
-                  </button>
-                </form>
               </div>
-              {lastAdmin && <p className="mt-2 text-xs text-slate-500">Tek yönetici olduğu için rolü değiştirilemez ve silinemez.</p>}
+              {lastAdmin && <p className="mt-2 text-xs text-slate-500">Tek admin olduğu için yetkisi kaldırılamaz ve silinemez.</p>}
               {!self && (
                 <div className="mt-4 flex flex-wrap items-start gap-x-6 gap-y-2 border-t border-slate-100 pt-4">
-                  <ResetPasswordButton id={u.id} username={u.username} />
                   {u.two_factor && (
                     <form action={resetUser2faAction.bind(null, u.id)}>
                       <ConfirmButton
@@ -85,9 +73,12 @@ export default async function UsersPage() {
                     </form>
                   )}
                   {!lastAdmin && (
-                    <form action={deleteUserAction.bind(null, u.id)} className="ml-auto">
-                      <ConfirmButton message={`"${u.username}" silinsin mi? Panele erişimi hemen kesilir.`} className="text-sm text-red-600 hover:underline">
-                        Sil
+                    <form action={removeAdminAction.bind(null, u.id)} className="ml-auto">
+                      <ConfirmButton
+                        message={`"${u.username}" için admin yetkisi kaldırılsın mı? Panele erişimi hemen kesilir; site hesabı normal kullanıcı olarak kalır.`}
+                        className="text-sm text-red-600 hover:underline"
+                      >
+                        Admin yetkisini kaldır
                       </ConfirmButton>
                     </form>
                   )}
